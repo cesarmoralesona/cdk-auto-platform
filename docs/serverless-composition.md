@@ -40,7 +40,8 @@ A function in the compute stack reaches the API by name through `SsmArnPublisher
 | `usage-plan` on a group | `tiers` | `tiers` when no group is metered |
 
 Nothing is ignored silently: an argument the declared mechanism does not use raises and names it. Public groups may sit
-beside the protected one; list the public features in `ApiOptions.public_commands` and `public_queries`.
+beside the protected one; list the public features in `ApiOptions.public_commands` and `public_queries`
+as `<domain>/<feature>`.
 
 ## What it refuses
 
@@ -122,7 +123,7 @@ class Product(Enum):
 
 
 auth = AuthSpec(groups=(
-    RouteGroup(name="people", routes=("ANY /orders/*",), mechanisms=(AuthMechanism.COGNITO,), user_pool="eu-west-1_Example"),
+    RouteGroup(name="people", routes=("ANY /v1/shop/orders/*",), mechanisms=(AuthMechanism.COGNITO,), user_pool="eu-west-1_Example"),
 ))
 tenant = TenantBase(
     company="acme", product=Product.SHOP, principal_dns="example.com",
@@ -133,7 +134,7 @@ tenant = TenantBase(
 app = App()
 platform = ServerlessPlatformBuilder.build(
     app, tenant,
-    api=ApiOptions(stage_name="prod", stage_throttle=Throttle(100, 200), allow_origin="https://app.example.com"),
+    api=ApiOptions(stage_name="api", stage_throttle=Throttle(100, 200), allow_origin="https://app.example.com"),
     auth=AuthWiring(cognito_identity_source="method.request.header.Authorization", cognito_cache_ttl_seconds=0),
 )
 # platform.stacks has persistence, compute, api and observability: no messaging stack, no queue
@@ -150,7 +151,7 @@ def enrol_orders(platform):
         SsmArnPublisher(compute, f"Orders{kind.title()}Arn", parameter_name=path, value=fn.function_arn)
         arn = SsmArnReader(api_stack, f"Orders{kind.title()}Arn", parameter_name=path).value
         refs[kind] = lambda_.Function.from_function_arn(api_stack, f"Orders{kind.title()}Ref", arn)
-    platform.api.enrol_feature("orders", **refs)
+    platform.api.enrol_feature("orders", domain="shop", **refs)
 
 
 enrol_orders(platform)
@@ -180,7 +181,7 @@ from cdk_auto_platform.stacks.serverless.platform_settings import ApiOptions, Au
 decision = CustomAuthorizerSpec(cache_ttl_seconds=300, fail_mode="closed", identity_sources=("method.request.header.Authorization",))
 auth = AuthSpec(groups=(
     RouteGroup(
-        name="partners", routes=("ANY /orders/*",),
+        name="partners", routes=("ANY /v1/shop/orders/*",),
         mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER, AuthMechanism.USAGE_PLAN),
         key_source=KeySource.AUTHORIZER, authorizer=decision,
     ),
@@ -201,7 +202,7 @@ tenant = TenantBase(
 app = App()
 platform = ServerlessPlatformBuilder.build(
     app, tenant,
-    api=ApiOptions(stage_name="prod", stage_throttle=Throttle(100, 200), allow_origin="https://app.example.com"),
+    api=ApiOptions(stage_name="api", stage_throttle=Throttle(100, 200), allow_origin="https://app.example.com"),
     auth=AuthWiring(
         authorizer_function=authorizer_function,
         tiers=(PlanTier(name="gold", rate_limit=50, burst_limit=100, quota_limit=100000, quota_period=QuotaPeriod.MONTH),),
@@ -222,7 +223,7 @@ def enrol_orders(platform):
         SsmArnPublisher(compute, f"Orders{kind.title()}Arn", parameter_name=path, value=fn.function_arn)
         arn = SsmArnReader(api_stack, f"Orders{kind.title()}Arn", parameter_name=path).value
         refs[kind] = lambda_.Function.from_function_arn(api_stack, f"Orders{kind.title()}Ref", arn)
-    platform.api.enrol_feature("orders", **refs)
+    platform.api.enrol_feature("orders", domain="shop", **refs)
 
 
 enrol_orders(platform)

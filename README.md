@@ -1,6 +1,6 @@
 # cdk-auto-platform
 
-[![Build and Test](https://github.com/cesarmoralesonya/cdk-auto-platform/actions/workflows/build.yml/badge.svg)](https://github.com/cesarmoralesonya/cdk-auto-platform/actions/workflows/build.yml)
+[![Build and Test](https://github.com/latitudzero-ventures-factory/cdk-auto-platform/actions/workflows/build.yml/badge.svg)](https://github.com/latitudzero-ventures-factory/cdk-auto-platform/actions/workflows/build.yml)
 [![PyPI version](https://badge.fury.io/py/cdk-auto-platform.svg)](https://pypi.org/project/cdk-auto-platform/)
 
 IaC platform engineering library based on AWS CDK
@@ -20,13 +20,13 @@ pip install cdk-auto-platform
 ### From GitHub Releases
 
 ```bash
-pip install https://github.com/cesarmoralesonya/cdk-auto-platform/releases/download/1.0.58/cdk_auto_platform-1.0.58-py3-none-any.whl
+pip install https://github.com/latitudzero-ventures-factory/cdk-auto-platform/releases/download/1.0.58/cdk_auto_platform-1.0.58-py3-none-any.whl
 ```
 
 ### From Source
 
 ```bash
-git clone https://github.com/cesarmoralesonya/cdk-auto-platform.git
+git clone https://github.com/latitudzero-ventures-factory/cdk-auto-platform.git
 cd cdk-auto-platform/src
 pip install -e .
 ```
@@ -41,6 +41,7 @@ pip install -e .
 - **Secrets Management**: Secure handling of application secrets
 - **Split Signing Keys**: KMS keys with separate sign and verify grants (`docs/split-key.md`)
 - **Static site hosting**: Private bucket behind CloudFront with alias records (`docs/static-site.md`)
+- **Web address**: CloudFront in front of an API, and a hosted zone per environment (`docs/web-address.md`)
 - **Lambda authorizer**: Request authorizer with explicit cache TTL, identity sources and fail mode (`docs/lambda-authorizer.md`)
 - **Usage plans**: Per caller plans with the narrow grant to issue API keys at runtime, never a key in a template (`docs/usage-plans.md`)
 - **Serverless composition**: One declaration of style (synchronous or event driven) and authentication builds the platform; any valid pair works (`docs/serverless-composition.md`)

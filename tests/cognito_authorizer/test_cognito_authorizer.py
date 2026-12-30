@@ -20,8 +20,8 @@ SOURCE = "method.request.header.Authorization"
 def spec_for(pool) -> AuthSpec:
     return AuthSpec(
         groups=(
-            RouteGroup(name="people", routes=("ANY /orders/*", "ANY /billing/*"), mechanisms=(AuthMechanism.COGNITO,), user_pool=pool),
-            RouteGroup(name="open", routes=("GET /catalog/*",), public=True),
+            RouteGroup(name="people", routes=("ANY /v1/shop/orders/*", "ANY /v1/shop/billing/*"), mechanisms=(AuthMechanism.COGNITO,), user_pool=pool),
+            RouteGroup(name="open", routes=("GET /v1/shop/catalog/*",), public=True),
         )
     )
 
@@ -85,7 +85,7 @@ def test_a_failed_build_leaves_no_api_and_no_authorizer_in_the_template(stack):
 
 def test_a_pool_id_synthesises_a_cognito_authorizer_bound_to_that_pool(stack, fn):
     api = build_api(stack, CognitoAuthorizerPug(stack, params()))
-    api.enrol_feature("orders", commands=fn, queries=fn)
+    api.enrol_feature("orders", domain="shop", commands=fn, queries=fn)
     (authorizer,) = resources(stack, "AWS::ApiGateway::Authorizer").values()
     props = authorizer["Properties"]
     assert props["Type"] == "COGNITO_USER_POOLS"
@@ -98,7 +98,7 @@ def test_a_pool_id_synthesises_a_cognito_authorizer_bound_to_that_pool(stack, fn
 def test_a_pool_construct_synthesises_a_cognito_authorizer_bound_to_it(stack, fn):
     pool = cognito.UserPool(stack, "Pool")
     api = build_api(stack, CognitoAuthorizerPug(stack, params(pool)))
-    api.enrol_feature("orders", commands=fn)
+    api.enrol_feature("orders", domain="shop", commands=fn)
     template = Template.from_stack(stack)
     template.has_resource_properties(
         "AWS::ApiGateway::Authorizer", {"Type": "COGNITO_USER_POOLS", "ProviderARNs": [{"Fn::GetAtt": [Match.string_like_regexp("Pool.*"), "Arn"]}]}
@@ -118,7 +118,7 @@ def test_the_pug_refuses_something_that_is_not_its_params(stack):
 
 
 def test_a_spec_with_no_cognito_group_is_refused():
-    only_public = AuthSpec(groups=(RouteGroup(name="open", routes=("GET /catalog/*",), public=True),))
+    only_public = AuthSpec(groups=(RouteGroup(name="open", routes=("GET /v1/shop/catalog/*",), public=True),))
     with pytest.raises(ValueError, match="cognito"):
         params(auth_spec=only_public)
 
@@ -126,7 +126,7 @@ def test_a_spec_with_no_cognito_group_is_refused():
 def test_a_group_of_another_mechanism_is_refused():
     custom = RouteGroup(
         name="machines",
-        routes=("ANY /jobs/*",),
+        routes=("ANY /v1/shop/jobs/*",),
         mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER,),
         authorizer=CustomAuthorizerSpec(cache_ttl_seconds=0, fail_mode="closed"),
     )
@@ -137,7 +137,7 @@ def test_a_group_of_another_mechanism_is_refused():
 
 def test_a_metered_group_is_refused_because_this_strategy_does_not_meter():
     metered = RouteGroup(
-        name="people", routes=("ANY /orders/*",), mechanisms=(AuthMechanism.COGNITO, AuthMechanism.USAGE_PLAN), user_pool=POOL_ID, key_source=KeySource.HEADER
+        name="people", routes=("ANY /v1/shop/orders/*",), mechanisms=(AuthMechanism.COGNITO, AuthMechanism.USAGE_PLAN), user_pool=POOL_ID, key_source=KeySource.HEADER
     )
     with pytest.raises(ValueError, match="people"):
         params(auth_spec=AuthSpec(groups=(metered,)))
@@ -156,19 +156,19 @@ def test_a_group_declared_with_a_different_pool_construct_is_refused(stack):
 # Requirement: Every protected method uses the authorizer
 def test_every_protected_method_references_the_authorizer_with_type_cognito(stack, fn):
     api = build_api(stack, CognitoAuthorizerPug(stack, params()))
-    api.enrol_feature("orders", commands=fn, queries=fn)
-    api.enrol_feature("billing", commands=fn)
+    api.enrol_feature("orders", domain="shop", commands=fn, queries=fn)
+    api.enrol_feature("billing", domain="shop", commands=fn)
     found = resources(stack, "AWS::ApiGateway::Method")
-    assert len(found) == 3
+    assert len(found) == 18
     for method in found.values():
         assert method["Properties"]["AuthorizationType"] == "COGNITO_USER_POOLS"
         assert "AuthorizerId" in method["Properties"]
 
 
 def test_a_public_method_has_no_authorizer_and_the_protected_one_next_to_it_keeps_it(stack, fn):
-    api = build_api(stack, CognitoAuthorizerPug(stack, params()), public_queries=["catalog"])
-    api.enrol_feature("catalog", queries=fn)
-    api.enrol_feature("orders", commands=fn)
+    api = build_api(stack, CognitoAuthorizerPug(stack, params()), public_queries=["shop/catalog"])
+    api.enrol_feature("catalog", domain="shop", queries=fn)
+    api.enrol_feature("orders", domain="shop", commands=fn)
     found = resources(stack, "AWS::ApiGateway::Method")
     by_type = {m["Properties"]["AuthorizationType"] for m in found.values()}
     assert by_type == {"NONE", "COGNITO_USER_POOLS"}
@@ -178,12 +178,12 @@ def test_a_public_method_has_no_authorizer_and_the_protected_one_next_to_it_keep
 
 
 def test_a_feature_not_in_the_public_list_stays_protected_even_when_another_is_public(stack, fn):
-    api = build_api(stack, CognitoAuthorizerPug(stack, params()), public_queries=["catalog"])
-    api.enrol_feature("catalog", queries=fn)
-    api.enrol_feature("orders", queries=fn)
+    api = build_api(stack, CognitoAuthorizerPug(stack, params()), public_queries=["shop/catalog"])
+    api.enrol_feature("catalog", domain="shop", queries=fn)
+    api.enrol_feature("orders", domain="shop", queries=fn)
     found = resources(stack, "AWS::ApiGateway::Method")
     orders = [m for m in found.values() if m["Properties"]["AuthorizationType"] == "COGNITO_USER_POOLS"]
-    assert len(found) == 2 and len(orders) == 1
+    assert len(found) == 4 and len(orders) == 2
 
 
 def test_method_options_for_a_public_group_carry_no_authorizer(stack):
@@ -197,7 +197,7 @@ def test_method_options_refuse_a_group_that_is_not_cognito_and_not_public(stack)
     pug = CognitoAuthorizerPug(stack, params())
     foreign = RouteGroup(
         name="machines",
-        routes=("ANY /jobs/*",),
+        routes=("ANY /v1/shop/jobs/*",),
         mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER,),
         authorizer=CustomAuthorizerSpec(cache_ttl_seconds=0, fail_mode="closed"),
     )
@@ -207,13 +207,13 @@ def test_method_options_refuse_a_group_that_is_not_cognito_and_not_public(stack)
 
 def test_the_authorizer_logical_id_is_a_parameter(stack, fn):
     api = build_api(stack, CognitoAuthorizerPug(stack, params(authorizer_logical_id="KeptAuthorizerId")))
-    api.enrol_feature("orders", commands=fn)
+    api.enrol_feature("orders", domain="shop", commands=fn)
     assert list(resources(stack, "AWS::ApiGateway::Authorizer")) == ["KeptAuthorizerId"]
 
 
 def test_the_logical_id_stays_the_cdk_id_when_no_parameter_is_given(stack, fn):
     api = build_api(stack, CognitoAuthorizerPug(stack, params()))
-    api.enrol_feature("orders", commands=fn)
+    api.enrol_feature("orders", domain="shop", commands=fn)
     (logical,) = resources(stack, "AWS::ApiGateway::Authorizer")
     assert logical.startswith("CognitoAuthorizer")
 
@@ -244,14 +244,14 @@ def test_a_ttl_that_is_not_an_integer_in_range_raises(bad):
 @pytest.mark.parametrize("ttl", [0, 1, 3600])
 def test_the_bounds_of_the_ttl_are_accepted_and_reach_the_template(stack, fn, ttl):
     api = build_api(stack, CognitoAuthorizerPug(stack, params(cache_ttl_seconds=ttl)))
-    api.enrol_feature("orders", commands=fn)
+    api.enrol_feature("orders", domain="shop", commands=fn)
     Template.from_stack(stack).has_resource_properties("AWS::ApiGateway::Authorizer", {"AuthorizerResultTtlInSeconds": ttl})
 
 
 # Requirement: Notices are annotations
 def test_building_prints_nothing(stack, fn, capsys):
     api = build_api(stack, CognitoAuthorizerPug(stack, params()))
-    api.enrol_feature("orders", commands=fn)
+    api.enrol_feature("orders", domain="shop", commands=fn)
     Template.from_stack(stack)
     captured = capsys.readouterr()
     assert captured.out == ""
@@ -260,13 +260,13 @@ def test_building_prints_nothing(stack, fn, capsys):
 
 def test_a_cached_allow_is_announced_as_an_annotation_not_a_print(stack, fn):
     api = build_api(stack, CognitoAuthorizerPug(stack, params(cache_ttl_seconds=600)))
-    api.enrol_feature("orders", commands=fn)
+    api.enrol_feature("orders", domain="shop", commands=fn)
     Annotations.from_stack(stack).has_info("*", Match.string_like_regexp("600 seconds"))
 
 
 def test_no_cache_adds_no_revocation_notice(stack, fn):
     api = build_api(stack, CognitoAuthorizerPug(stack, params(cache_ttl_seconds=0)))
-    api.enrol_feature("orders", commands=fn)
+    api.enrol_feature("orders", domain="shop", commands=fn)
     assert Annotations.from_stack(stack).find_info("*", Match.any_value()) == []
 
 

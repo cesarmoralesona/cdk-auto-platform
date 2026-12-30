@@ -48,21 +48,21 @@ def test_a_serverless_tenant_with_no_blueprint_raises_and_names_the_argument():
 @pytest.mark.parametrize(
     "build_group, rule",
     [
-        (lambda: RouteGroup(name="m", routes=("ANY /orders/*",), mechanisms=(AuthMechanism.USAGE_PLAN,), key_source=KeySource.HEADER), "A4"),
-        (lambda: RouteGroup(name="m", routes=("ANY /orders/*",), mechanisms=(AuthMechanism.COGNITO,), user_pool=""), "A3"),
-        (lambda: RouteGroup(name="m", routes=("ANY /orders/*",), mechanisms=(AuthMechanism.COGNITO, AuthMechanism.USAGE_PLAN), user_pool=POOL_ID), "A5"),
+        (lambda: RouteGroup(name="m", routes=("ANY /v1/shop/orders/*",), mechanisms=(AuthMechanism.USAGE_PLAN,), key_source=KeySource.HEADER), "A4"),
+        (lambda: RouteGroup(name="m", routes=("ANY /v1/shop/orders/*",), mechanisms=(AuthMechanism.COGNITO,), user_pool=""), "A3"),
+        (lambda: RouteGroup(name="m", routes=("ANY /v1/shop/orders/*",), mechanisms=(AuthMechanism.COGNITO, AuthMechanism.USAGE_PLAN), user_pool=POOL_ID), "A5"),
         (
             lambda: RouteGroup(
                 name="m",
-                routes=("ANY /orders/*",),
+                routes=("ANY /v1/shop/orders/*",),
                 mechanisms=(AuthMechanism.COGNITO, AuthMechanism.USAGE_PLAN),
                 user_pool=POOL_ID,
                 key_source=KeySource.AUTHORIZER,
             ),
             "A5",
         ),
-        (lambda: RouteGroup(name="m", routes=("ANY /orders/*",), mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER,)), "A6"),
-        (lambda: RouteGroup(name="m", routes=("ANY /orders/*",)), "A1"),
+        (lambda: RouteGroup(name="m", routes=("ANY /v1/shop/orders/*",), mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER,)), "A6"),
+        (lambda: RouteGroup(name="m", routes=("ANY /v1/shop/orders/*",)), "A1"),
     ],
 )
 def test_a_combination_the_model_refuses_never_reaches_a_declaration(build_group, rule):

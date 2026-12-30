@@ -32,7 +32,7 @@ from cdk_auto_platform.stacks.serverless.platform_settings import ApiOptions, Au
 POOL_ID = "eu-west-1_Example"
 IDENTITY_SOURCE = "method.request.header.Authorization"
 DECISION = CustomAuthorizerSpec(cache_ttl_seconds=300, fail_mode="closed", identity_sources=(IDENTITY_SOURCE,))
-ROUTES = ("ANY /orders/*",)
+ROUTES = ("ANY /v1/shop/orders/*",)
 GOLD = PlanTier(name="gold", rate_limit=50, burst_limit=100, quota_limit=100000, quota_period=QuotaPeriod.MONTH)
 STYLES = ("synchronous", "event_driven")
 # The three authentication columns of the matrix in 03-architecture-fit.md.
@@ -68,7 +68,7 @@ def spec_for(name: str, *extra: RouteGroup) -> AuthSpec:
 
 
 def public_group() -> RouteGroup:
-    return RouteGroup(name="open", routes=("GET /catalog/*",), public=True)
+    return RouteGroup(name="open", routes=("GET /v1/shop/catalog/*",), public=True)
 
 
 def authorizer_function(stack: Stack) -> lambda_.IFunction:
@@ -94,7 +94,7 @@ def api_options(spec: AuthSpec, **overrides) -> ApiOptions:
         stage_name="prod",
         stage_throttle=Throttle(rate_limit=100, burst_limit=200),
         allow_origin="https://app.example.com",
-        public_queries=("catalog",) if public else (),
+        public_queries=("shop/catalog",) if public else (),
     )
     values.update(overrides)
     return ApiOptions(**values)
@@ -123,7 +123,7 @@ def enrol_orders(platform: ServerlessPlatform) -> lambda_.IFunction:
         SsmArnPublisher(compute, f"Orders{kind.title()}Arn", parameter_name=path, value=fn.function_arn)
         arn = SsmArnReader(api_stack, f"Orders{kind.title()}Arn", parameter_name=path).value
         functions[kind] = lambda_.Function.from_function_arn(api_stack, f"Orders{kind.title()}Ref", arn)
-    platform.api.enrol_feature("orders", commands=functions["commands"], queries=functions["queries"])
+    platform.api.enrol_feature("orders", domain="shop", commands=functions["commands"], queries=functions["queries"])
     return functions["commands"]
 
 

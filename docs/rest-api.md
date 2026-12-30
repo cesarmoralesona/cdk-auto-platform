@@ -1,7 +1,8 @@
 # REST API package
 
 `cdk_auto_platform.packages.rest_api.RestApiPackage` builds one API Gateway REST API with a stage, required throttles,
-CORS headers on gateway errors and per feature proxy routes. It owns no authentication mechanism: authorization is a
+CORS headers on gateway errors and the routes of each feature. It is regional: CloudFront goes in front of it with
+`web-address.md`, and the default of API Gateway would add a second one. It owns no authentication mechanism: authorization is a
 strategy the caller passes, and the package refuses to build without one.
 
 ## Usage
@@ -9,20 +10,31 @@ strategy the caller passes, and the package refuses to build without one.
 ```python
 api = RestApiPackage(
     stack, "Rest",
-    stage_name="prod",
+    stage_name="api",                                            # the first part of the public URL, see below
     stage_throttle=Throttle(rate_limit=..., burst_limit=...),   # required, no default
     authorization=strategy,                                      # required, a RouteAuthorization
     allow_origin="https://app.example.com",                      # required, the origin of the gateway error responses
-    public_queries=["catalog"],                                  # feature lists, explicit; the rest is protected
-    route_throttles={"POST /orders/commands/{proxy+}": Throttle(...)},
-    invoke_permissions="per_route",                              # or "per_function": one statement per function
+    public_queries=["shop/catalog"],                             # <domain>/<feature>, explicit; the rest is protected
+    route_throttles={"POST /v1/shop/orders": Throttle(...), "POST /v1/shop/orders/{proxy+}": Throttle(...)},
+    invoke_permissions="per_function",                           # or "per_route": two statements per route
     api_logical_id="...", stage_logical_id="...", authorizer_logical_id="...",   # keep ids already deployed
 )
-api.enrol_feature("orders", commands=orders_command_fn, queries=orders_query_fn)
+api.enrol_feature("orders", domain="shop", commands=orders_command_fn, queries=orders_query_fn)
 ```
 
-Each enrolled feature gets `/<feature>/commands/{proxy+}` (POST) and `/<feature>/queries/{proxy+}` (GET), each with a
-proxy integration to the function given for that side.
+## Routes
+
+Each enrolled feature gets `/v1/<domain>/<feature>` and `/v1/<domain>/<feature>/{proxy+}`, because a proxy resource does
+not answer its bare path. The method picks the function and the URL never names it: `GET` goes to the queries function,
+`POST`, `PUT`, `PATCH` and `DELETE` to the commands function. A side with no function has no route.
+
+- With the stage called `api` the public URL is `https://<address>/api/v1/<domain>/<feature>`, with no rewrite.
+- The function receives the path without the stage: `/v1/<domain>/<feature>/...`. With Powertools the resolver is
+  `APIGatewayRestResolver(strip_prefixes=["/v1/<domain>/<feature>"])`.
+- A route group covers a feature with `ANY /v1/<domain>/<feature>/*`, which also matches the bare path. When the queries
+  are public and the commands are not, write one entry for each of the four command methods: `ANY` would overlap the
+  public `GET` and is refused.
+- A route throttle names one route, so limiting a method of a feature takes two entries: the bare path and the proxy.
 
 ## What it refuses
 
@@ -67,14 +79,13 @@ The figures are those read for `docs/discovery/composable-reference-architecture
 
 ## Grants and how to check them
 
-By default (`invoke_permissions="per_route"`) the package adds two Lambda resource policy statements per enrolled
-function and side: one that lets API Gateway invoke the function (`lambda:InvokeFunction`, principal
-`apigateway.amazonaws.com`, source ARN of that method and stage only) and one for the console test invoke. A feature
-served by one function on both sides therefore adds four statements to its policy. This is the shape every earlier
-version renders and its logical ids are unchanged. It adds no IAM role: the account wide API Gateway log role is not
-created.
+`invoke_permissions="per_route"` adds two Lambda resource policy statements per route: one that lets API Gateway invoke
+the function (`lambda:InvokeFunction`, principal `apigateway.amazonaws.com`, source ARN of that method and stage only)
+and one for the console test invoke. That is 16 for a commands function and 20 for a function that serves both sides of
+a feature, and the resource policy of a function holds 20 KB, so it suits functions that serve one or two features. It
+was the default before 3.0.0. Neither mode adds an IAM role: the account wide API Gateway log role is not created.
 
-`invoke_permissions="per_function"` renders one statement for each distinct function instead, with the source ARN
+The default, `invoke_permissions="per_function"`, renders one statement for each distinct function, with the source ARN
 `arn:<partition>:execute-api:<region>:<account>:<api id>/*/*/*`: this API only, any stage (the test invoke included),
 method and path. The API reaches a function only through an integration that names it, so the enrolled routes are the
 only way in; a route you add by hand to the same API for the same function is allowed without a statement of its own.
@@ -89,8 +100,7 @@ the template holds no `AWS::Lambda::Permission` and the two modes render equal t
 grant in the stack that owns the functions (for example with `grant_invoke_account_scoped`) therefore needs neither mode.
 Measured on the synthesised API stack of a deployed product on 2026-12-11 (aws-cdk-lib 2.253.0, library 2.7.0): 0
 permissions in the API stack, in dev and prod. Pinned by `tests/rest_api/test_adoption_shape.py`. A function with a literal
-ARN in the stack's account does get statements: two per enrolled route in `per_route` (the stage and the test invoke stage), so a function serving
-one route gets 2 and one serving both the commands and the queries of a feature gets 4; one per function in `per_function`.
+ARN in the stack's account does get statements: two per route in `per_route` (the stage and the test invoke stage); one per function in `per_function`.
 
 Switching a deployed stack from `"per_route"` to `"per_function"` replaces the permission resources and nothing else:
 CloudFormation creates the new statement and deletes the old ones in the same update. This replacement order was not

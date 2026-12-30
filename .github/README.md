@@ -66,7 +66,7 @@ The workflow uses PyPI Trusted Publishing (OIDC) for secure, token-free publishi
 1. Go to https://pypi.org/manage/account/publishing/
 2. Add a new "pending publisher" with:
    - **PyPI Project Name:** `cdk-auto-platform`
-   - **Owner:** `cesarmoralesonya`
+   - **Owner:** `latitudzero-ventures-factory`
    - **Repository name:** `cdk-auto-platform`
    - **Workflow name:** `release.yml`
    - **Environment name:** (leave empty)
@@ -87,7 +87,7 @@ pip install cdk-auto-platform==1.0.58
 #### Method 2: Direct URL from GitHub Release
 
 ```bash
-pip install https://github.com/cesarmoralesonya/cdk-auto-platform/releases/download/1.0.58/cdk_auto_platform-1.0.58-py3-none-any.whl
+pip install https://github.com/latitudzero-ventures-factory/cdk-auto-platform/releases/download/1.0.58/cdk_auto_platform-1.0.58-py3-none-any.whl
 ```
 
 #### Method 3: Using requirements.txt

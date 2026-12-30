@@ -208,7 +208,7 @@ GitHub Actions Output:
 │  ✅ Package built: cdk_auto_platform-1.0.46-py3-none-any.whl        │
 │  ✅ Source dist:   cdk_auto_platform-1.0.46.tar.gz                  │
 │  ✅ Published to:  PyPI                                                 │
-│  ✅ Release:       github.com/cesarmoralesonya/cdk-auto-platform       │
+│  ✅ Release:       latitudzero-ventures-factory/cdk-auto-platform      │
 │                                                                          │
 └─────────────────────────────────────────────────────────────────────────┘
 

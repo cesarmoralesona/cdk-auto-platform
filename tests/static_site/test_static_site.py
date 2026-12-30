@@ -1,15 +1,18 @@
 """Synthesised output of StaticSite (spec: static-site-hosting)."""
 
 import json
+import shutil
+import subprocess
 
 import pytest
-from aws_cdk import App, RemovalPolicy, Stack
+from aws_cdk import App, Fn, RemovalPolicy, Stack
 from aws_cdk import aws_certificatemanager as acm
 from aws_cdk import aws_cloudfront as cloudfront
 from aws_cdk import aws_route53 as route53
 from aws_cdk.assertions import Match, Template
 
 from cdk_auto_platform.packages.static_site import StaticSite
+from cdk_auto_platform.packages.web_address import api_behaviour
 
 ENV = {"account": "111111111111", "region": "eu-west-1"}
 CERT_ARN = "arn:aws:acm:us-east-1:111111111111:certificate/11111111-2222-3333-4444-555555555555"
@@ -396,3 +399,45 @@ def _allow_principals(t: Template) -> list:
 
 def _distribution_config(t: Template) -> dict:
     return next(iter(t.find_resources("AWS::CloudFront::Distribution").values()))["Properties"]["DistributionConfig"]
+
+
+# Requirement: The API of the pages answers under /api/ of the same address
+def _api(stack):
+    return api_behaviour(stack, api_domain="abc123.execute-api.eu-west-1.amazonaws.com", origin_secret=Fn.ref("Secret"))
+
+
+def _config(stack):
+    return next(iter(template(stack).find_resources("AWS::CloudFront::Distribution").values()))["Properties"]["DistributionConfig"]
+
+
+def test_the_api_is_a_behaviour_of_the_site_and_only_when_asked(stack, certificate, zone):
+    build(stack, certificate, zone, api=_api(stack))
+    (behaviour,) = _config(stack)["CacheBehaviors"]
+    assert behaviour["PathPattern"] == "api/*" and behaviour["ViewerProtocolPolicy"] == "https-only"
+
+
+def test_a_spa_with_an_api_never_turns_an_error_of_the_api_into_the_page(stack, certificate, zone):
+    build(stack, certificate, zone, spa=True, api=_api(stack))
+    config = _config(stack)
+    assert "CustomErrorResponses" not in config
+    assert config["DefaultCacheBehavior"]["FunctionAssociations"][0]["EventType"] == "viewer-request"
+    page, api = (b["FunctionAssociations"][0]["FunctionARN"] for b in (config["DefaultCacheBehavior"], config["CacheBehaviors"][0]))
+    assert page != api, "the function of the pages must not rewrite a path of the API"
+
+
+def test_a_page_name_with_a_quote_does_not_break_the_function(stack, certificate, zone):
+    build(stack, certificate, zone, spa=True, api=_api(stack), default_root_object="app'index.html")
+    functions = template(stack).find_resources("AWS::CloudFront::Function")
+    (code,) = (f["Properties"]["FunctionCode"] for name, f in functions.items() if "SpaFallback" in name)
+    assert """request.uri = "/app'index.html";""" in code
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node runs the CloudFront function")
+def test_the_spa_function_sends_the_pages_to_the_index_and_leaves_the_files(stack, certificate, zone):
+    build(stack, certificate, zone, spa=True, api=_api(stack))
+    functions = template(stack).find_resources("AWS::CloudFront::Function")
+    (code,) = (f["Properties"]["FunctionCode"] for name, f in functions.items() if "SpaFallback" in name)
+    paths = ["/", "/orders/42", "/v1.2/orders", "/assets/app.js", "/.well-known/security"]
+    script = f"{code}\nconsole.log(JSON.stringify({json.dumps(paths)}.map(uri => handler({{request: {{uri}}}}).uri)))"
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == ["/index.html", "/index.html", "/index.html", "/assets/app.js", "/.well-known/security"]

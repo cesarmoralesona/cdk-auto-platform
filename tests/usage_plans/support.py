@@ -43,7 +43,7 @@ def function(stack: Stack, name: str) -> lambda_.Function:
     )
 
 
-def metered_group(source: KeySource = KeySource.AUTHORIZER, name: str = "partners", routes: Sequence[str] = ("ANY /orders/*",)) -> RouteGroup:
+def metered_group(source: KeySource = KeySource.AUTHORIZER, name: str = "partners", routes: Sequence[str] = ("ANY /v1/shop/orders/*",)) -> RouteGroup:
     return RouteGroup(
         name=name,
         routes=tuple(routes),
@@ -54,12 +54,12 @@ def metered_group(source: KeySource = KeySource.AUTHORIZER, name: str = "partner
 
 
 def open_group() -> RouteGroup:
-    return RouteGroup(name="open", routes=("GET /catalog/*",), public=True)
+    return RouteGroup(name="open", routes=("GET /v1/shop/catalog/*",), public=True)
 
 
 def abuse_group() -> RouteGroup:
     return RouteGroup(
-        name="abuse", routes=("GET /search/*",), mechanisms=(AuthMechanism.USAGE_PLAN,), public=True, abuse_protection=True, key_source=KeySource.HEADER
+        name="abuse", routes=("GET /v1/shop/search/*",), mechanisms=(AuthMechanism.USAGE_PLAN,), public=True, abuse_protection=True, key_source=KeySource.HEADER
     )
 
 
@@ -94,12 +94,12 @@ def build(
         stage_throttle=Throttle(rate_limit=100, burst_limit=200),
         authorization=strategy,
         allow_origin=ORIGIN,
-        public_queries=list(public_queries),
+        public_queries=[f"shop/{name}" for name in public_queries],
     )
     for feature in features:
-        api.enrol_feature(feature, commands=function(stack, f"C{feature}"), queries=function(stack, f"Q{feature}"))
+        api.enrol_feature(feature, domain="shop", commands=function(stack, f"C{feature}"), queries=function(stack, f"Q{feature}"))
     for feature in public_queries:
-        api.enrol_feature(feature, queries=function(stack, f"Q{feature}"))
+        api.enrol_feature(feature, domain="shop", queries=function(stack, f"Q{feature}"))
     return Built(stack=stack, api=api, plans=UsagePlans(stack, "Plans", api=api, tiers=tiers), strategy=strategy)
 
 

@@ -10,11 +10,11 @@ never appears in a template or in a log.
 
 ```python
 spec = AuthSpec(groups=(
-    RouteGroup(name="partners", routes=("ANY /orders/*",),
+    RouteGroup(name="partners", routes=("ANY /v1/shop/orders/*",),
                mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER, AuthMechanism.USAGE_PLAN),
                key_source=KeySource.AUTHORIZER,                 # or KeySource.HEADER
                authorizer=CustomAuthorizerSpec(cache_ttl_seconds=0, fail_mode="closed")),
-    RouteGroup(name="open", routes=("GET /catalog/*",), public=True),
+    RouteGroup(name="open", routes=("GET /v1/shop/catalog/*",), public=True),
 ))
 
 # 1. the authenticator is built from the same spec without its meters
@@ -24,7 +24,7 @@ authenticator = LambdaAuthorizerPug(stack, LambdaAuthorizerParams(
 # 2. the metered strategy wraps it and keeps the full spec
 strategy = MeteredAuthorization(authenticator, spec)
 api = RestApiPackage(stack, "Rest", authorization=strategy, ...)
-api.enrol_feature("orders", commands=orders_command_fn, queries=orders_query_fn)
+api.enrol_feature("orders", domain="shop", commands=orders_command_fn, queries=orders_query_fn)
 
 # 3. the plans, in the same stack as the API
 plans = UsagePlans(stack, "Plans", api=api, tiers=(
