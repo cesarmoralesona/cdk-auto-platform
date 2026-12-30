@@ -59,6 +59,13 @@ def test_the_api_receives_the_address_of_the_caller_whatever_the_caller_writes(s
     assert association == {"EventType": "viewer-request", "FunctionARN": {"Fn::GetAtt": [name, "FunctionARN"]}}
 
 
+def test_two_apis_of_one_scope_share_the_function_that_names_the_caller(stack):
+    secret = Fn.ref("Secret")
+    first, second = (api_behaviour(stack, api_domain=f"{name}.example.com", origin_secret=secret) for name in ("a", "b"))
+    assert first.function_associations[0].function.node.path == second.function_associations[0].function.node.path
+    assert first.origin is not second.origin
+
+
 def test_the_minimum_tls_is_1_2_unless_the_consumer_raises_it():
     chosen = {"TLSv1.2_2021": {}, "TLSv1.3_2025": {"minimum_protocol_version": cloudfront.SecurityPolicyProtocol.TLS_V1_3_2025}}
     for expected, overrides in chosen.items():

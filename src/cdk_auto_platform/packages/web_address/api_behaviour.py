@@ -29,7 +29,8 @@ def api_behaviour(scope: Construct, *, api_domain: str, origin_secret: str) -> c
     function that writes it is created in ``scope``.
     """
     require_origin(api_domain, origin_secret)
-    name_the_caller = cloudfront.Function(
+    # The same function serves every API of the scope.
+    name_the_caller = scope.node.try_find_child("NameTheCaller") or cloudfront.Function(
         scope,
         "NameTheCaller",
         runtime=cloudfront.FunctionRuntime.JS_2_0,

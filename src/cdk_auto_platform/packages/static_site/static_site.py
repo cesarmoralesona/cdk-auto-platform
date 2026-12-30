@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from typing import Optional, Sequence
 
 from aws_cdk import Duration, RemovalPolicy
@@ -21,7 +22,7 @@ _SPA_FALLBACK = """function handler(event) {
     var request = event.request;
     var uri = request.uri;
     if (uri.indexOf('/.well-known/') !== 0 && uri.lastIndexOf('.') <= uri.lastIndexOf('/')) {
-        request.uri = '/%s';
+        request.uri = %s;
     }
     return request;
 }
@@ -118,7 +119,7 @@ class StaticSite(Construct):
             self,
             "SpaFallback",
             runtime=cloudfront.FunctionRuntime.JS_2_0,
-            code=cloudfront.FunctionCode.from_inline(_SPA_FALLBACK % root_object),
+            code=cloudfront.FunctionCode.from_inline(_SPA_FALLBACK % json.dumps("/" + root_object)),
         )
         return cloudfront.FunctionAssociation(function=function, event_type=cloudfront.FunctionEventType.VIEWER_REQUEST)
 

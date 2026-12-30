@@ -206,13 +206,13 @@ def test_an_unsafe_domain_name_raises_and_a_missing_one_is_named(stack, strategy
         api.enrol_feature("orders", commands=fn)
 
 
-@pytest.mark.parametrize("feature", ["", "a/b", "a b", "{x}", "../x", "x*"])
+@pytest.mark.parametrize("feature", ["", "a/b", "a b", "{x}", "../x", "x*", "orders\n"])
 def test_an_unsafe_feature_name_raises(stack, strategy, throttle, fn, feature):
     with pytest.raises(ValueError, match="feature"):
         build(stack, strategy, throttle).enrol_feature(feature, domain="shop", commands=fn)
 
 
-@pytest.mark.parametrize("name", ["", "catalog", "shop/", "shop/a/b", "shop/bad name"])
+@pytest.mark.parametrize("name", ["", "catalog", "shop/", "shop/a/b", "shop/bad name", "shop/orders\n"])
 def test_a_public_list_naming_an_invalid_feature_is_refused(stack, strategy, throttle, name):
     with pytest.raises(ValueError, match="public"):
         build(stack, strategy, throttle, public_queries=[name])
@@ -314,7 +314,7 @@ def test_one_function_serving_both_sides_of_two_features_gets_one_permission(sta
     props = found[0]["Properties"]
     assert props["Action"] == "lambda:InvokeFunction"
     assert props["Principal"] == "apigateway.amazonaws.com"
-    assert props["FunctionName"]["Fn::GetAtt"][0].startswith("Handler")
+    assert props["FunctionName"] == stack.resolve(fn.function_arn)
     parts = props["SourceArn"]["Fn::Join"][1]
     assert parts[-1] == "/*/*/*"
     assert parts[-2]["Ref"].startswith("RestApi")

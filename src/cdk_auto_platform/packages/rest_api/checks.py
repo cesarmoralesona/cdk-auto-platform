@@ -9,7 +9,7 @@ _ORIGIN_FORBIDDEN = re.compile(r"[\s'\",\\]")
 
 
 def _matching(value: Any, pattern: "re.Pattern", message: str) -> str:
-    if not (isinstance(value, str) and pattern.match(value)):
+    if not (isinstance(value, str) and pattern.fullmatch(value)):
         raise ValueError(message)
     return value
 

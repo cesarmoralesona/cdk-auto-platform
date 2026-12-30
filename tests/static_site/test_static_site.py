@@ -425,6 +425,13 @@ def test_a_spa_with_an_api_never_turns_an_error_of_the_api_into_the_page(stack, 
     assert page != api, "the function of the pages must not rewrite a path of the API"
 
 
+def test_a_page_name_with_a_quote_does_not_break_the_function(stack, certificate, zone):
+    build(stack, certificate, zone, spa=True, api=_api(stack), default_root_object="app'index.html")
+    functions = template(stack).find_resources("AWS::CloudFront::Function")
+    (code,) = (f["Properties"]["FunctionCode"] for name, f in functions.items() if "SpaFallback" in name)
+    assert """request.uri = "/app'index.html";""" in code
+
+
 @pytest.mark.skipif(shutil.which("node") is None, reason="node runs the CloudFront function")
 def test_the_spa_function_sends_the_pages_to_the_index_and_leaves_the_files(stack, certificate, zone):
     build(stack, certificate, zone, spa=True, api=_api(stack))
