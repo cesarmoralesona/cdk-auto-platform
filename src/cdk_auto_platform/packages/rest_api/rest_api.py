@@ -1,6 +1,6 @@
-from typing import Any, Mapping, Optional, Sequence, Set, Tuple
+from typing import Any, List, Mapping, Optional, Sequence, Set, Tuple
 
-from aws_cdk import Aspects, Names
+from aws_cdk import Aspects, Names, Stack
 from aws_cdk import aws_apigateway as apigw
 from aws_cdk import aws_lambda as lambda_
 from constructs import Construct
@@ -12,8 +12,8 @@ from cdk_auto_platform.packages.rest_api.gateway_responses import add_cors_gatew
 from cdk_auto_platform.packages.rest_api.guard import SynthValidation, UnprotectedMethodGuard
 
 COMMANDS, QUERIES = "commands", "queries"
-# A command changes state (POST) and a query reads it (GET); the proxy resource below each carries one method.
-_METHOD = {COMMANDS: "POST", QUERIES: "GET"}
+# The method says which function answers, never the URL: a query reads, a command changes state.
+_METHODS = {COMMANDS: ("POST", "PUT", "PATCH", "DELETE"), QUERIES: ("GET",)}
 _OPTION_FIELDS = (
     "api_key_required",
     "authorization_scopes",
@@ -44,8 +44,8 @@ class RestApiPackage(Construct):
     in the public lists fails synth. A feature that is not in the public lists is protected. The ids of the API, the
     stage and the authorizer are parameters so an adopter keeps the logical ids it already deployed.
 
-    Each enrolled feature gets ``/<feature>/commands/{proxy+}`` (POST) and ``/<feature>/queries/{proxy+}`` (GET)
-    with a proxy integration to the function given for that side.
+    Each enrolled feature gets ``/v1/<domain>/<feature>`` and everything below it, with a proxy integration: GET to the
+    queries function, POST, PUT, PATCH and DELETE to the commands function.
     """
 
     def __init__(
@@ -66,7 +66,7 @@ class RestApiPackage(Construct):
         stage_logical_id: Optional[str] = None,
         authorizer_logical_id: Optional[str] = None,
         rest_api_name: Optional[str] = None,
-        invoke_permissions: str = "per_route",
+        invoke_permissions: str = "per_function",
     ):
         cfg = settings.validate(**{k: v for k, v in locals().items() if k not in ("self", "scope", "id", "__class__")})
         super().__init__(scope, id)
@@ -91,27 +91,37 @@ class RestApiPackage(Construct):
         """The authorization strategy this API was built with."""
         return self._cfg.authorization
 
-    def enrol_feature(self, feature: str, *, commands: Optional[lambda_.IFunction] = None, queries: Optional[lambda_.IFunction] = None) -> None:
-        """Add the command and/or query proxy routes of a feature; nothing is added when any route is refused."""
-        checks.check_feature(feature)
+    @property
+    def domain_name(self) -> str:
+        """The execute-api host: the origin of the CloudFront distribution that answers for this API."""
+        stack = Stack.of(self)
+        return f"{self.api.rest_api_id}.execute-api.{stack.region}.{stack.url_suffix}"
+
+    def enrol_feature(
+        self, feature: str, *, domain: str, commands: Optional[lambda_.IFunction] = None, queries: Optional[lambda_.IFunction] = None
+    ) -> None:
+        """Add the routes of a feature of a domain; nothing is added when any route is refused."""
+        name = f"{checks.check_feature(domain, 'domain')}/{checks.check_feature(feature)}"
         functions = {COMMANDS: commands, QUERIES: queries}
         if not any(functions.values()):
-            raise ValueError(f"Feature {feature!r} needs at least one of commands or queries.")
-        if feature in self._enrolled:
-            raise ValueError(f"Feature {feature!r} is already enrolled; enrol each feature once with both its functions.")
-        plan = [(kind, fn, self._decide_feature(feature, kind)) for kind, fn in functions.items() if fn]
-        resource = self.api.root.add_resource(feature)
-        for kind, fn, options in plan:
-            self._add_proxy(resource, feature, kind, fn, options)
-        self._enrolled.add(feature)
+            raise ValueError(f"Feature {name!r} needs at least one of commands or queries.")
+        if name in self._enrolled:
+            raise ValueError(f"Feature {name!r} is already enrolled; enrol each feature once with both its functions.")
+        plan = [(route, fn, options) for kind, fn in functions.items() if fn for route, options in self._decide_feature(name, kind)]
+        for route, fn, options in plan:
+            self._add_route(route, fn, options)
+        for kind in (kind for kind, fn in functions.items() if fn):
+            self._features[kind].add(name)
+        self._enrolled.add(name)
 
-    def _decide_feature(self, feature: str, kind: str) -> apigw.MethodOptions:
-        public = feature in getattr(self._cfg, f"public_{kind}")
-        route = self._feature_route(feature, kind)
-        options = self._decide(*route.split(" ", 1), declared_public=public)
+    def _decide_feature(self, name: str, kind: str) -> List[Tuple[str, apigw.MethodOptions]]:
+        """The routes of one side with their options. The proxy does not answer the bare path, so both are routes."""
+        public = name in getattr(self._cfg, f"public_{kind}")
+        paths = (f"/v1/{name}", f"/v1/{name}/{{proxy+}}")
+        decided = [(_route(m, path), self._decide(m, path, declared_public=public)) for path in paths for m in _METHODS[kind]]
         if public:
-            self._public_routes.add(route)
-        return options
+            self._public_routes.update(route for route, _ in decided)
+        return decided
 
     def _decide(self, method: str, path: str, *, declared_public: bool) -> apigw.MethodOptions:
         """The options one method carries: open only when declared public, else the strategy's for its route group."""
@@ -152,17 +162,13 @@ class RestApiPackage(Construct):
                 "add its feature to public_commands or public_queries (or public_routes), or protect the route group."
             )
 
-    @staticmethod
-    def _feature_route(feature: str, kind: str) -> str:
-        return _route(_METHOD[kind], f"/{feature}/{kind}/{{proxy+}}")
-
-    def _add_proxy(self, resource: apigw.Resource, feature: str, kind: str, fn: lambda_.IFunction, options: apigw.MethodOptions) -> None:
-        proxy = resource.add_resource(kind).add_resource("{proxy+}")
-        method = proxy.add_method(_METHOD[kind], apigw.LambdaIntegration(fn, proxy=True), **_method_kwargs(options))
+    def _add_route(self, route: str, fn: lambda_.IFunction, options: apigw.MethodOptions) -> None:
+        verb, path = route.split(" ", 1)
+        resource = self.api.root.resource_for_path(path)
+        method = resource.add_method(verb, apigw.LambdaIntegration(fn, proxy=True), **_method_kwargs(options))
         if self._cfg.invoke_permissions == "per_function":
             self._collapse_permissions(method, fn)
-        self._features[kind].add(feature)
-        self._routes.add(self._feature_route(feature, kind))
+        self._routes.add(route)
 
     def _collapse_permissions(self, method: apigw.Method, fn: lambda_.IFunction) -> None:
         """Replace the per route statements the integration made with one statement per function, scoped to this API.
@@ -195,6 +201,8 @@ class RestApiPackage(Construct):
             self,
             "Api",
             rest_api_name=cfg.rest_api_name,
+            # The default of API Gateway is an edge endpoint: a second CloudFront behind the one of the address.
+            endpoint_types=[apigw.EndpointType.REGIONAL],
             cloud_watch_role=False,  # the account wide API Gateway log role is the account owner's, never a side effect
             deploy_options=apigw.StageOptions(
                 stage_name=cfg.stage_name,

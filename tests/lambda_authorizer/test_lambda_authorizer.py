@@ -34,8 +34,8 @@ def _spec(**kw) -> AuthSpec:
     authorizer = CustomAuthorizerSpec(**{"cache_ttl_seconds": 0, "fail_mode": "closed", **kw})
     return AuthSpec(
         groups=(
-            RouteGroup(name="people", routes=tuple(f"ANY /f{i}/*" for i in range(12)), mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER,), authorizer=authorizer),
-            RouteGroup(name="open", routes=("GET /catalog/*",), public=True),
+            RouteGroup(name="people", routes=tuple(f"ANY /v1/shop/f{i}/*" for i in range(12)), mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER,), authorizer=authorizer),
+            RouteGroup(name="open", routes=("GET /v1/shop/catalog/*",), public=True),
         )
     )
 
@@ -63,11 +63,11 @@ def _api(pug: LambdaAuthorizerPug, features: int = 1) -> Stack:
     stack = Stack.of(pug.authorizer)
     api = RestApiPackage(
         stack, "Rest", stage_name="prod", stage_throttle=Throttle(rate_limit=10, burst_limit=20),
-        authorization=pug, allow_origin="https://app.example.com", public_queries=["catalog"],
+        authorization=pug, allow_origin="https://app.example.com", public_queries=["shop/catalog"],
     )
-    api.enrol_feature("catalog", queries=_fn(stack, "CatalogQuery"))
+    api.enrol_feature("catalog", domain="shop", queries=_fn(stack, "CatalogQuery"))
     for i in range(features):
-        api.enrol_feature(f"f{i}", commands=_fn(stack, f"C{i}"), queries=_fn(stack, f"Q{i}"))
+        api.enrol_feature(f"f{i}", domain="shop", commands=_fn(stack, f"C{i}"), queries=_fn(stack, f"Q{i}"))
     return stack
 
 
@@ -152,9 +152,9 @@ def _custom_methods(stack: Stack) -> list:
 
 
 class TestInvokePermission:
-    def test_one_permission_for_an_api_with_twenty_protected_methods(self):
+    def test_one_permission_for_an_api_with_a_hundred_protected_methods(self):
         stack = _api(_pug(), features=10)
-        assert len(_custom_methods(stack)) == 20
+        assert len(_custom_methods(stack)) == 100
         assert len(_authorizer_permissions(stack)) == 1
 
     def test_the_permission_source_is_the_authorizer_and_no_wildcard(self):

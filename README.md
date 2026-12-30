@@ -41,6 +41,7 @@ pip install -e .
 - **Secrets Management**: Secure handling of application secrets
 - **Split Signing Keys**: KMS keys with separate sign and verify grants (`docs/split-key.md`)
 - **Static site hosting**: Private bucket behind CloudFront with alias records (`docs/static-site.md`)
+- **Web address**: CloudFront in front of an API, and a hosted zone per environment (`docs/web-address.md`)
 - **Lambda authorizer**: Request authorizer with explicit cache TTL, identity sources and fail mode (`docs/lambda-authorizer.md`)
 - **Usage plans**: Per caller plans with the narrow grant to issue API keys at runtime, never a key in a template (`docs/usage-plans.md`)
 - **Serverless composition**: One declaration of style (synchronous or event driven) and authentication builds the platform; any valid pair works (`docs/serverless-composition.md`)

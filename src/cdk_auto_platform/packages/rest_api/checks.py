@@ -34,7 +34,14 @@ def _as_list(value: Any, argument: str, what: str) -> Tuple[Any, ...]:
 
 
 def check_feature_list(names: Any, argument: str) -> Tuple[str, ...]:
-    return tuple(check_feature(n, f"{argument} entry") for n in _as_list(names, argument, "feature names"))
+    return tuple(_check_qualified(n, argument) for n in _as_list(names, argument, "'<domain>/<feature>' names"))
+
+
+def _check_qualified(name: Any, argument: str) -> str:
+    domain, slash, feature = name.partition("/") if isinstance(name, str) else ("", "", "")
+    if not slash:
+        raise ValueError(f"{argument} entry {name!r} must be written '<domain>/<feature>', the way the feature is enrolled.")
+    return f"{check_feature(domain, f'{argument} domain')}/{check_feature(feature, f'{argument} feature')}"
 
 
 def check_route(route: Any, argument: str) -> str:

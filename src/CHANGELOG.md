@@ -2,7 +2,17 @@
 
 ## Unreleased
 
+### Breaking changes
+
+- `RestApiPackage.enrol_feature` now requires `domain` and creates `/v1/<domain>/<feature>` and everything below it: `GET` goes to the queries function, `POST`, `PUT`, `PATCH` and `DELETE` to the commands function. `/<feature>/commands/{proxy+}` and `/<feature>/queries/{proxy+}` are gone: they put the internal split in the URL, had no version, no domain and no other verb, and did not answer the bare path.
+  Migration: pass `domain`; write the entries of `public_commands` and `public_queries` as `<domain>/<feature>`; write the route groups and the route throttles with the new paths; make the resolver of each function expect `/v1/<domain>/<feature>`. The deploy deletes the old routes, so an API with callers adds them by hand on `api.api` (with `authorization.method_options`) until the callers have moved, or stays on 2.7.0.
+- `RestApiPackage` creates a `REGIONAL` endpoint instead of the edge one. CloudFront goes in front of it with `ApiAddress` or `StaticSite(api=...)`. A deployed API changes in place; an edge optimized custom domain mapped to it has to be reviewed first. Read the change set.
+- `invoke_permissions` is `"per_function"` by default. `"per_route"` is still there, with two statements for each of the ten routes of a feature.
+
 ### Features
+
+- `web_address` (`packages/web_address`): `ApiAddress` puts CloudFront in front of an API, with the origin secret and the alias records; `AddressZone` creates the hosted zone of one address and gives the name servers to delegate; `api_behaviour` is the same behaviour for `StaticSite(api=...)`, where pages and API share the address. `TenantBase.address` is `<product>-<environment>.<domain>`, and `<product>.<domain>` in production. See `docs/web-address.md`.
+- `RestApiPackage.domain_name`: the execute-api host, the origin of the distribution.
 
 - `CqrsFunctions` (`packages/cqrs_functions`): one command and one query function per declared feature, built with `LambdaPug`, with declared table access and a per function hook for everything product specific. See `docs/cqrs-functions.md`.
 ### Added

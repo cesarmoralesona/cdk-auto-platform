@@ -46,7 +46,7 @@ def _spec() -> AuthSpec:
         groups=(
             RouteGroup(
                 name="people",
-                routes=("ANY /orders/*", "ANY /billing/*"),
+                routes=("ANY /v1/shop/orders/*", "ANY /v1/shop/billing/*"),
                 mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER,),
                 authorizer=CustomAuthorizerSpec(**DECISION),
             ),
@@ -69,8 +69,8 @@ def _api(stack: Stack, mode: str, make=_imported) -> RestApiPackage:
         allow_origin="https://app.example.com",
         invoke_permissions=mode,
     )
-    api.enrol_feature("orders", commands=make(stack, "orders-commands"), queries=make(stack, "orders-queries"))
-    api.enrol_feature("billing", commands=make(stack, "billing-commands"))
+    api.enrol_feature("orders", domain="shop", commands=make(stack, "orders-commands"), queries=make(stack, "orders-queries"))
+    api.enrol_feature("billing", domain="shop", commands=make(stack, "billing-commands"))
     return api
 
 
@@ -110,11 +110,11 @@ def test_a_token_arn_alone_removes_the_permissions_without_skip_permissions(mode
     Template.from_stack(stack).resource_count_is("AWS::Lambda::Permission", 0)
 
 
-@pytest.mark.parametrize("mode, count", [("per_route", 7), ("per_function", 4)])
+@pytest.mark.parametrize("mode, count", [("per_route", 37), ("per_function", 4)])
 def test_literal_arns_of_the_stack_account_do_get_permissions(mode, count):
     """The contrast: three route functions and the authorizer function, each with a plain ARN of this account.
 
-    per_route: two statements per enrolled route (stage and test invoke), three routes, plus the authorizer's one.
+    per_route: two statements per enrolled route (stage and test invoke), eighteen routes, plus the authorizer's one.
     per_function: one per function (three) plus the authorizer's one."""
     stack = _stack()
     _api(stack, mode, _literal)

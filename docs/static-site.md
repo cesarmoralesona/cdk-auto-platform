@@ -14,6 +14,7 @@ site = StaticSite(
     hosted_zone=zone,                   # required, the zone that holds the names
     domain_names=["www.example.com"],   # required, plain host names inside the zone
     spa=True,                           # optional, see below
+    api=api_behaviour(...),             # optional, the API of these pages under /api/ (web-address.md)
 )
 site.bucket        # publish the built assets here with your own deployment role
 site.distribution  # invalidate it after a publish
@@ -30,6 +31,7 @@ site.distribution  # invalidate it after a publish
 | Certificate | Required. A missing or `None` certificate raises `ValueError` naming `certificate` before any resource is created. The certificate must cover every domain name (CDK cannot check an imported one) and must live in `us-east-1`, which CloudFront requires. |
 | Hosted zone and names | Both required. A name must be a literal lower case host name (a CDK token is refused): wildcards, trailing dots, blanks, paths and duplicates raise, and a name outside the zone (including a look alike suffix such as `badexample.com`) raises. |
 | SPA | `spa=False` by default: no custom error response, so a missing asset stays a real 403 or 404. `spa=True` maps 403 and 404 to `/<default_root_object>` with status 200 and caches that error for 10 seconds. |
+| API | With `api` the distribution also answers `/api/*` from the API of the pages: one address, so no call needs CORS. The stage of the API must be called `api`. With `spa=True` a CloudFront function sends every path with no extension to the page, in place of the error responses above: those belong to the whole distribution and would turn a 403 or 404 of the API into the page with status 200. A missing file is then a real 403. |
 | Removal | `RETAIN` by default. `RemovalPolicy.DESTROY` is an explicit opt in and the bucket must then be empty to delete; the construct never auto deletes objects. |
 | Cache | `cache_policy` and `response_headers_policy` are parameters; the CloudFront default applies when omitted. |
 | Logical ids | `Bucket`, `Distribution` and, per name, `Alias<name>` and `AliasV6<name>` where the name has `.` and `-` replaced by `Dot` and `Dash`. They do not depend on the order of `domain_names`. |

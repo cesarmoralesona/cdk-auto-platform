@@ -10,8 +10,8 @@ warning and no open fallback.
 from cdk_auto_platform.modules.cognito_authorizer import CognitoAuthorizerParams, CognitoAuthorizerPug
 
 spec = AuthSpec(groups=(
-    RouteGroup(name="people", routes=("ANY /orders/*",), mechanisms=(AuthMechanism.COGNITO,), user_pool=pool),
-    RouteGroup(name="open", routes=("GET /catalog/*",), public=True),
+    RouteGroup(name="people", routes=("ANY /v1/shop/orders/*",), mechanisms=(AuthMechanism.COGNITO,), user_pool=pool),
+    RouteGroup(name="open", routes=("GET /v1/shop/catalog/*",), public=True),
 ))
 authorization = CognitoAuthorizerPug(stack, CognitoAuthorizerParams(
     auth_spec=spec,
@@ -21,7 +21,7 @@ authorization = CognitoAuthorizerPug(stack, CognitoAuthorizerParams(
     authorizer_logical_id="...",                             # optional, keeps an id already deployed
 ))
 RestApiPackage(stack, "Rest", stage_name="prod", stage_throttle=..., allow_origin=..., authorization=authorization,
-               public_queries=["catalog"])
+               public_queries=["shop/catalog"])
 ```
 
 ## What it refuses

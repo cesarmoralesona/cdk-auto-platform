@@ -81,7 +81,7 @@ def test_no_cell_declares_a_cloudformation_export(style, auth):
 @pytest.mark.parametrize("style", STYLES)
 def test_a_public_group_beside_a_protected_one_builds_and_stays_open_only_where_declared(style):
     cell = build_cell(style, "custom-authorizer", public_group())
-    cell.platform.api.enrol_feature("catalog", queries=cell.platform.api.api.root.node.scope and _catalog_function(cell))
+    cell.platform.api.enrol_feature("catalog", domain="shop", queries=cell.platform.api.api.root.node.scope and _catalog_function(cell))
     types = {
         (m["Properties"]["HttpMethod"], m["Properties"]["AuthorizationType"]) for m in _methods(cell) if m["Properties"]["HttpMethod"] != "OPTIONS"
     }

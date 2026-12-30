@@ -4,6 +4,10 @@ import re
 from typing import Iterable
 
 from aws_cdk import Token
+from aws_cdk import aws_cloudfront as cloudfront
+from aws_cdk import aws_route53 as route53
+from aws_cdk import aws_route53_targets as targets
+from constructs import Construct
 
 _LABEL = re.compile(r"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$")
 _MAX_NAME = 253
@@ -47,3 +51,11 @@ def require_inside_zone(names: Iterable[str], zone_name: str) -> None:
 def record_id(name: str) -> str:
     """A construct id that depends only on the name, so reordering the list keeps every logical id."""
     return name.replace("-", "Dash").replace(".", "Dot")
+
+
+def add_alias_records(scope: Construct, zone: route53.IHostedZone, names: Iterable[str], distribution: cloudfront.IDistribution) -> None:
+    """One A and one AAAA record per name, pointing at the distribution."""
+    target = route53.RecordTarget.from_alias(targets.CloudFrontTarget(distribution))
+    for name in names:
+        route53.ARecord(scope, f"Alias{record_id(name)}", zone=zone, record_name=name, target=target)
+        route53.AaaaRecord(scope, f"AliasV6{record_id(name)}", zone=zone, record_name=name, target=target)

@@ -116,6 +116,13 @@ class TenantBase:
             raise ValueError("RDS blueprints are not defined for this tenant")
         return self._rds_blueprints
 
+    @property
+    def address(self) -> str:
+        """The public name of the product in this environment: one zone each, so dev never lives in the zone of prod."""
+        product = self.product.value
+        name = product if self.environment is AppEnvironment.PROD else f"{product}-{self.environment.value}"
+        return f"{name}.{self._principal_dns}"
+
     def local(self):
         self.environment = AppEnvironment.LOCAL
 

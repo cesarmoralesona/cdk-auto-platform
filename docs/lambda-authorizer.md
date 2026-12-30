@@ -10,9 +10,9 @@ value and has no default for any decision.
 ```python
 decision = dict(cache_ttl_seconds=0, fail_mode="closed", identity_sources=())
 spec = AuthSpec(groups=(
-    RouteGroup(name="people", routes=("ANY /orders/*",), mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER,),
+    RouteGroup(name="people", routes=("ANY /v1/shop/orders/*",), mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER,),
                authorizer=CustomAuthorizerSpec(**decision)),
-    RouteGroup(name="open", routes=("GET /catalog/*",), public=True),
+    RouteGroup(name="open", routes=("GET /v1/shop/catalog/*",), public=True),
 ))
 strategy = LambdaAuthorizerPug(stack, LambdaAuthorizerParams(
     function=authorizer_fn, auth_spec=spec, **decision,
