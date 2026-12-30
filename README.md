@@ -1,6 +1,6 @@
 # cdk-auto-platform
 
-[![Build and Test](https://github.com/cesarmoralesonya/cdk-auto-platform/actions/workflows/build.yml/badge.svg)](https://github.com/cesarmoralesonya/cdk-auto-platform/actions/workflows/build.yml)
+[![Build and Test](https://github.com/latitudzero-ventures-factory/cdk-auto-platform/actions/workflows/build.yml/badge.svg)](https://github.com/latitudzero-ventures-factory/cdk-auto-platform/actions/workflows/build.yml)
 [![PyPI version](https://badge.fury.io/py/cdk-auto-platform.svg)](https://pypi.org/project/cdk-auto-platform/)
 
 IaC platform engineering library based on AWS CDK
@@ -20,13 +20,13 @@ pip install cdk-auto-platform
 ### From GitHub Releases
 
 ```bash
-pip install https://github.com/cesarmoralesonya/cdk-auto-platform/releases/download/1.0.58/cdk_auto_platform-1.0.58-py3-none-any.whl
+pip install https://github.com/latitudzero-ventures-factory/cdk-auto-platform/releases/download/1.0.58/cdk_auto_platform-1.0.58-py3-none-any.whl
 ```
 
 ### From Source
 
 ```bash
-git clone https://github.com/cesarmoralesonya/cdk-auto-platform.git
+git clone https://github.com/latitudzero-ventures-factory/cdk-auto-platform.git
 cd cdk-auto-platform/src
 pip install -e .
 ```
