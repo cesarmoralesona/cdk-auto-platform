@@ -14,7 +14,7 @@ site = StaticSite(
     hosted_zone=zone,                   # required, the zone that holds the names
     domain_names=["www.example.com"],   # required, plain host names inside the zone
     spa=True,                           # optional, see below
-    api=api_behaviour(...),             # optional, the API of these pages under /api/ (web-address.md)
+    api=api_behaviour(self, ...),             # optional, the API of these pages under /api/ (web-address.md)
 )
 site.bucket        # publish the built assets here with your own deployment role
 site.distribution  # invalidate it after a publish

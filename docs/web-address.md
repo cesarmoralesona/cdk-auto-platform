@@ -8,7 +8,7 @@ Every API and every page is reached through CloudFront, at an address of its own
 | `tenant.address` | `<product>-<environment>.<domain>`, and `<product>.<domain>` in production |
 | `AddressZone` | The public hosted zone of that address, retained, with its name servers as an output |
 | `ApiAddress` | CloudFront in front of an API with no pages, with its certificate and its A and AAAA records |
-| `api_behaviour` | The same behaviour for `StaticSite(api=...)`, when pages and API share the address |
+| `api_behaviour(scope, ...)` | The same behaviour for `StaticSite(api=...)`, when pages and API share the address |
 
 ## Example
 
@@ -81,6 +81,22 @@ without it. Until it does, a caller that knows the execute-api address skips Clo
 - The header proves the path of a request and not who sends it: the authorization of the API stays as it is.
 - The value reaches the template as a parameter reference, never as a literal (a literal is refused). Whoever can
   describe the stack or the distribution can read it, so it is not a credential of a caller.
+
+## The address of the caller
+
+Behind CloudFront the API sees the address of CloudFront: `$context.identity.sourceIp` and a WAF rule that counts by IP
+would take every caller for the same one. A CloudFront function writes the real one in `x-caller-address`
+(`CALLER_ADDRESS_HEADER`) and replaces the header a caller sends.
+
+- In a WAF rate rule, use `aggregate_key_type="FORWARDED_IP"` with that header name and `fallback_behavior="MATCH"`.
+- Not `x-forwarded-for`: its first address is the one the caller wrote, so each request could claim a new one.
+- Trust it only after the origin check: on the execute-api address the caller writes the header itself. In a WAF, the
+  rule that checks `x-origin-verify` goes first.
+
+## Minimum TLS
+
+`ApiAddress` accepts TLS 1.2 and later. When every caller speaks TLS 1.3, pass
+`minimum_protocol_version=cloudfront.SecurityPolicyProtocol.TLS_V1_3_2025`.
 
 ## What it refuses
 

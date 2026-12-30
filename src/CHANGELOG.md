@@ -11,7 +11,7 @@
 
 ### Features
 
-- `web_address` (`packages/web_address`): `ApiAddress` puts CloudFront in front of an API, with the origin secret and the alias records; `AddressZone` creates the hosted zone of one address and gives the name servers to delegate; `api_behaviour` is the same behaviour for `StaticSite(api=...)`, where pages and API share the address. `TenantBase.address` is `<product>-<environment>.<domain>`, and `<product>.<domain>` in production. See `docs/web-address.md`.
+- `web_address` (`packages/web_address`): `ApiAddress` puts CloudFront in front of an API, with the origin secret and the alias records; `AddressZone` creates the hosted zone of one address and gives the name servers to delegate; `api_behaviour` is the same behaviour for `StaticSite(api=...)`, where pages and API share the address. The API receives the address of the caller in `x-caller-address`, which a WAF rate rule needs behind CloudFront, and `minimum_protocol_version` raises the TLS of `ApiAddress`. `TenantBase.address` is `<product>-<environment>.<domain>`, and `<product>.<domain>` in production. See `docs/web-address.md`.
 - `RestApiPackage.domain_name`: the execute-api host, the origin of the distribution.
 
 - `CqrsFunctions` (`packages/cqrs_functions`): one command and one query function per declared feature, built with `LambdaPug`, with declared table access and a per function hook for everything product specific. See `docs/cqrs-functions.md`.

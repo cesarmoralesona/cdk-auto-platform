@@ -3,13 +3,14 @@ import re
 from pathlib import Path
 
 import pytest
-from aws_cdk import Fn
+from aws_cdk import App, Fn, Stack
 from aws_cdk import aws_certificatemanager as acm
 from aws_cdk import aws_route53 as route53
+from aws_cdk import aws_cloudfront as cloudfront
 from aws_cdk import aws_ssm as ssm
 from aws_cdk.assertions import Template
 
-from cdk_auto_platform.packages.web_address import AddressZone, ApiAddress, api_behaviour
+from cdk_auto_platform.packages.web_address import CALLER_ADDRESS_HEADER, AddressZone, ApiAddress, api_behaviour
 
 ADDRESS = "shop-dev.example.com"
 CERT_ARN = "arn:aws:acm:us-east-1:111111111111:certificate/11111111-2222-3333-4444-555555555555"
@@ -50,6 +51,22 @@ def test_the_origin_is_the_api_with_the_secret_as_a_reference(stack):
     assert header["HeaderName"] == "x-origin-verify" and "Ref" in header["HeaderValue"]
 
 
+def test_the_api_receives_the_address_of_the_caller_whatever_the_caller_writes(stack):
+    build(stack)
+    ((name, function),) = Template.from_stack(stack).find_resources("AWS::CloudFront::Function").items()
+    assert f"headers['{CALLER_ADDRESS_HEADER}'] = {{ value: event.viewer.ip }};" in function["Properties"]["FunctionCode"]
+    (association,) = _config(stack)["DefaultCacheBehavior"]["FunctionAssociations"]
+    assert association == {"EventType": "viewer-request", "FunctionARN": {"Fn::GetAtt": [name, "FunctionARN"]}}
+
+
+def test_the_minimum_tls_is_1_2_unless_the_consumer_raises_it():
+    chosen = {"TLSv1.2_2021": {}, "TLSv1.3_2025": {"minimum_protocol_version": cloudfront.SecurityPolicyProtocol.TLS_V1_3_2025}}
+    for expected, overrides in chosen.items():
+        stack = Stack(App(), "S")
+        build(stack, **overrides)
+        assert _config(stack)["ViewerCertificate"]["MinimumProtocolVersion"] == expected
+
+
 def test_the_address_has_its_certificate_and_both_records(stack):
     build(stack)
     config = _config(stack)
@@ -77,9 +94,9 @@ def test_what_is_missing_or_unsafe_is_refused_by_name(stack, overrides, message)
     assert stack.node.try_find_child("Address") is None
 
 
-def test_a_refused_secret_is_not_repeated_in_the_error():
+def test_a_refused_secret_is_not_repeated_in_the_error(stack):
     with pytest.raises(ValueError) as err:
-        api_behaviour(api_domain=API_DOMAIN, origin_secret="hunter2hunter2")
+        api_behaviour(stack, api_domain=API_DOMAIN, origin_secret="hunter2hunter2")
     assert "hunter2" not in str(err.value)
 
 
@@ -103,8 +120,8 @@ def test_each_environment_has_its_own_address_and_prod_the_plain_one(tenant):
     assert tenant.prod().address == "demo.example.com"
 
 
-def test_a_secret_may_be_any_reference_resolved_at_deploy():
-    assert api_behaviour(api_domain=API_DOMAIN, origin_secret=Fn.ref("Secret")).origin is not None
+def test_a_secret_may_be_any_reference_resolved_at_deploy(stack):
+    assert api_behaviour(stack, api_domain=API_DOMAIN, origin_secret=Fn.ref("Secret")).origin is not None
 
 
 def test_the_documented_example_synthesises_and_shares_nothing_by_export():
