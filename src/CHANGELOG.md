@@ -5,6 +5,9 @@
 ### Fixes
 
 - `requires-python` is now `>=3.12`. The package declared 3.11, but modules use syntax that exists only since 3.12, so it installed on 3.11 and raised `SyntaxError` on import. An installer on 3.11 now refuses this version. Nothing changes on 3.12 or later.
+- The read and write IOPS alarms of each database now use the IOPS of that database. All of them used the thresholds of the last database built: with one of 3000 and one of 12000 IOPS, both warned at 6000, where the first has to warn at 1500.
+  Consumer impact: if databases with different IOPS are built in the same synth, the deploy changes the threshold and the description of the IOPS alarms already deployed, in place, and an alarm can fire at the new value. Logical ids and alarm names do not change. With one database the template is the same. The CPU and memory alarms were right and do not change, whatever the number of services.
+  `AlarmIopsThresholds.set_threshold(max_iops)` now returns an enum with `WARNING` and `DANGER`, and no longer changes `AlarmIopsThresholds`. Code that calls it directly has to use what it returns: `AlarmIopsThresholds.WARNING` and `AlarmIopsThresholds.DANGER` stay at the values for 3000 IOPS.
 
 ## 3.0.0 (2026-12-30)
 
