@@ -6,8 +6,7 @@ on:
         paths:
             - 'src/**'
             - 'tests/**'
-            - 'server/**'
-            - 'scripts/**'
+            - '**.py'
             - 'ruff.toml'
             - 'pytest.ini'
             - 'requirements-dev.in'
@@ -19,8 +18,7 @@ on:
         paths:
             - 'src/**'
             - 'tests/**'
-            - 'server/**'
-            - 'scripts/**'
+            - '**.py'
             - 'ruff.toml'
             - 'pytest.ini'
             - 'requirements-dev.in'
