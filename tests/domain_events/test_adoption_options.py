@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 
 import pytest
-from aws_cdk import Duration
 from aws_cdk import aws_kms as kms
 from aws_cdk import aws_sns as sns
 from aws_cdk.assertions import Template

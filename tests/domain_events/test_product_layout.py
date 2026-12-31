@@ -30,7 +30,8 @@ def names(producer: str) -> list:
 
 
 def reference_stack() -> Stack:
-    """16 consumers over four producers: 4 topics, 16 queues, 16 dead letter queues, 16 policies, 16 subscriptions, 16 mappings."""
+    """16 consumers over four producers: 4 topics, 16 queues, 16 dead letter queues, 16 policies, 16 subscriptions, 16
+    mappings."""
     stack = path_stack("Messaging")
     for producer in PRODUCERS:
         topic = sns.Topic(stack, f"{producer}-topic", topic_name=f"{producer}-topic")
@@ -175,7 +176,8 @@ def test_the_library_paths_equal_the_product_paths_row_by_row(reference):
 
 
 def test_the_84_differences_of_2_5_0_are_the_ones_the_options_remove(reference):
-    """Without the options the same 84 paths differ: 4 topics + 32 queues + 16 policies + 16 subscriptions + 16 mappings."""
+    """Without the options the same 84 paths differ: 4 topics + 32 queues + 16 policies + 16 subscriptions + 16
+    mappings."""
     ref_stack, stated = reference
     plain = path_stack("Messaging")
     for producer in PRODUCERS:

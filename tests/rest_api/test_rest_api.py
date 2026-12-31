@@ -288,7 +288,8 @@ def test_the_package_adds_only_api_gateway_and_invoke_permission_resources(stack
     Template.from_stack(stack).resource_count_is("AWS::IAM::Role", 1)  # the test function's own role only
 
 
-# Requirement: One permission per function by default: ten routes of two statements each would fill the policy of a function
+# Requirement: One permission per function by default: ten routes of two statements each would fill the policy of a
+# function
 def _two_features(stack, strategy, throttle, **kwargs):
     one = lambda_.Function(
         stack, "One", runtime=lambda_.Runtime.PYTHON_3_12, handler="index.handler", code=lambda_.Code.from_inline("x")

@@ -123,13 +123,13 @@
                 "isDefault": true
             },
             "osx": {
-                "command": "source .venv/bin/activate && flake8 ${input:iacServerDir}"
+                "command": "source .venv/bin/activate && ruff check ${input:iacServerDir}"
             },
             "linux": {
-                "command": "source .venv/bin/activate && flake8 ${input:iacServerDir}"
+                "command": "source .venv/bin/activate && ruff check ${input:iacServerDir}"
             },
             "windows": {
-                "command": ".venv\\Scripts\\Activate ; flake8 ${input:iacServerDir}"
+                "command": ".venv\\Scripts\\Activate ; ruff check ${input:iacServerDir}"
             },
             "problemMatcher": []
         },
@@ -141,7 +141,7 @@
                 "isDefault": true
             },
             "osx": {
-                "command": "source .venv/bin/activate && autopep8 --in-place --recursive --aggressive --max-line-length 120 src/cdk_auto_platform && black --line-length 120 src/cdk_auto_platform && black src/cdk_auto_platform && flake8 src/cdk_auto_platform"
+                "command": "source .venv/bin/activate && ruff format src/cdk_auto_platform && ruff check src/cdk_auto_platform"
             },
         },
         {
@@ -154,7 +154,7 @@
             "dependsOn": "format python code src/cdk_auto_platform",
             "dependsOrder": "sequence",
             "osx": {
-                "command": "source .venv/bin/activate && autopep8 --in-place --recursive --aggressive --max-line-length 120 ${input:iacServerDir} && black --line-length 120 ${input:iacServerDir} && black ${input:iacServerDir} && flake8 ${input:iacServerDir}"
+                "command": "source .venv/bin/activate && ruff format ${input:iacServerDir} && ruff check ${input:iacServerDir}"
             },
             "problemMatcher": []
         },

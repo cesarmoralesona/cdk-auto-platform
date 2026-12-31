@@ -61,25 +61,29 @@ class EcsFargateBlueprint:
 
         if self.ecs_fargate_type in required_fields:
             for field_name, field_value in required_fields[self.ecs_fargate_type].items():
-                assert field_value, f"{field_name} is required for ECS Fargate type {self.ecs_fargate_type}"
+                if not field_value:
+                    raise ValueError(f"{field_name} is required for ECS Fargate type {self.ecs_fargate_type}")
         else:
             raise ValueError(f"Invalid ECS Fargate type {self.ecs_fargate_type}")
 
     @property
     def scaling_rule(self) -> ScalingRule:
-        assert self._scaling_rule, "scaling_rule is required for ECS Fargate type SERVICE"
+        if not self._scaling_rule:
+            raise ValueError("scaling_rule is required for ECS Fargate type SERVICE")
 
         return self._scaling_rule
 
     @property
     def desired_task_count(self) -> int:
-        assert self._desired_task_count, "desired_task_count is required for ECS Fargate type SCHEDULED_TASK"
+        if not self._desired_task_count:
+            raise ValueError("desired_task_count is required for ECS Fargate type SCHEDULED_TASK")
 
         return self._desired_task_count
 
     @property
     def schedule(self) -> str:
-        assert self._schedule, "schedule is required for ECS Fargate type SCHEDULED_TASK"
+        if not self._schedule:
+            raise ValueError("schedule is required for ECS Fargate type SCHEDULED_TASK")
 
         self._validate_cron_expression()
 

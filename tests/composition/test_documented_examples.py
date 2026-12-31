@@ -3,7 +3,6 @@
 import re
 from pathlib import Path
 
-import pytest
 from aws_cdk.assertions import Template
 
 from cdk_auto_platform.models.stacks.serverless_concern import ServerlessConcern

@@ -6,8 +6,6 @@ from collections.abc import Sequence
 from typing import Any, Optional
 
 from aws_cdk import App, Environment, Stack
-from aws_cdk import aws_apigateway as apigw
-from aws_cdk import aws_cognito as cognito
 from aws_cdk import aws_lambda as lambda_
 from aws_cdk.assertions import Template
 
@@ -125,7 +123,8 @@ def resources(built: Built, kind: str) -> dict[str, Any]:
 
 
 def leaf_strings(node: Any):
-    """Every string value of a template except logical id targets (Ref, GetAtt, DependsOn) and generated resource names (Name)."""
+    """Every string value of a template except logical id targets (Ref, GetAtt, DependsOn) and generated resource names
+    (Name)."""
     if isinstance(node, str):
         yield node
     elif isinstance(node, dict):

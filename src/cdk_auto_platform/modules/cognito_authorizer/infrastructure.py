@@ -31,7 +31,8 @@ def _check_pool(pool: Any) -> None:
     if not (isinstance(pool, Construct) and getattr(pool, "user_pool_arn", None) is not None):
         raise _refuse(
             "user_pool",
-            f"a user pool is required (a UserPool construct or a pool id), got {pool!r}; the authorizer never skips itself",
+            f"a user pool is required (a UserPool construct or a pool id), got {pool!r}; the authorizer never "
+            "skips itself",
         )
 
 
@@ -46,17 +47,20 @@ def _check_ttl(ttl: Any) -> None:
     if isinstance(ttl, bool) or not isinstance(ttl, int):
         raise _refuse(
             "cache_ttl_seconds",
-            f"an integer from 0 to {MAX_AUTHORIZER_CACHE_TTL_SECONDS} is required, got {ttl!r}; a cached allow outlives a revocation by the TTL",
+            f"an integer from 0 to {MAX_AUTHORIZER_CACHE_TTL_SECONDS} is required, got {ttl!r}; a cached allow "
+            "outlives a revocation by the TTL",
         )
     if ttl < 0 or ttl > MAX_AUTHORIZER_CACHE_TTL_SECONDS:
         raise _refuse(
             "cache_ttl_seconds",
-            f"{ttl} is outside 0 to {MAX_AUTHORIZER_CACHE_TTL_SECONDS}; the maximum is {MAX_AUTHORIZER_CACHE_TTL_SECONDS} seconds and cannot be raised",
+            f"{ttl} is outside 0 to {MAX_AUTHORIZER_CACHE_TTL_SECONDS}; the maximum is "
+            f"{MAX_AUTHORIZER_CACHE_TTL_SECONDS} seconds and cannot be raised",
         )
 
 
 def _same_pool(declared: Any, bound: Any) -> bool:
-    """Two ids are equal as text and two constructs only when identical. An id against a construct cannot be compared at synth."""
+    """Two ids are equal as text and two constructs only when identical. An id against a construct cannot be compared at
+    synth."""
     if isinstance(declared, str) and isinstance(bound, str):
         return declared == bound
     if isinstance(declared, str) or isinstance(bound, str):
@@ -79,7 +83,8 @@ def _check_group(group: RouteGroup, pool: Any) -> None:
     if not _same_pool(group.user_pool, pool):
         raise _refuse(
             "auth_spec",
-            f"route group {group.name!r} declares another user pool than the one bound here; a token from a pool the group did not name must not pass",
+            f"route group {group.name!r} declares another user pool than the one bound here; a token from a pool "
+            "the group did not name must not pass",
         )
 
 
@@ -96,7 +101,8 @@ def _check_spec(spec: Any, pool: Any) -> None:
 
 @dataclass(frozen=True)
 class CognitoAuthorizerParams:
-    """What the pug needs. Nothing has a usable default: the pool, the identity source and the cache TTL are the consumer's decisions."""
+    """What the pug needs. Nothing has a usable default: the pool, the identity source and the cache TTL are the
+    consumer's decisions."""
 
     auth_spec: Optional[AuthSpec] = None
     user_pool: Any = None
@@ -145,7 +151,8 @@ class CognitoAuthorizerPug(PugModule[apigw.CognitoUserPoolsAuthorizer]):
         super().__init__(authorizer)
 
     def method_options(self, group: RouteGroup) -> apigw.MethodOptions:
-        """Public groups carry no authorizer; a group this strategy does not authenticate raises instead of passing open."""
+        """Public groups carry no authorizer; a group this strategy does not authenticate raises instead of passing
+        open."""
         if group.public:
             return apigw.MethodOptions(authorization_type=apigw.AuthorizationType.NONE)
         _check_group(group, group.user_pool)

@@ -1,7 +1,7 @@
 """Requirement: Existing tenants are unchanged. A serverless tenant without an architecture synthesises as before.
 
-The snapshot was written from the code of release 2.2.0, before the composition change existed. The task text says 1.2.0;
-the released baseline at the time of this change is 2.2.0, so that is the one pinned.
+The snapshot was written from the code of release 2.2.0, before the composition change existed. The task text says
+1.2.0; the released baseline at the time of this change is 2.2.0, so that is the one pinned.
 """
 
 from enum import Enum

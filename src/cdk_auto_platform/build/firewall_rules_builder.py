@@ -21,7 +21,7 @@ class FirewallRulesBuilder:
         scheduled_tasks: Optional[dict[Enum, ScheduledFargateTask]] = None,
         power_bi_bastion_security_group: Optional[SecurityGroup] = None,
     ):
-        for database, database_instance in databases.items():
+        for database_instance in databases.values():
             port = Port.tcp(database_instance.instance_endpoint.port)
             for security_group in database_instance.connections.security_groups:
                 security_group.add_ingress_rule(

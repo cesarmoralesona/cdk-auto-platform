@@ -1,5 +1,7 @@
 """The declaration: ServerlessArchitecture and the optional field of the blueprint."""
 
+from dataclasses import FrozenInstanceError
+
 import pytest
 
 from cdk_auto_platform.models.auth import AuthSpec
@@ -29,7 +31,7 @@ def test_auth_must_be_an_auth_spec(auth):
 
 def test_the_declaration_is_immutable():
     architecture = ServerlessArchitecture(style="synchronous", auth=spec_for("cognito"))
-    with pytest.raises(Exception):
+    with pytest.raises(FrozenInstanceError):
         architecture.style = ArchitectureStyle.EVENT_DRIVEN
 
 

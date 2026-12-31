@@ -75,7 +75,7 @@ class EcsFargateTaskDefinitionParams:
         service_secret: secretsmanager.Secret,
         service_secret_names: type[Enum],
         log_group_params: LogGroupParams,
-        service_environment: Optional[dict[str, str]] = {},
+        service_environment: Optional[dict[str, str]] = None,
         service_db_secret: Optional[secretsmanager.Secret] = None,
         ecr_registry: Optional[ecr.Repository] = None,
         file_system_params: Optional[FileSystemParams] = None,

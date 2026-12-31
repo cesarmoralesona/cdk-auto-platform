@@ -253,7 +253,8 @@ def test_the_refresh_task_is_dated_2027_05_25_and_precedes_the_first_stale_warni
 
     first_warning = READ_ON + timedelta(days=STALE_AFTER_DAYS + 1)
     assert REFRESH_DUE == date(2027, 5, 25)
-    # The approved text says 2027-06-08, which is day 180 and does not warn (180 days is kept): the first warning is the 9th.
+    # The approved text says 2027-06-08, which is day 180 and does not warn (180 days is kept): the first warning is the
+    # 9th.
     assert first_warning == date(2027, 6, 9)
     assert REFRESH_DUE < first_warning
     stack = make_stack()

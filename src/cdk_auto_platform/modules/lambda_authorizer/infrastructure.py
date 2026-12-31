@@ -24,7 +24,8 @@ def _check_sources(sources: Any) -> None:
     for source in sources:
         if not (isinstance(source, str) and _SOURCE.match(source)):
             raise ValueError(
-                f"identity source {source!r} must be one API Gateway expression such as 'method.request.header.Authorization'"
+                f"identity source {source!r} must be one API Gateway expression such as "
+                "'method.request.header.Authorization'"
             )
 
 
@@ -71,7 +72,8 @@ def _check_group(group: RouteGroup, decision: CustomAuthorizerSpec) -> None:
         )
     if group.authorizer != decision:
         raise ValueError(
-            f"route group {group.name!r} declares an authorizer decision that differs from the parameters of this authorizer (TTL, fail mode, identity sources)"
+            f"route group {group.name!r} declares an authorizer decision that differs from the parameters of "
+            "this authorizer (TTL, fail mode, identity sources)"
         )
 
 

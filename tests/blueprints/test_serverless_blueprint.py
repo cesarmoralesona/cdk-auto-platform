@@ -38,7 +38,7 @@ def test_tenant_exposes_blueprint_with_tables():
 def test_serverless_tenant_without_blueprint_stays_valid():
     t = tenant()
     with pytest.raises(ValueError, match="not defined"):
-        t.serverless_blueprint
+        _ = t.serverless_blueprint
 
 
 def test_blueprint_on_non_serverless_tenant_raises():

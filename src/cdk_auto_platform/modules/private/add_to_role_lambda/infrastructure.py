@@ -32,12 +32,8 @@ class AddToRoleLambdaParams:
         return [action for permission_action in self._permission_actions for action in permission_action.actions]
 
     def _validate_objective(self) -> None:
-        # not should contain any special characters more than -
-        assert self.objective.replace("-", "").isalnum()
-        # not should contain any spaces
-        assert " " not in self.objective
-        # not should contain any uppercase characters
-        assert self.objective.islower()
+        if not (self.objective.replace("-", "").isalnum() and self.objective.islower()):
+            raise ValueError(f"objective must have only lowercase letters, digits and '-', got {self.objective!r}")
 
 
 class AddToRoleLambdaPug(PugModule[_lambda.IFunction]):
@@ -46,6 +42,7 @@ class AddToRoleLambdaPug(PugModule[_lambda.IFunction]):
             statement=iam.PolicyStatement(actions=params.all_actions, resources=params.arn_resources)
         )
 
-        assert isinstance(params.lambda_function, RuntimeIFunction)
+        if not isinstance(params.lambda_function, RuntimeIFunction):
+            raise ValueError(f"lambda_function must be a Lambda function, got {type(params.lambda_function).__name__}")
 
         super().__init__(params.lambda_function)

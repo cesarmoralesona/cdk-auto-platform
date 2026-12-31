@@ -4,7 +4,6 @@ import pytest
 from aws_cdk import App, Environment, Stack
 from aws_cdk import aws_ec2 as ec2
 
-from cdk_auto_platform.models.environments.app_environment import AppEnvironment
 from cdk_auto_platform.models.tenants.infrastructure_types import InfrastructureTypes
 from cdk_auto_platform.models.tenants.tenant_base import TenantBase
 from cdk_auto_platform.models.vpc.ip_ranges_types import IpPrivateRanges

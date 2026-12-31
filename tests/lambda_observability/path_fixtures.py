@@ -1,4 +1,5 @@
-"""Fixtures of change add-lambda-observability-construct-path: the default 2.6.0 layout and the measured product layout."""
+"""Fixtures of change add-lambda-observability-construct-path: the default 2.6.0 layout and the measured product
+layout."""
 
 from aws_cdk import App, Duration, Stack
 from aws_cdk import aws_lambda as lambda_

@@ -82,7 +82,7 @@ def _product_stack(use_library, tags=True):
         )
     else:
         action = cw_actions.SnsAction(topic)
-        for fn, name in zip(fns, PRODUCT_FUNCTIONS):
+        for fn, name in zip(fns, PRODUCT_FUNCTIONS, strict=True):
             for kind, suffix, metric in (
                 ("Errors", "errors", fn.metric_errors(period=Duration.minutes(5), statistic="Sum")),
                 ("Throttles", "throttled", fn.metric_throttles(period=Duration.minutes(5), statistic="Sum")),

@@ -150,7 +150,8 @@ _TIERS = ("essentials", "plus")
 
 @dataclass(frozen=True)
 class ServerlessAssumptions:
-    """The reference workload. The defaults are the assumptions of 02-nonfunctional.md and are printed with every figure."""
+    """The reference workload. The defaults are the assumptions of 02-nonfunctional.md and are printed with every
+    figure."""
 
     monthly_active_users: int = 1_000_000
     requests_per_user_per_month: int = 100
@@ -227,5 +228,6 @@ def crossover_million_requests(a: ServerlessAssumptions) -> float:
 
 
 def function_cost_per_million(duration_ms: float, memory_mb: float) -> float:
-    """USD per million invocations of one function: the request fee plus duration times memory times the GB second price."""
+    """USD per million invocations of one function: the request fee plus duration times memory times the GB second
+    price."""
     return _function_cost_per_million(duration_ms, memory_mb)

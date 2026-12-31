@@ -5,6 +5,7 @@
 ### Fixes
 
 - `requires-python` is now `>=3.12`. The package declared 3.11, but modules use syntax that exists only since 3.12, so it installed on 3.11 and raised `SyntaxError` on import. An installer on 3.11 now refuses this version. Nothing changes on 3.12 or later.
+- A parameter that is not valid in `EcsFargateBlueprint`, `CronTrigger`, `LambdaSourcePug`, `AddToRoleLambdaParams` or `AddToRoleLambdaPug` raises `ValueError` with the reason. It raised `AssertionError`, and nothing under `python -O`. Code that catches `AssertionError` there has to catch `ValueError`.
 
 ## 3.0.0 (2026-12-30)
 

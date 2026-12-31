@@ -1,5 +1,6 @@
 """The envelope of a declared workload: per limit the declared value, the limit, the percentage used and a verdict, the
-binding limit and the users it implies, and the cost lines by mechanism. A pure function: no network, no account, no clock.
+binding limit and the users it implies, and the cost lines by mechanism. A pure function: no network, no account, no
+clock.
 """
 
 from dataclasses import dataclass, replace
@@ -77,7 +78,8 @@ def _concurrency(w: ServerlessWorkload) -> tuple[float, str]:
     if a.cache_ttl_seconds == 0:
         return (
             declared,
-            "Concurrency counts the command function and the authorizer on every request: the authorizer cache TTL is 0.",
+            "Concurrency counts the command function and the authorizer on every request: the authorizer cache "
+            "TTL is 0.",
         )
     share = f"{a.miss_share * 100:g}%"
     return declared, (
@@ -93,7 +95,8 @@ def _concurrency_limit(w: ServerlessWorkload) -> float:
         return account_limit
     if w.concurrency_budget > account_limit:
         raise ValueError(
-            f"concurrency_budget ({w.concurrency_budget:,}) is above the account concurrency limit ({account_limit:,}): "
+            f"concurrency_budget ({w.concurrency_budget:,}) is above the account concurrency limit "
+            f"({account_limit:,}): "
             f"lower the budget, or declare the raised account limit in raised_limits with its reason"
         )
     return w.concurrency_budget
@@ -167,10 +170,12 @@ def _cost_lines(w: ServerlessWorkload) -> tuple[tuple[CostLine, ...], float]:
 
 
 def evaluate_envelope(workload: ServerlessWorkload) -> Envelope:
-    """Evaluate a declared workload against the recorded limits. It raises only for a declaration that contradicts itself."""
+    """Evaluate a declared workload against the recorded limits. It raises only for a declaration that contradicts
+    itself."""
     if not isinstance(workload, ServerlessWorkload):
         raise ValueError(f"evaluate_envelope needs a ServerlessWorkload, got {type(workload).__name__}")
-    # A frozen declaration can still be changed with object.__setattr__: validate it again and evaluate the normalised copy.
+    # A frozen declaration can still be changed with object.__setattr__: validate it again and evaluate the normalised
+    # copy.
     workload = replace(workload)
     concurrency, note = _concurrency(workload)
     figures = _figures(workload, concurrency)

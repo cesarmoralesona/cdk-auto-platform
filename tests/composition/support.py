@@ -1,4 +1,5 @@
-"""One fixture for the whole interchangeability matrix: a tenant, the wiring, and the cells built from the auth model."""
+"""One fixture for the whole interchangeability matrix: a tenant, the wiring, and the cells built from the auth
+model."""
 
 from dataclasses import dataclass, replace
 from enum import Enum

@@ -1,4 +1,4 @@
-# Read by the editor and by the linter hook of ltzvf-guardrails. CI runs only UP006 and UP035.
+# Read by the editor and by CI, which checks these rules and the format.
 target-version = "py312"
 line-length = 120
 extend-exclude = ["cdk.out", "*.md"]
