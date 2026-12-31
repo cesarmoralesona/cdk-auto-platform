@@ -5,6 +5,7 @@
     "editor.codeActionsOnSave": { "source.fixAll.ruff": "explicit" }
   },
   "ruff.importStrategy": "fromEnvironment",
+  "flake8.enabled": false,
   "editor.tabSize": 4,
   "editor.insertSpaces": true,
   "workbench.iconTheme": "vscode-icons",
