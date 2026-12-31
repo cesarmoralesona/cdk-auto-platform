@@ -22,8 +22,9 @@ def _arn(scope: Construct, resource: str, name: str = None) -> str:
 def manage_keys(scope: Construct, grantee: iam.IGrantable, plan_ids: Sequence[str]) -> iam.Grant:
     """Create a key, update a key, and attach a key to the plans of this API. Nothing else.
 
-    Creating a key cannot be limited to one API (a key belongs to no API until it is attached), so a key is created on the
-    key collection. Attaching is limited to the key collections of the plans passed. No delete and no change of a plan.
+    Creating a key cannot be limited to one API (a key belongs to no API until it is attached), so a key is created on
+    the key collection. Attaching is limited to the key collections of the plans passed. No delete and no change of a
+    plan.
     """
     create = iam.Grant.add_to_principal(grantee=grantee, actions=[CREATE_KEY], resource_arns=[_arn(scope, "/apikeys")])
     update = iam.Grant.add_to_principal(

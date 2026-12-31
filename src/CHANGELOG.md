@@ -8,6 +8,7 @@
 - The read and write IOPS alarms of each database now use the IOPS of that database. All of them used the thresholds of the last database built: with one of 3000 and one of 12000 IOPS, both warned at 6000, where the first has to warn at 1500.
   Consumer impact: if databases with different IOPS are built in the same synth, the deploy changes the threshold and the description of the IOPS alarms already deployed, in place, and an alarm can fire at the new value. Logical ids and alarm names do not change. With one database the template is the same. The CPU and memory alarms were right and do not change, whatever the number of services.
   `AlarmIopsThresholds.set_threshold(max_iops)` now returns an enum with `WARNING` and `DANGER`, and no longer changes `AlarmIopsThresholds`. Code that calls it directly has to use what it returns: `AlarmIopsThresholds.WARNING` and `AlarmIopsThresholds.DANGER` stay at the values for 3000 IOPS.
+- A parameter that is not valid in `EcsFargateBlueprint`, `CronTrigger`, `LambdaSourcePug`, `AddToRoleLambdaParams` or `AddToRoleLambdaPug` raises `ValueError` with the reason. It raised `AssertionError`, and nothing under `python -O`. Code that catches `AssertionError` there has to catch `ValueError`.
 
 ## 3.0.0 (2026-12-30)
 

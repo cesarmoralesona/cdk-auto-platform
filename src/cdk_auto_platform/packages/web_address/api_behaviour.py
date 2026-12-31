@@ -18,12 +18,14 @@ def require_origin(api_domain: str, origin_secret: str) -> None:
         raise ValueError("api_domain is required: the execute-api host of the API, RestApiPackage.domain_name.")
     if not origin_secret or not Token.is_unresolved(origin_secret):
         raise ValueError(
-            "origin_secret must be a reference resolved at deploy (for example an SSM parameter value), never a literal."
+            "origin_secret must be a reference resolved at deploy (for example an SSM parameter value), never a "
+            "literal."
         )
 
 
 def api_behaviour(scope: Construct, *, api_domain: str, origin_secret: str) -> cloudfront.BehaviorOptions:
-    """How CloudFront answers for an API: never cached, HTTPS only, every method, the origin secret and the caller's address.
+    """How CloudFront answers for an API: never cached, HTTPS only, every method, the origin secret and the caller's
+    address.
 
     The secret proves to the API that a request came through CloudFront. It must be a reference resolved at deploy, such
     as the value of an SSM parameter: a literal would be written in the template and in the repository.

@@ -325,12 +325,12 @@ class LambdaObservability(Construct):
         self.dashboard: Optional[cloudwatch.Dashboard] = None
         self.alarms: dict[str, list[cloudwatch.Alarm]] = {}
         widgets = []
-        for fn, key in zip(functions, keys):
+        for fn, key in zip(functions, keys, strict=True):
             limit = _timeout(fn, key, timeouts, required="Duration" in kinds)
             specs = {
-                "Errors": lambda: (fn.metric_errors(period=period, statistic="Sum"), errors_threshold),
-                "Throttles": lambda: (fn.metric_throttles(period=period, statistic="Sum"), throttles_threshold),
-                "Duration": lambda: (
+                "Errors": lambda fn=fn: (fn.metric_errors(period=period, statistic="Sum"), errors_threshold),
+                "Throttles": lambda fn=fn: (fn.metric_throttles(period=period, statistic="Sum"), throttles_threshold),
+                "Duration": lambda fn=fn, limit=limit: (
                     fn.metric_duration(period=period, statistic="Maximum"),
                     limit.to_milliseconds() * duration_ratio,
                 ),

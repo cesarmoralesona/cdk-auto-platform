@@ -36,7 +36,8 @@ class PlanTier:
     def __post_init__(self) -> None:
         if not (isinstance(self.name, str) and _NAME.match(self.name)):
             raise ValueError(
-                f"name is required and must be 1 to 64 letters, digits, '-' or '_' starting with a letter or digit, got {self.name!r}"
+                "name is required and must be 1 to 64 letters, digits, '-' or '_' starting with a letter or "
+                f"digit, got {self.name!r}"
             )
         for argument in ("rate_limit", "burst_limit", "quota_limit"):
             _positive(getattr(self, argument), argument)
@@ -44,6 +45,7 @@ class PlanTier:
             period = QuotaPeriod(self.quota_period)
         except ValueError:
             raise ValueError(
-                f"quota_period is required and must be one of {[p.value for p in QuotaPeriod]}, got {self.quota_period!r}"
+                f"quota_period is required and must be one of {[p.value for p in QuotaPeriod]}, got "
+                f"{self.quota_period!r}"
             ) from None
         object.__setattr__(self, "quota_period", period)

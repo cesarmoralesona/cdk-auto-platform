@@ -163,7 +163,8 @@ class RestApiPackage(Construct):
     def _refuse_protected(group: Optional[RouteGroup], method: str, path: str) -> None:
         if group is not None and not group.public:
             raise ValueError(
-                f"{_route(method, path)} is in the public lists but the AuthSpec protects it (route group {group.name!r}); "
+                f"{_route(method, path)} is in the public lists but the AuthSpec protects it (route group "
+                f"{group.name!r}); "
                 "make the two agree so the public list is the only way a route is open."
             )
 
@@ -171,7 +172,8 @@ class RestApiPackage(Construct):
     def _refuse_open(group: RouteGroup, method: str, path: str) -> None:
         if group.public:
             raise ValueError(
-                f"{_route(method, path)} is public in the AuthSpec (route group {group.name!r}) but absent from the public lists; "
+                f"{_route(method, path)} is public in the AuthSpec (route group {group.name!r}) but absent from "
+                "the public lists; "
                 "add its feature to public_commands or public_queries (or public_routes), or protect the route group."
             )
 

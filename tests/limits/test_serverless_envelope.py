@@ -1,4 +1,5 @@
-"""Requirements: cost lines follow the mechanism, the binding limit is named, 80 percent warns, above a limit refuses."""
+"""Requirements: cost lines follow the mechanism, the binding limit is named, 80 percent warns, above a limit
+refuses."""
 
 import pytest
 
@@ -10,7 +11,6 @@ from cdk_auto_platform.models.limits.serverless_limits import (
     request_cost_per_million,
 )
 from cdk_auto_platform.models.limits.serverless_workload import (
-    AuthorizerProfile,
     FixedMonthlyLine,
     FunctionProfile,
     Mechanism,

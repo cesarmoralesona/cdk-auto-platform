@@ -15,7 +15,8 @@ def _twin(group: RouteGroup) -> RouteGroup:
 
 
 def unmetered_spec(spec: AuthSpec) -> AuthSpec:
-    """The AuthSpec to build the authenticator (Cognito or request authorizer) from: every group keeps its authenticator and loses its meter."""
+    """The AuthSpec to build the authenticator (Cognito or request authorizer) from: every group keeps its authenticator
+    and loses its meter."""
     if not isinstance(spec, AuthSpec):
         raise ValueError("spec must be an AuthSpec")
     return AuthSpec(groups=tuple(_twin(g) for g in spec.groups))
@@ -26,7 +27,8 @@ def _single_key_source(metered: list) -> KeySource:
     if len(sources) > 1:
         detail = ", ".join(f"{g.name!r} uses {g.key_source.name}" for g in metered)
         raise ValueError(
-            f"an API has one key source for all its metered groups ({detail}); use the same key source on every metered group, or split the APIs"
+            f"an API has one key source for all its metered groups ({detail}); use the same key source on every "
+            "metered group, or split the APIs"
         )
     return sources.pop()
 
@@ -35,7 +37,8 @@ def _check_authorizer_pairing(inner: Any, source: KeySource, groups: list) -> No
     if source is KeySource.AUTHORIZER and not isinstance(getattr(inner, "authorizer", None), apigw.RequestAuthorizer):
         names = ", ".join(repr(g.name) for g in groups)
         raise ValueError(
-            f"key source AUTHORIZER needs the request authorizer (the custom authorizer of add-lambda-authorizer) to return the key, "
+            "key source AUTHORIZER needs the request authorizer (the custom authorizer of "
+            "add-lambda-authorizer) to return the key, "
             f"and the strategy for {names} authenticates with something else; use KeySource.HEADER for these groups"
         )
 
@@ -43,9 +46,9 @@ def _check_authorizer_pairing(inner: Any, source: KeySource, groups: list) -> No
 class MeteredAuthorization:
     """The authorization strategy of an API whose groups are metered by usage plans.
 
-    It wraps the authenticator strategy (Cognito or the request authorizer), which is built from ``unmetered_spec(spec)``, and
-    keeps the full spec so ``RestApiPackage`` knows which groups require a key (A4, A9). The plan never authenticates: every
-    protected method is still authenticated by the inner strategy.
+    It wraps the authenticator strategy (Cognito or the request authorizer), which is built from
+    ``unmetered_spec(spec)``, and keeps the full spec so ``RestApiPackage`` knows which groups require a key (A4, A9).
+    The plan never authenticates: every protected method is still authenticated by the inner strategy.
     """
 
     def __init__(self, inner: Any, auth_spec: AuthSpec) -> None:
@@ -53,7 +56,8 @@ class MeteredAuthorization:
             raise ValueError("auth_spec must be an AuthSpec")
         if not (hasattr(inner, "method_options") and isinstance(getattr(inner, "auth_spec", None), AuthSpec)):
             raise ValueError(
-                "inner must be the authenticator strategy (Cognito or request authorizer) built from unmetered_spec(auth_spec)"
+                "inner must be the authenticator strategy (Cognito or request authorizer) built from "
+                "unmetered_spec(auth_spec)"
             )
         metered = [g for g in auth_spec.groups if g.is_metered]
         if not metered:
@@ -62,7 +66,8 @@ class MeteredAuthorization:
         _check_authorizer_pairing(inner, self.key_source, metered)
         if tuple(inner.auth_spec.groups) != tuple(unmetered_spec(auth_spec).groups):
             raise ValueError(
-                "the authenticator strategy was not built from the same groups as auth_spec; build it from unmetered_spec(auth_spec)"
+                "the authenticator strategy was not built from the same groups as auth_spec; build it from "
+                "unmetered_spec(auth_spec)"
             )
         self.auth_spec = auth_spec
         self.authorizer: Optional[Any] = inner.authorizer

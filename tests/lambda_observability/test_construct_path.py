@@ -3,9 +3,8 @@
 import copy
 
 import pytest
-from aws_cdk import App, Aspects, Stack
+from aws_cdk import Aspects, Stack
 from aws_cdk import aws_cloudwatch as cloudwatch
-from aws_cdk import aws_sns as sns
 from aws_cdk.assertions import Template
 
 from cdk_auto_platform.packages.lambda_observability.observability import LambdaObservability
@@ -272,7 +271,7 @@ def test_two_instances_reporting_one_path_fail_synth_naming_both_ids_and_the_pat
 
 def test_two_instances_with_distinct_paths_synthesise():
     stack = path_stack()
-    first = LambdaObservability(stack, "Default", functions=[function(stack, "alpha")], construct_path=HAND)
+    LambdaObservability(stack, "Default", functions=[function(stack, "alpha")], construct_path=HAND)
     LambdaObservability(
         stack,
         "Extra",

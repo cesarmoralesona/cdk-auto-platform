@@ -1,0 +1,27 @@
+schema: spec-driven
+
+context: |
+  Language: English. Every artifact, identifier, commit message and branch name is English.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Product: cdk-auto-platform, a public Python library of AWS CDK constructs, published on PyPI. Consumers pin its version.
+
+  Hard constraints (each one is a requirement for every change):
+  - The logical ids and the resource properties of a construct are API. A template that changes breaks the stacks of the
+    consumers, whatever the version says, so it needs a named migration path.
+  - Fail closed, and say why: a configuration that is not valid or is ambiguous raises ValueError at synth, with a message
+    that says what to do. Never a silent default.
+  - Comments say why, never promise future work. No TODO or FIXME. No em dash anywhere.
+  - Hygiene: this repository is public. No secret, account id, domain, price or name of a private product in an artifact.
+
+rules:
+  proposal:
+    - State what is explicitly out of scope.
+    - State the risk for the consumers and how it is contained.
+  design:
+    - Record every decision and the alternative rejected.
+    - List the corner cases with their severity, each Critical or High one as a test or a scenario.
+  specs:
+    - Every requirement needs at least one testable scenario.
+  tasks:
+    - Every task fits one commit and says how it is verified.

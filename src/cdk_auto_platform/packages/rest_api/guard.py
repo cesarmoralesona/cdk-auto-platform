@@ -21,7 +21,8 @@ class UnprotectedMethodGuard:
         route = f"{node.http_method} {node.resource.path}"
         if _is_open(node) and route not in self._public and not _is_preflight(node):
             raise ValueError(
-                f"Method {route} has no authorization and is not in the public list. Protect it with the authorization strategy "
+                f"Method {route} has no authorization and is not in the public list. Protect it with the "
+                "authorization strategy "
                 "or declare it public (public_commands, public_queries or public_routes)."
             )
 

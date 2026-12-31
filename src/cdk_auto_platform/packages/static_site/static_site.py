@@ -41,7 +41,8 @@ class StaticSite(Construct):
     reader is the distribution, through an origin access control scoped to its ARN. HTTP is redirected to HTTPS.
     A certificate, a hosted zone and at least one domain name are required: there is no default domain mode.
     Every name, id and account is a parameter. Publishing the built assets is the consumer's job.
-    ``api`` (from ``api_behaviour``) serves the API of the pages under ``/api/`` of the same address, so no call needs CORS.
+    ``api`` (from ``api_behaviour``) serves the API of the pages under ``/api/`` of the same address, so no call needs
+    CORS.
     """
 
     def __init__(
@@ -103,7 +104,8 @@ class StaticSite(Construct):
             viewer_protocol_policy=cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
             cache_policy=cache_policy,
             response_headers_policy=response_headers_policy,
-            # The error responses of a distribution also apply to the API: its 403 and 404 would become the page with 200.
+            # The error responses of a distribution also apply to the API: its 403 and 404 would become the page with
+            # 200.
             function_associations=[self._spa_fallback(root_object)] if spa and api else None,
         )
         return cloudfront.Distribution(

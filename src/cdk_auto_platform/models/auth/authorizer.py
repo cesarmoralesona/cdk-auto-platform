@@ -7,7 +7,8 @@ from cdk_auto_platform.models.auth.mechanisms import MAX_AUTHORIZER_CACHE_TTL_SE
 
 @dataclass(frozen=True)
 class CustomAuthorizerSpec:
-    """The decisions of a custom authorizer (A6). Nothing here has a usable default: each one is written by the consumer."""
+    """The decisions of a custom authorizer (A6). Nothing here has a usable default: each one is written by the
+    consumer."""
 
     cache_ttl_seconds: Optional[int] = None
     fail_mode: Union[FailMode, str, None] = None
@@ -16,15 +17,8 @@ class CustomAuthorizerSpec:
     open_bound_seconds: Optional[int] = None
 
     def __post_init__(self):
+        self._check_ttl()
         ttl = self.cache_ttl_seconds
-        if isinstance(ttl, bool) or not isinstance(ttl, int) or ttl < 0:
-            raise ValueError(
-                f"A6: cache_ttl_seconds is required and must be an integer from 0 to {MAX_AUTHORIZER_CACHE_TTL_SECONDS}, got {ttl!r}"
-            )
-        if ttl > MAX_AUTHORIZER_CACHE_TTL_SECONDS:
-            raise ValueError(
-                f"A6: cache_ttl_seconds {ttl} is above the maximum of {MAX_AUTHORIZER_CACHE_TTL_SECONDS} seconds, which cannot be raised"
-            )
         valid = [m.value for m in FailMode]
         try:
             mode = FailMode(self.fail_mode)
@@ -38,7 +32,8 @@ class CustomAuthorizerSpec:
             raise ValueError("A6: identity_sources must contain only non-empty strings")
         if ttl > 0 and not sources:
             raise ValueError(
-                "A6: identity_sources is required when cache_ttl_seconds is above 0, because the sources are the cache key"
+                "A6: identity_sources is required when cache_ttl_seconds is above 0, because the sources are the "
+                "cache key"
             )
         object.__setattr__(self, "identity_sources", sources)
         if mode is FailMode.OPEN:
@@ -54,4 +49,17 @@ class CustomAuthorizerSpec:
         elif self.open_reason is not None or self.open_bound_seconds is not None:
             raise ValueError(
                 "A6: open_reason and open_bound_seconds apply only to fail_mode open; fail_mode closed takes neither"
+            )
+
+    def _check_ttl(self) -> None:
+        ttl = self.cache_ttl_seconds
+        if isinstance(ttl, bool) or not isinstance(ttl, int) or ttl < 0:
+            raise ValueError(
+                "A6: cache_ttl_seconds is required and must be an integer from 0 to "
+                f"{MAX_AUTHORIZER_CACHE_TTL_SECONDS}, got {ttl!r}"
+            )
+        if ttl > MAX_AUTHORIZER_CACHE_TTL_SECONDS:
+            raise ValueError(
+                f"A6: cache_ttl_seconds {ttl} is above the maximum of {MAX_AUTHORIZER_CACHE_TTL_SECONDS} "
+                "seconds, which cannot be raised"
             )

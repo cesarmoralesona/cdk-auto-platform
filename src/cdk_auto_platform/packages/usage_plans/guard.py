@@ -33,7 +33,8 @@ class MeteredMethodGuard:
 
 @jsii.implements(IAspect)
 class NoKeyInTemplateGuard:
-    """Fails synth for a key value in the template and for a key attached to a plan of this API: keys are created at runtime."""
+    """Fails synth for a key value in the template and for a key attached to a plan of this API: keys are created at
+    runtime."""
 
     def __init__(self, plan_ids: Callable[[], Sequence[Any]]):
         self._plan_ids = plan_ids
@@ -41,11 +42,13 @@ class NoKeyInTemplateGuard:
     def visit(self, node: IConstruct) -> None:
         if isinstance(node, apigw.CfnApiKey) and node.value is not None:
             raise ValueError(
-                f"{node.node.path} sets a key value. A key value would live in the template and in version control; create keys at runtime and never accept a key value as a parameter."
+                f"{node.node.path} sets a key value. A key value would live in the template and in version "
+                "control; create keys at runtime and never accept a key value as a parameter."
             )
         if isinstance(node, apigw.CfnUsagePlanKey) and self._is_ours(node):
             raise ValueError(
-                f"{node.node.path} attaches a key to a usage plan of this API in the template. Keys are issued at runtime with grant_manage_keys, never created by the stack."
+                f"{node.node.path} attaches a key to a usage plan of this API in the template. Keys are issued "
+                "at runtime with grant_manage_keys, never created by the stack."
             )
 
     def _is_ours(self, node: apigw.CfnUsagePlanKey) -> bool:

@@ -35,7 +35,8 @@ def _architecture(tenant: TenantBase) -> ServerlessArchitecture:
         architecture = None
     if architecture is None:
         raise ValueError(
-            "The tenant has no architecture: pass ServerlessBlueprint(..., architecture=ServerlessArchitecture(style, auth)). "
+            "The tenant has no architecture: pass ServerlessBlueprint(..., "
+            "architecture=ServerlessArchitecture(style, auth)). "
             "The builder never guesses a style or an authentication."
         )
     if not isinstance(architecture, ServerlessArchitecture):

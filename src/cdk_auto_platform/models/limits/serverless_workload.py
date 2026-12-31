@@ -47,7 +47,8 @@ def _count(field: str, value: Any) -> int:
 
 @dataclass(frozen=True)
 class LimitSpec:
-    """One limit of the envelope: its constant, the unit the declared value is in and whether the source lets it be raised."""
+    """One limit of the envelope: its constant, the unit the declared value is in and whether the source lets it be
+    raised."""
 
     key: str
     label: str
@@ -151,7 +152,8 @@ class FunctionProfile:
 
 @dataclass(frozen=True)
 class AuthorizerProfile:
-    """The request authorizer: its function, the cache TTL and, when there is a cache, the share of requests that still miss it."""
+    """The request authorizer: its function, the cache TTL and, when there is a cache, the share of requests that still
+    miss it."""
 
     duration_ms: Number
     memory_mb: Number
@@ -168,12 +170,14 @@ class AuthorizerProfile:
         if self.cache_ttl_seconds == 0:
             if self.cache_miss_share is not None:
                 raise ValueError(
-                    "cache_miss_share must be left out when cache_ttl_seconds is 0: without a cache every request misses"
+                    "cache_miss_share must be left out when cache_ttl_seconds is 0: without a cache every "
+                    "request misses"
                 )
         else:
             if self.cache_miss_share is None:
                 raise ValueError(
-                    "cache_miss_share is required when cache_ttl_seconds is above 0: declare the share of requests that miss the cache"
+                    "cache_miss_share is required when cache_ttl_seconds is above 0: declare the share of "
+                    "requests that miss the cache"
                 )
             if not _is_number(self.cache_miss_share) or not 0 < self.cache_miss_share <= 1:
                 raise ValueError(f"cache_miss_share must be above 0 and at most 1, got {self.cache_miss_share!r}")
@@ -217,7 +221,8 @@ class RaisedLimit:
             raise ValueError(f"raised limit {self.limit!r} needs a reason: say who raised it and where it is recorded")
         if not spec.adjustable:
             raise ValueError(
-                f"raised limit {self.limit!r}: the source of the limit does not let it be raised, so a declaration cannot change it"
+                f"raised limit {self.limit!r}: the source of the limit does not let it be raised, so a "
+                "declaration cannot change it"
             )
         recorded = constant(spec.constant_name).value
         if not _is_number(self.value) or self.value <= recorded:
@@ -244,7 +249,8 @@ def _tuple_of(field: str, value: Any, kind: type) -> tuple[Any, ...]:
 
 @dataclass(frozen=True)
 class ServerlessWorkload:
-    """What a serverless stack is declared to carry. Required fields have no default, and a missing one is refused by name.
+    """What a serverless stack is declared to carry. Required fields have no default, and a missing one is refused by
+    name.
 
     `authorizer` may be left out only for a Cognito mechanism, which has no Lambda authorizer unless one is declared.
     `concurrency_budget` is the share of the account concurrency the API path may use; left out, the account limit is.
@@ -292,8 +298,10 @@ class ServerlessWorkload:
         average = self.users * self.requests_per_user_per_month / SECONDS_PER_MONTH
         if self.peak_requests_per_second < average:
             raise ValueError(
-                f"peak_requests_per_second ({self.peak_requests_per_second}) is below the average of {average:,.1f} per second "
-                f"that users and requests_per_user_per_month imply: check the units, the peak is per second and the volume per month"
+                f"peak_requests_per_second ({self.peak_requests_per_second}) is below the average of "
+                f"{average:,.1f} per second "
+                "that users and requests_per_user_per_month imply: check the units, the peak is per second and "
+                "the volume per month"
             )
         for field in ("concurrency_budget", "api_keys", "usage_plans", "plans_per_key"):
             if getattr(self, field) is not None:
@@ -303,16 +311,23 @@ class ServerlessWorkload:
         for field in ("api_keys", "usage_plans", "plans_per_key"):
             if getattr(self, field) is not None and not mechanism.metered:
                 raise ValueError(
-                    f"{field} applies only to the {Mechanism.CUSTOM_AUTHORIZER_USAGE_PLAN.value} mechanism, got {mechanism.value}"
+                    f"{field} applies only to the {Mechanism.CUSTOM_AUTHORIZER_USAGE_PLAN.value} mechanism, got "
+                    f"{mechanism.value}"
                 )
+        self._check_lines()
+        self._check_raised_limits()
+
+    def _check_lines(self) -> None:
         lines = tuple(
-            FixedMonthlyLine(l.name, l.usd_per_month)
-            for l in _tuple_of("fixed_monthly_lines", self.fixed_monthly_lines, FixedMonthlyLine)
+            FixedMonthlyLine(line.name, line.usd_per_month)
+            for line in _tuple_of("fixed_monthly_lines", self.fixed_monthly_lines, FixedMonthlyLine)
         )
-        names = [l.name for l in lines]
+        names = [line.name for line in lines]
         for name in sorted(set(n for n in names if names.count(n) > 1)):
             raise ValueError(f"fixed monthly line {name!r} is declared twice")
         object.__setattr__(self, "fixed_monthly_lines", lines)
+
+    def _check_raised_limits(self) -> None:
         raised = tuple(
             RaisedLimit(r.limit, r.value, r.reason) for r in _tuple_of("raised_limits", self.raised_limits, RaisedLimit)
         )
