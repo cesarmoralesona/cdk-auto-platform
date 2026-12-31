@@ -179,6 +179,7 @@ cd src
 autopep8 --in-place --recursive --aggressive --max-line-length 120 cdk_auto_platform
 black --line-length 120 cdk_auto_platform
 flake8 cdk_auto_platform
+ruff check --select UP006,UP035 .  # CI refuses the deprecated names of typing
 ```
 
 ### Run CDK Commands

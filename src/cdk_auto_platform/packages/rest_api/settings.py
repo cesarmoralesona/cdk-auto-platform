@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from collections.abc import Mapping
-from typing import Any, Optional, Tuple
+from typing import Any, Optional
 
 from cdk_auto_platform.models.auth import Throttle
 from cdk_auto_platform.packages.rest_api import checks
@@ -16,9 +16,9 @@ class Settings:
     stage_throttle: Throttle
     authorization: RouteAuthorization
     allow_origin: str
-    public_commands: Tuple[str, ...]
-    public_queries: Tuple[str, ...]
-    public_routes: Tuple[str, ...]
+    public_commands: tuple[str, ...]
+    public_queries: tuple[str, ...]
+    public_routes: tuple[str, ...]
     route_throttles: Mapping[str, Throttle]
     alarms: Optional[ApiAlarms]
     api_logical_id: Optional[str]

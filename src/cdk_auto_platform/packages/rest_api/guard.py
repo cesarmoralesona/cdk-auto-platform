@@ -1,5 +1,4 @@
-from collections.abc import Callable
-from typing import AbstractSet, List
+from collections.abc import Callable, Set
 
 import jsii
 from aws_cdk import IAspect
@@ -13,7 +12,7 @@ from cdk_auto_platform.models.auth import PREFLIGHT_METHOD
 class UnprotectedMethodGuard:
     """Fails synth for a method with no authorization that is not in the public list, and names it."""
 
-    def __init__(self, public_routes: AbstractSet[str]):
+    def __init__(self, public_routes: Set[str]):
         self._public = public_routes
 
     def visit(self, node: IConstruct) -> None:
@@ -41,8 +40,8 @@ def _is_preflight(method: apigw.Method) -> bool:
 class SynthValidation:
     """Runs a check at synth and fails it with every message the check returns."""
 
-    def __init__(self, check: Callable[[], List[str]]):
+    def __init__(self, check: Callable[[], list[str]]):
         self._check = check
 
-    def validate(self) -> List[str]:
+    def validate(self) -> list[str]:
         return self._check()

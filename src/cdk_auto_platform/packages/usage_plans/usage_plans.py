@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from typing import Dict, Optional
+from typing import Optional
 
 from aws_cdk import Aspects, Stack
 from aws_cdk import aws_apigateway as apigw
@@ -55,7 +55,7 @@ class UsagePlans(Construct):
         self.key_source: KeySource = strategy.key_source
         api.api.node.default_child.api_key_source_type = self.key_source.value.upper()
         stage = api.api.deployment_stage
-        self.plans: Dict[str, apigw.UsagePlan] = {t.name: UsagePlanPug(self, UsagePlanParams(api=api.api, stage=stage, tier=t)).play() for t in tiers}
+        self.plans: dict[str, apigw.UsagePlan] = {t.name: UsagePlanPug(self, UsagePlanParams(api=api.api, stage=stage, tier=t)).play() for t in tiers}
         Aspects.of(api).add(MeteredMethodGuard(strategy.auth_spec))
         Aspects.of(Stack.of(self)).add(NoKeyInTemplateGuard(lambda: [p.usage_plan_id for p in self.plans.values()]))
 

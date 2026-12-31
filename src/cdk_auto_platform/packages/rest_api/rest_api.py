@@ -1,5 +1,5 @@
 from collections.abc import Mapping, Sequence
-from typing import Any, List, Optional, Set, Tuple
+from typing import Any, Optional
 
 from aws_cdk import Aspects, Names, Stack
 from aws_cdk import aws_apigateway as apigw
@@ -72,11 +72,11 @@ class RestApiPackage(Construct):
         cfg = settings.validate(**{k: v for k, v in locals().items() if k not in ("self", "scope", "id", "__class__")})
         super().__init__(scope, id)
         self._cfg = cfg
-        self._enrolled: Set[str] = set()
-        self._routes: Set[str] = set()
-        self._granted: Set[str] = set()
+        self._enrolled: set[str] = set()
+        self._routes: set[str] = set()
+        self._granted: set[str] = set()
         self._features: dict = {COMMANDS: set(), QUERIES: set()}
-        self._public_routes: Set[str] = set(cfg.public_routes)
+        self._public_routes: set[str] = set(cfg.public_routes)
         for route in cfg.public_routes:
             self._decide(*route.split(" ", 1), declared_public=True)
         self.api = self._create_api()
@@ -115,7 +115,7 @@ class RestApiPackage(Construct):
             self._features[kind].add(name)
         self._enrolled.add(name)
 
-    def _decide_feature(self, name: str, kind: str) -> List[Tuple[str, apigw.MethodOptions]]:
+    def _decide_feature(self, name: str, kind: str) -> list[tuple[str, apigw.MethodOptions]]:
         """The routes of one side with their options. The proxy does not answer the bare path, so both are routes."""
         public = name in getattr(self._cfg, f"public_{kind}")
         paths = (f"/v1/{name}", f"/v1/{name}/{{proxy+}}")

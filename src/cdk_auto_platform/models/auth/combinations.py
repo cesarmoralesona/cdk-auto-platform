@@ -1,11 +1,11 @@
-from typing import Any, Tuple
+from typing import Any
 
 from cdk_auto_platform.models.auth.authorizer import CustomAuthorizerSpec
 from cdk_auto_platform.models.auth.mechanisms import AuthMechanism, KeySource
 from cdk_auto_platform.models.auth.route_group import RouteGroup
 
 
-def all_valid_combinations(user_pool: Any, authorizer: CustomAuthorizerSpec) -> Tuple[RouteGroup, ...]:
+def all_valid_combinations(user_pool: Any, authorizer: CustomAuthorizerSpec) -> tuple[RouteGroup, ...]:
     """Every valid pair of authenticator and meter, one route group each.
 
     The pool and authorizer are parameters: the model owns no names and no defaults.

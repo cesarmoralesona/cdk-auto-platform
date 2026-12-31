@@ -6,6 +6,7 @@
   "autopep8.cwd": "${workspaceFolder}/src",
   "flake8.cwd": "${workspaceFolder}/src",
   "editor.formatOnSave": true,
+  "[python]": { "editor.codeActionsOnSave": { "source.fixAll.ruff": "explicit" } },
   "editor.defaultFormatter": "ms-python.autopep8",
   "editor.tabSize": 4,
   "editor.insertSpaces": true,

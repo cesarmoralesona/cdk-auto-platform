@@ -5,6 +5,7 @@
     "streetsidesoftware.code-spell-checker-spanish",
     "ms-python.autopep8",
     "ms-python.flake8",
+    "charliermarsh.ruff",
     "ms-python.python",
     "ms-python.debugpy",
     "FortuneWang.search-folder"

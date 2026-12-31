@@ -6,7 +6,7 @@ refreshes them, and `STALE_AFTER_DAYS` makes the report warn when nobody did.
 
 from dataclasses import dataclass
 from datetime import date
-from typing import Dict, Tuple, Union
+from typing import Union
 
 STALE_AFTER_DAYS = 180
 HOURS_PER_MONTH = 730
@@ -62,7 +62,7 @@ def _c(name, value, unit, source, note="") -> LimitConstant:
     return LimitConstant(name, value, unit, source, READ_ON, note)
 
 
-SERVERLESS_LIMIT_CONSTANTS: Tuple[LimitConstant, ...] = (
+SERVERLESS_LIMIT_CONSTANTS: tuple[LimitConstant, ...] = (
     # Prices
     _c("apigw_rest_price_per_million_requests", 3.50, "USD per million requests, first 333 million", _APIGW_PRICING),
     _c("lambda_price_per_million_requests", 0.20, "USD per million requests", _LAMBDA_PRICING),
@@ -125,7 +125,7 @@ SERVERLESS_LIMIT_CONSTANTS: Tuple[LimitConstant, ...] = (
     ),
 )
 
-_BY_NAME: Dict[str, LimitConstant] = {c.name: c for c in SERVERLESS_LIMIT_CONSTANTS}
+_BY_NAME: dict[str, LimitConstant] = {c.name: c for c in SERVERLESS_LIMIT_CONSTANTS}
 
 
 def constant(name: str) -> LimitConstant:
@@ -135,7 +135,7 @@ def constant(name: str) -> LimitConstant:
         raise ValueError(f"unknown limit constant {name!r}; known: {sorted(_BY_NAME)}") from None
 
 
-def stale_constants(today: date, constants: Tuple[LimitConstant, ...] = SERVERLESS_LIMIT_CONSTANTS):
+def stale_constants(today: date, constants: tuple[LimitConstant, ...] = SERVERLESS_LIMIT_CONSTANTS):
     """Constants read more than STALE_AFTER_DAYS before `today`."""
     return tuple(c for c in constants if (today - c.read_on).days > STALE_AFTER_DAYS)
 

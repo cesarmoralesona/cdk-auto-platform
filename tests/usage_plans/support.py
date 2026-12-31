@@ -2,7 +2,7 @@
 import re
 from dataclasses import dataclass
 from collections.abc import Sequence
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 
 from aws_cdk import App, Environment, Stack
 from aws_cdk import aws_apigateway as apigw
@@ -104,7 +104,7 @@ def build(
     return Built(stack=stack, api=api, plans=UsagePlans(stack, "Plans", api=api, tiers=tiers), strategy=strategy)
 
 
-def resources(built: Built, kind: str) -> Dict[str, Any]:
+def resources(built: Built, kind: str) -> dict[str, Any]:
     return built.template().find_resources(kind)
 
 
