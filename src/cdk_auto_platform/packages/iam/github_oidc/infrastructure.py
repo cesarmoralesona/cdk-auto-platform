@@ -1,5 +1,6 @@
 import re
-from typing import Optional, Sequence
+from collections.abc import Sequence
+from typing import Optional
 
 from aws_cdk import aws_iam as iam, CfnOutput, Aws
 from constructs import Construct

@@ -1,0 +1,16 @@
+# Read by the editor and by the linter hook of ltzvf-guardrails. CI does not run Ruff.
+target-version = "py312"
+line-length = 120
+extend-exclude = ["cdk.out", "*.md"]
+
+[lint]
+# Style, likely bugs, complexity, security, and characters that hide what the code does.
+select = ["E", "F", "W", "B", "C90", "S", "PLE2502"]
+ignore = [
+  "E701", # The formatter writes code that it refuses.
+  "S603", "S607", # Every call of subprocess, safe or not.
+]
+
+[lint.per-file-ignores]
+"**/test_*.py" = ["C90", "S"]
+"**/tests/**" = ["C90", "S"]

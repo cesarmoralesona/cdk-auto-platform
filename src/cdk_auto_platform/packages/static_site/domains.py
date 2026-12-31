@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from typing import Iterable
+from collections.abc import Iterable
 
 from aws_cdk import Token
 from aws_cdk import aws_cloudfront as cloudfront

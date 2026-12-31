@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from typing import Any, Mapping, Optional, Tuple
+from collections.abc import Mapping
+from typing import Any, Optional, Tuple
 
 from cdk_auto_platform.models.auth import Throttle
 from cdk_auto_platform.packages.rest_api import checks

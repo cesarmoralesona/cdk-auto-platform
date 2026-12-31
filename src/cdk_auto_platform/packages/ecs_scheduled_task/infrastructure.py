@@ -1,7 +1,8 @@
 # region: primitives
 from enum import Enum
 from constructs import Construct
-from typing import Optional, Sequence
+from collections.abc import Sequence
+from typing import Optional
 
 # endregion
 

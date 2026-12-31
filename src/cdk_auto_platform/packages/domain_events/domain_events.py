@@ -1,5 +1,6 @@
 from enum import Enum
-from typing import Mapping, Optional, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Optional
 
 from aws_cdk import Aws, Duration, Aspects
 from aws_cdk import aws_cloudwatch as cloudwatch

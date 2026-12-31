@@ -1,6 +1,7 @@
 import re
 from dataclasses import dataclass
-from typing import Any, Optional, Sequence, Union
+from collections.abc import Sequence
+from typing import Any, Optional, Union
 
 from cdk_auto_platform.models.auth.authorizer import CustomAuthorizerSpec
 from cdk_auto_platform.models.auth.mechanisms import (

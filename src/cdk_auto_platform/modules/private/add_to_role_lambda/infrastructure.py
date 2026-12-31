@@ -1,4 +1,4 @@
-from typing import Sequence
+from collections.abc import Sequence
 from aws_cdk import aws_lambda as _lambda, aws_iam as iam
 
 from cdk_auto_platform.models.modules.pug_module import PugModule

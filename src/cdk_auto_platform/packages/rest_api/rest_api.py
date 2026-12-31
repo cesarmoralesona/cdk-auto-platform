@@ -1,4 +1,5 @@
-from typing import Any, List, Mapping, Optional, Sequence, Set, Tuple
+from collections.abc import Mapping, Sequence
+from typing import Any, List, Optional, Set, Tuple
 
 from aws_cdk import Aspects, Names, Stack
 from aws_cdk import aws_apigateway as apigw

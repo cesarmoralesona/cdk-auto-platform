@@ -1,5 +1,6 @@
 import re
-from typing import Any, Iterable, Optional, Tuple
+from collections.abc import Iterable
+from typing import Any, Optional, Tuple
 
 from cdk_auto_platform.models.auth import Throttle
 

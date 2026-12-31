@@ -1,5 +1,6 @@
 from enum import Enum
-from typing import Optional, Sequence, Union
+from collections.abc import Sequence
+from typing import Optional, Union
 
 from cdk_auto_platform.models.stacks.serverless_architecture import ServerlessArchitecture
 from cdk_auto_platform.packages.dynamodb_tables.table_spec import TableSpec

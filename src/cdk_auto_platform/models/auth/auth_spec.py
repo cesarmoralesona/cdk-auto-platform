@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Sequence
+from collections.abc import Sequence
 
 from cdk_auto_platform.models.auth.route_group import RouteGroup, routes_overlap
 

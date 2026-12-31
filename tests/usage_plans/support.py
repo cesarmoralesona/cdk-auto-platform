@@ -1,7 +1,8 @@
 """Builders shared by the usage plan tests: one metered API, one open group, an authorizer, and the plans."""
 import re
 from dataclasses import dataclass
-from typing import Any, Dict, Optional, Sequence
+from collections.abc import Sequence
+from typing import Any, Dict, Optional
 
 from aws_cdk import App, Environment, Stack
 from aws_cdk import aws_apigateway as apigw

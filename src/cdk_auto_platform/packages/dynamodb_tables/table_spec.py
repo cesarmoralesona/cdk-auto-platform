@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from typing import Any, Iterable, Optional, Protocol, runtime_checkable
+from collections.abc import Iterable
+from typing import Any, Optional, Protocol, runtime_checkable
 
 PROJECTIONS = ("ALL", "KEYS_ONLY", "INCLUDE")
 

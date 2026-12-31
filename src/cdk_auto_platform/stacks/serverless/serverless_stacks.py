@@ -1,5 +1,6 @@
 # region: primitives
-from typing import Iterable, Mapping, Optional, Union
+from collections.abc import Iterable, Mapping
+from typing import Optional, Union
 
 # endregion
 
