@@ -29,10 +29,7 @@ class TenantExample(TenantBase):
             principal_dns="example.com",
             certificate_arn="arn:aws:acm:us-west-2:123456789012:certificate/EXAMPLE",
             prefix_list_cidrs=[
-                PrefixListCidr(
-                    cidr="",
-                    description=""
-                ),
+                PrefixListCidr(cidr="", description=""),
             ],
             ip_private_ranges=IpPrivateRanges.LARGE_COMPANY,
             infrastructure_type=InfrastructureTypes.SERVERLESS,

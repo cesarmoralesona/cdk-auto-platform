@@ -1,4 +1,5 @@
 """The address of an API: its zone, its CloudFront distribution and its records."""
+
 import re
 from pathlib import Path
 
@@ -22,7 +23,9 @@ def build(stack, **overrides):
         "api_domain": API_DOMAIN,
         "origin_secret": ssm.StringParameter.value_for_string_parameter(stack, "/acme/origin-verify"),
         "certificate": acm.Certificate.from_certificate_arn(stack, "Cert", CERT_ARN),
-        "hosted_zone": route53.HostedZone.from_hosted_zone_attributes(stack, "Z", hosted_zone_id="Z1", zone_name=ADDRESS),
+        "hosted_zone": route53.HostedZone.from_hosted_zone_attributes(
+            stack, "Z", hosted_zone_id="Z1", zone_name=ADDRESS
+        ),
         "domain_names": [ADDRESS],
     }
     args.update(overrides)
@@ -54,20 +57,27 @@ def test_the_origin_is_the_api_with_the_secret_as_a_reference(stack):
 def test_the_api_receives_the_address_of_the_caller_whatever_the_caller_writes(stack):
     build(stack)
     ((name, function),) = Template.from_stack(stack).find_resources("AWS::CloudFront::Function").items()
-    assert f"headers['{CALLER_ADDRESS_HEADER}'] = {{ value: event.viewer.ip }};" in function["Properties"]["FunctionCode"]
+    assert (
+        f"headers['{CALLER_ADDRESS_HEADER}'] = {{ value: event.viewer.ip }};" in function["Properties"]["FunctionCode"]
+    )
     (association,) = _config(stack)["DefaultCacheBehavior"]["FunctionAssociations"]
     assert association == {"EventType": "viewer-request", "FunctionARN": {"Fn::GetAtt": [name, "FunctionARN"]}}
 
 
 def test_two_apis_of_one_scope_share_the_function_that_names_the_caller(stack):
     secret = Fn.ref("Secret")
-    first, second = (api_behaviour(stack, api_domain=f"{name}.example.com", origin_secret=secret) for name in ("a", "b"))
+    first, second = (
+        api_behaviour(stack, api_domain=f"{name}.example.com", origin_secret=secret) for name in ("a", "b")
+    )
     assert first.function_associations[0].function.node.path == second.function_associations[0].function.node.path
     assert first.origin is not second.origin
 
 
 def test_the_minimum_tls_is_1_2_unless_the_consumer_raises_it():
-    chosen = {"TLSv1.2_2021": {}, "TLSv1.3_2025": {"minimum_protocol_version": cloudfront.SecurityPolicyProtocol.TLS_V1_3_2025}}
+    chosen = {
+        "TLSv1.2_2021": {},
+        "TLSv1.3_2025": {"minimum_protocol_version": cloudfront.SecurityPolicyProtocol.TLS_V1_3_2025},
+    }
     for expected, overrides in chosen.items():
         stack = Stack(App(), "S")
         build(stack, **overrides)
@@ -80,7 +90,10 @@ def test_the_address_has_its_certificate_and_both_records(stack):
     assert config["Aliases"] == [ADDRESS]
     assert config["ViewerCertificate"]["AcmCertificateArn"] == CERT_ARN
     records = Template.from_stack(stack).find_resources("AWS::Route53::RecordSet").values()
-    assert {(r["Properties"]["Type"], r["Properties"]["Name"]) for r in records} == {("A", f"{ADDRESS}."), ("AAAA", f"{ADDRESS}.")}
+    assert {(r["Properties"]["Type"], r["Properties"]["Name"]) for r in records} == {
+        ("A", f"{ADDRESS}."),
+        ("AAAA", f"{ADDRESS}."),
+    }
 
 
 @pytest.mark.parametrize(
@@ -110,7 +123,9 @@ def test_a_refused_secret_is_not_repeated_in_the_error(stack):
 def test_the_zone_is_retained_and_gives_the_name_servers_to_delegate(stack):
     zone = AddressZone(stack, "Address", address=ADDRESS)
     template = Template.from_stack(stack)
-    template.has_resource("AWS::Route53::HostedZone", {"DeletionPolicy": "Retain", "Properties": {"Name": f"{ADDRESS}."}})
+    template.has_resource(
+        "AWS::Route53::HostedZone", {"DeletionPolicy": "Retain", "Properties": {"Name": f"{ADDRESS}."}}
+    )
     assert len(template.find_outputs("*")) == 2
     assert zone.zone.zone_name == ADDRESS
 

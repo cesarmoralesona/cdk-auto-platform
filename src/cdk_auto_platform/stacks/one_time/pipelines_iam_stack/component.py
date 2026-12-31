@@ -38,9 +38,7 @@ class OneTimePipelinesIamStack(Stack):
         company: Optional[str],
         **kwargs,
     ):
-        stack_id = (
-            f"one-time-pipelines-iam-{company}" if company else "one-time-pipelines-iam"
-        )
+        stack_id = f"one-time-pipelines-iam-{company}" if company else "one-time-pipelines-iam"
         super().__init__(scope, stack_id, **kwargs)
 
         for param in oidc_params:
@@ -56,9 +54,7 @@ class OneTimePipelinesIamStack(Stack):
                 if param.config:
                     workspace = param.config["workspace"]
                     workspace_id = param.config["workspace_id"]
-                    bitbucket_params = BitBucketOidcParams(
-                        workspace=workspace, workspace_id=workspace_id
-                    )
+                    bitbucket_params = BitBucketOidcParams(workspace=workspace, workspace_id=workspace_id)
                 else:
                     raise ValueError("Bitbucket OIDC provider requires a configuration")
                 BitBucketOidc(self, bitbucket_params)

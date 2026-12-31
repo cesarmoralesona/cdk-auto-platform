@@ -36,13 +36,9 @@ class CronTriggerParams:
 
 
 class CronTrigger(PugModule[events.IRule]):
-    def __init__(
-        self, scope: Construct, tenant: TenantBase, params: CronTriggerParams
-    ) -> None:
+    def __init__(self, scope: Construct, tenant: TenantBase, params: CronTriggerParams) -> None:
         TENANT_environment_TARGET_NAME = (
-            f"{tenant.company}-{tenant.product.value}-"
-            f"{tenant.environment.value}-"
-            f"{params.target_name}"
+            f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}-{params.target_name}"
         )
 
         rule = events.Rule(

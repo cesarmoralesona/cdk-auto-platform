@@ -68,11 +68,17 @@ def _verdict(declared: float, limit: float) -> str:
 def _concurrency(w: ServerlessWorkload) -> tuple[float, str]:
     command_ms = w.command.duration_ms
     if w.authorizer is None:
-        return w.peak_requests_per_second * command_ms / 1000, "Concurrency counts the command function only: no Lambda authorizer is declared."
+        return (
+            w.peak_requests_per_second * command_ms / 1000,
+            "Concurrency counts the command function only: no Lambda authorizer is declared.",
+        )
     a = w.authorizer
     declared = w.peak_requests_per_second * (command_ms + a.duration_ms * a.miss_share) / 1000
     if a.cache_ttl_seconds == 0:
-        return declared, "Concurrency counts the command function and the authorizer on every request: the authorizer cache TTL is 0."
+        return (
+            declared,
+            "Concurrency counts the command function and the authorizer on every request: the authorizer cache TTL is 0.",
+        )
     share = f"{a.miss_share * 100:g}%"
     return declared, (
         f"Concurrency counts the command function and the authorizer on {share} of requests only: "
@@ -135,12 +141,27 @@ def _cost_lines(w: ServerlessWorkload) -> tuple[tuple[CostLine, ...], float]:
     per_million.append(("command_function", function_cost_per_million(w.command.duration_ms, w.command.memory_mb)))
     if w.authorizer is not None:
         a = w.authorizer
-        per_million.append(("authorizer_function", function_cost_per_million(a.duration_ms, a.memory_mb) * a.miss_share))
-    per_million.append(("dynamodb", constant("dynamodb_on_demand_price_per_million_reads").value + constant("dynamodb_on_demand_price_per_million_writes").value))
+        per_million.append(
+            ("authorizer_function", function_cost_per_million(a.duration_ms, a.memory_mb) * a.miss_share)
+        )
+    per_million.append(
+        (
+            "dynamodb",
+            constant("dynamodb_on_demand_price_per_million_reads").value
+            + constant("dynamodb_on_demand_price_per_million_writes").value,
+        )
+    )
     millions = w.requests_per_month / 1_000_000
     lines = [CostLine(name, value * millions) for name, value in per_million]
     if w.mechanism.is_cognito:
-        lines.append(CostLine("cognito_identity", identity_cost_per_month(ServerlessAssumptions(monthly_active_users=w.users, identity_tier=w.mechanism.tier))))
+        lines.append(
+            CostLine(
+                "cognito_identity",
+                identity_cost_per_month(
+                    ServerlessAssumptions(monthly_active_users=w.users, identity_tier=w.mechanism.tier)
+                ),
+            )
+        )
     lines.extend(CostLine(f.name, float(f.usd_per_month)) for f in w.fixed_monthly_lines)
     return tuple(lines), sum(value for _, value in per_million)
 

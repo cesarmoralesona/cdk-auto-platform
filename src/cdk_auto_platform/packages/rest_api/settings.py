@@ -31,7 +31,9 @@ class Settings:
 def validate(**raw: Any) -> Settings:
     authorization = require_authorization(raw["authorization"])
     if raw["authorizer_logical_id"] is not None and authorization.authorizer is None:
-        raise ValueError("authorizer_logical_id was given but the authorization strategy builds no authorizer; remove it.")
+        raise ValueError(
+            "authorizer_logical_id was given but the authorization strategy builds no authorizer; remove it."
+        )
     alarms = raw["alarms"]
     if alarms is not None and not isinstance(alarms, ApiAlarms):
         raise ValueError("alarms must be an ApiAlarms or None.")
@@ -58,4 +60,7 @@ def _route_throttles(raw: Optional[Mapping[str, Throttle]]) -> Mapping[str, Thro
         return {}
     if not isinstance(raw, Mapping):
         raise ValueError("route_throttles must map 'METHOD /path' to a Throttle.")
-    return {checks.check_route(route, "route_throttles"): checks.check_throttle(t, f"route_throttles[{route!r}]") for route, t in raw.items()}
+    return {
+        checks.check_route(route, "route_throttles"): checks.check_throttle(t, f"route_throttles[{route!r}]")
+        for route, t in raw.items()
+    }

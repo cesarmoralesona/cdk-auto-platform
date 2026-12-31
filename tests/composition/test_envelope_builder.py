@@ -1,4 +1,5 @@
 """Requirements: the builder accepts a workload, a refusal leaves the app as it was, the template is unchanged."""
+
 import pytest
 from aws_cdk import App
 from aws_cdk.assertions import Annotations, Match
@@ -43,7 +44,12 @@ def test_without_a_workload_the_reference_report_is_still_printed():
 def test_a_workload_over_a_limit_raises_and_leaves_no_stack_in_the_app():
     app = App()
     with pytest.raises(ValueError, match="API keys"):
-        build(app, "synchronous", spec_for("custom-authorizer"), workload=workload(mechanism=Mechanism.CUSTOM_AUTHORIZER_USAGE_PLAN, api_keys=10_001))
+        build(
+            app,
+            "synchronous",
+            spec_for("custom-authorizer"),
+            workload=workload(mechanism=Mechanism.CUSTOM_AUTHORIZER_USAGE_PLAN, api_keys=10_001),
+        )
     assert list(app.node.children) == []
 
 
@@ -53,7 +59,12 @@ def test_a_refusal_leaves_the_children_a_caller_added_before_untouched():
 
     Stack(app, "Existing")
     with pytest.raises(ValueError):
-        build(app, "synchronous", spec_for("custom-authorizer"), workload=workload(mechanism=Mechanism.CUSTOM_AUTHORIZER_USAGE_PLAN, api_keys=10_001))
+        build(
+            app,
+            "synchronous",
+            spec_for("custom-authorizer"),
+            workload=workload(mechanism=Mechanism.CUSTOM_AUTHORIZER_USAGE_PLAN, api_keys=10_001),
+        )
     assert [c.node.id for c in app.node.children] == ["Existing"]
 
 

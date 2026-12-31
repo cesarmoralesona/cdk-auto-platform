@@ -20,10 +20,16 @@ from tests.domain_events.test_domain_events import ATTRIBUTE, consumer, function
 SNAPSHOT = Path(__file__).parent.parent / "snapshots" / "domain_events_2_5_0_paths.json"
 HAND = "hand_built"
 FULL_IDS = ConsumerIds(
-    queue="BQ", dead_letter_queue="BD", subscription="BS", queue_policy="BQP", dead_letter_queue_policy="BDP",
+    queue="BQ",
+    dead_letter_queue="BD",
+    subscription="BS",
+    queue_policy="BQP",
+    dead_letter_queue_policy="BDP",
     event_source_mapping="BM",
 )
-WAIVED = ConsumerIds(queue="BQ", dead_letter_queue="BD", subscription="BS", queue_policy="BQP", event_source_mapping="BM")
+WAIVED = ConsumerIds(
+    queue="BQ", dead_letter_queue="BD", subscription="BS", queue_policy="BQP", event_source_mapping="BM"
+)
 
 
 def resources(stack: Stack) -> dict:
@@ -48,8 +54,12 @@ def without_metadata(items: dict) -> dict:
 
 def events(stack: Stack, *consumers: ConsumerSpec, construct_id: str = "Events", **kwargs) -> DomainEvents:
     return DomainEvents(
-        stack, construct_id, topic_name="orders", event_type_attribute=ATTRIBUTE,
-        consumers=list(consumers) or [consumer("orders")], **kwargs,
+        stack,
+        construct_id,
+        topic_name="orders",
+        event_type_attribute=ATTRIBUTE,
+        consumers=list(consumers) or [consumer("orders")],
+        **kwargs,
     )
 
 
@@ -89,7 +99,8 @@ def test_paths_of_one_consumer_lose_the_id_level():
     assert reported(stack, "AWS::SNS::Topic") == ["S/Topic/Resource"]
     assert reported(stack, "AWS::SQS::Queue") == ["S/ordersDeadLetterQueue/Resource", "S/ordersQueue/Resource"]
     assert reported(stack, "AWS::SQS::QueuePolicy") == [
-        "S/ordersDeadLetterQueue/Policy/Resource", "S/ordersQueue/Policy/Resource"
+        "S/ordersDeadLetterQueue/Policy/Resource",
+        "S/ordersQueue/Policy/Resource",
     ]
     assert reported(stack, "AWS::SNS::Subscription") == ["S/ordersQueue/Subscription/Resource"]
 
@@ -139,7 +150,9 @@ def stated(name: str = "communications-auth-consumes-iam") -> ConsumerSpec:
         name,
         ids=WAIVED,
         construct_ids=ConsumerConstructIds(
-            queue=f"{name}-queue", dead_letter_queue=f"{name}-dlq", subscription="iamtopicuniqueid",
+            queue=f"{name}-queue",
+            dead_letter_queue=f"{name}-dlq",
+            subscription="iamtopicuniqueid",
             event_source_mapping="SqsEventSource:abc",
         ),
         function=None,
@@ -149,22 +162,38 @@ def stated(name: str = "communications-auth-consumes-iam") -> ConsumerSpec:
 def test_a_measured_product_layout():
     stack = path_stack()
     DomainEvents(
-        stack, "iam-events", topic_name="iam", event_type_attribute=ATTRIBUTE, consumers=[stated()],
-        topic_construct_id="iam-topic", topic_logical_id="IamTopic", tls_only_policies=False, construct_path=HAND,
+        stack,
+        "iam-events",
+        topic_name="iam",
+        event_type_attribute=ATTRIBUTE,
+        consumers=[stated()],
+        topic_construct_id="iam-topic",
+        topic_logical_id="IamTopic",
+        tls_only_policies=False,
+        construct_path=HAND,
     )
     assert reported(stack, "AWS::SNS::Topic") == ["S/iam-topic/Resource"]
     assert reported(stack, "AWS::SQS::Queue") == [
-        "S/communications-auth-consumes-iam-dlq/Resource", "S/communications-auth-consumes-iam-queue/Resource"
+        "S/communications-auth-consumes-iam-dlq/Resource",
+        "S/communications-auth-consumes-iam-queue/Resource",
     ]
     assert reported(stack, "AWS::SQS::QueuePolicy") == ["S/communications-auth-consumes-iam-queue/Policy/Resource"]
-    assert reported(stack, "AWS::SNS::Subscription") == ["S/communications-auth-consumes-iam-queue/iamtopicuniqueid/Resource"]
+    assert reported(stack, "AWS::SNS::Subscription") == [
+        "S/communications-auth-consumes-iam-queue/iamtopicuniqueid/Resource"
+    ]
 
 
 def test_the_stated_ids_work_without_hand_built_too():
     stack = path_stack()
     DomainEvents(
-        stack, "iam-events", topic_name="iam", event_type_attribute=ATTRIBUTE, consumers=[stated()],
-        topic_construct_id="iam-topic", topic_logical_id="IamTopic", tls_only_policies=False,
+        stack,
+        "iam-events",
+        topic_name="iam",
+        event_type_attribute=ATTRIBUTE,
+        consumers=[stated()],
+        topic_construct_id="iam-topic",
+        topic_logical_id="IamTopic",
+        tls_only_policies=False,
     )
     assert reported(stack, "AWS::SNS::Topic") == ["S/iam-events/iam-topic/Resource"]
 
@@ -174,7 +203,12 @@ def test_the_mapping_id_is_stated_and_defaults_to_the_2_5_0_one():
     fn, other = function(stack, "Fn"), function(stack, "Other")
     events(
         stack,
-        consumer("orders", ids=FULL_IDS, construct_ids=ConsumerConstructIds(event_source_mapping="SqsEventSource:abc"), function=fn),
+        consumer(
+            "orders",
+            ids=FULL_IDS,
+            construct_ids=ConsumerConstructIds(event_source_mapping="SqsEventSource:abc"),
+            function=fn,
+        ),
         consumer("plain", function=other, event_types=("p",)),
     )
     found = reported(stack, "AWS::Lambda::EventSourceMapping")
@@ -236,11 +270,23 @@ def test_construct_ids_must_be_the_dataclass():
 
 
 def test_two_consumers_cannot_state_the_same_queue_or_dead_letter_queue_id():
-    one = consumer("one", ids=FULL_IDS, construct_ids=ConsumerConstructIds(queue="same", subscription="a", dead_letter_queue="d1"))
-    two = consumer("two", ids=FULL_IDS, construct_ids=ConsumerConstructIds(queue="same", subscription="b", dead_letter_queue="d2"), event_types=("t",))
+    one = consumer(
+        "one", ids=FULL_IDS, construct_ids=ConsumerConstructIds(queue="same", subscription="a", dead_letter_queue="d1")
+    )
+    two = consumer(
+        "two",
+        ids=FULL_IDS,
+        construct_ids=ConsumerConstructIds(queue="same", subscription="b", dead_letter_queue="d2"),
+        event_types=("t",),
+    )
     with pytest.raises(ValueError, match="same"):
         events(path_stack(), one, two, tls_only_policies=False)
-    three = consumer("three", ids=FULL_IDS, construct_ids=ConsumerConstructIds(dead_letter_queue="d1", subscription="c"), event_types=("u",))
+    three = consumer(
+        "three",
+        ids=FULL_IDS,
+        construct_ids=ConsumerConstructIds(dead_letter_queue="d1", subscription="c"),
+        event_types=("u",),
+    )
     with pytest.raises(ValueError, match="d1"):
         events(path_stack(), one, three, tls_only_policies=False)
 
@@ -255,11 +301,18 @@ def test_a_stated_id_equal_to_another_default_id_is_refused():
 def test_a_mapping_id_already_on_the_function_is_refused_naming_it():
     stack = path_stack()
     fn = function(stack)
-    made = events(stack, consumer("a", ids=FULL_IDS, construct_ids=ConsumerConstructIds(event_source_mapping="M")), consumer("b", event_types=("b",)))
+    made = events(
+        stack,
+        consumer("a", ids=FULL_IDS, construct_ids=ConsumerConstructIds(event_source_mapping="M")),
+        consumer("b", event_types=("b",)),
+    )
     made.connect("a", fn)
     with pytest.raises(ValueError, match="M"):
         DomainEvents(
-            stack, "Other", topic_name="o", event_type_attribute=ATTRIBUTE,
+            stack,
+            "Other",
+            topic_name="o",
+            event_type_attribute=ATTRIBUTE,
             consumers=[consumer("c", ids=FULL_IDS, construct_ids=ConsumerConstructIds(event_source_mapping="M"))],
         ).connect("c", fn)
 
@@ -286,8 +339,15 @@ def test_unpinned_logical_ids_are_equal_with_and_without_the_option():
 def test_pinned_ids_survive_stated_construct_ids():
     stack = path_stack()
     DomainEvents(
-        stack, "iam-events", topic_name="iam", event_type_attribute=ATTRIBUTE, consumers=[stated()],
-        topic_construct_id="iam-topic", topic_logical_id="IamTopic", tls_only_policies=False, construct_path=HAND,
+        stack,
+        "iam-events",
+        topic_name="iam",
+        event_type_attribute=ATTRIBUTE,
+        consumers=[stated()],
+        topic_construct_id="iam-topic",
+        topic_logical_id="IamTopic",
+        tls_only_policies=False,
+        construct_path=HAND,
     )
     assert set(resources(stack)) == {"IamTopic", "BQ", "BD", "BS", "BQP"}
 
@@ -348,7 +408,11 @@ def test_a_nested_and_a_hand_built_instance_do_not_collide():
 def pinned(domain: str) -> ConsumerIds:
     tag = domain.title()
     return ConsumerIds(
-        queue=f"{tag}Q", dead_letter_queue=f"{tag}D", subscription=f"{tag}S", queue_policy=f"{tag}QP", event_source_mapping=f"{tag}M"
+        queue=f"{tag}Q",
+        dead_letter_queue=f"{tag}D",
+        subscription=f"{tag}S",
+        queue_policy=f"{tag}QP",
+        event_source_mapping=f"{tag}M",
     )
 
 
@@ -356,12 +420,26 @@ def four_instances(**overrides) -> Stack:
     stack = path_stack()
     for domain in ("estate", "iam", "billing", "search"):
         DomainEvents(
-            stack, f"{domain}-events", topic_name=domain, event_type_attribute=ATTRIBUTE,
-            consumers=[consumer(f"x-consumes-{domain}", ids=pinned(domain), construct_ids=ConsumerConstructIds(
-                queue=f"x-consumes-{domain}-queue", dead_letter_queue=f"x-consumes-{domain}-dlq", subscription="s",
-            ))],
-            topic_construct_id=f"{domain}-topic", topic_logical_id=f"{domain.title()}Topic", tls_only_policies=False,
-            construct_path=HAND, **overrides,
+            stack,
+            f"{domain}-events",
+            topic_name=domain,
+            event_type_attribute=ATTRIBUTE,
+            consumers=[
+                consumer(
+                    f"x-consumes-{domain}",
+                    ids=pinned(domain),
+                    construct_ids=ConsumerConstructIds(
+                        queue=f"x-consumes-{domain}-queue",
+                        dead_letter_queue=f"x-consumes-{domain}-dlq",
+                        subscription="s",
+                    ),
+                )
+            ],
+            topic_construct_id=f"{domain}-topic",
+            topic_logical_id=f"{domain.title()}Topic",
+            tls_only_policies=False,
+            construct_path=HAND,
+            **overrides,
         )
     return stack
 
@@ -400,7 +478,9 @@ def reference_policy(with_key: bool) -> list:
     stack = path_stack()
     fn = function(stack)
     key = kms.Key(stack, "Key") if with_key else None
-    queue = sqs.Queue(stack, "Q", **({"encryption": sqs.QueueEncryption.KMS, "encryption_master_key": key} if key else {}))
+    queue = sqs.Queue(
+        stack, "Q", **({"encryption": sqs.QueueEncryption.KMS, "encryption_master_key": key} if key else {})
+    )
     queue.grant_consume_messages(fn)
     return normalise(stack, {"Q": "QUEUE", "Key": "KEY"})
 
@@ -417,7 +497,11 @@ def _placeholders(node, names: dict):
     """Replace the logical id inside every Fn::GetAtt by a name that does not depend on how the id was made."""
     if isinstance(node, dict):
         return {
-            k: ([next(n for p, n in names.items() if v[0].startswith(p)), v[1]] if k == "Fn::GetAtt" else _placeholders(v, names))
+            k: (
+                [next(n for p, n in names.items() if v[0].startswith(p)), v[1]]
+                if k == "Fn::GetAtt"
+                else _placeholders(v, names)
+            )
             for k, v in node.items()
         }
     if isinstance(node, list):
@@ -428,7 +512,9 @@ def _placeholders(node, names: dict):
 def library_policy(with_key: bool, grant) -> list:
     stack = path_stack()
     key = kms.Key(stack, "Key") if with_key else None
-    ids = ConsumerIds(queue="Q", queue_policy="QP", dead_letter_queue="D", subscription="S", dead_letter_queue_policy="DP")
+    ids = ConsumerIds(
+        queue="Q", queue_policy="QP", dead_letter_queue="D", subscription="S", dead_letter_queue_policy="DP"
+    )
     events(stack, consumer("orders", function=function(stack), ids=ids, encryption_key=key), poller_grant=grant)
     return normalise(stack, {"Q": "QUEUE", "Key": "KEY"})
 
@@ -442,7 +528,9 @@ def test_the_product_grant_equals_the_cdk_helper_with_the_same_actions_in_the_sa
 
 def test_the_wide_value_names_no_resource_other_than_the_queue():
     stack = path_stack()
-    made = events(stack, consumer("orders", function=function(stack), ids=FULL_IDS), poller_grant="cdk_consume_messages")
+    made = events(
+        stack, consumer("orders", function=function(stack), ids=FULL_IDS), poller_grant="cdk_consume_messages"
+    )
     text = json.dumps(statement_actions(stack))
     assert "BD" not in text and "BQ" in text
     assert "ChangeMessageVisibility" in text and "GetQueueUrl" in text

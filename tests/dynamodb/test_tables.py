@@ -125,7 +125,9 @@ def test_multitable_uses_declared_names_and_construct_ids():
     )
     assert set(tables) == {"acme-people", "acme-mice"}
     assert tables["acme-mice"].node.id == "MiceTable"
-    names = {r["Properties"]["TableName"] for r in Template.from_stack(stack).find_resources("AWS::DynamoDB::Table").values()}
+    names = {
+        r["Properties"]["TableName"] for r in Template.from_stack(stack).find_resources("AWS::DynamoDB::Table").values()
+    }
     assert names == {"acme-people", "acme-mice"}
 
 

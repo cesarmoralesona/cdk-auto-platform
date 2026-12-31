@@ -1,4 +1,5 @@
 """The declaration: ServerlessArchitecture and the optional field of the blueprint."""
+
 import pytest
 
 from cdk_auto_platform.models.auth import AuthSpec
@@ -7,7 +8,9 @@ from cdk_auto_platform.models.stacks.serverless_architecture import Architecture
 from tests.composition.support import spec_for, tenant
 
 
-@pytest.mark.parametrize("style", ["synchronous", "event_driven", ArchitectureStyle.SYNCHRONOUS, ArchitectureStyle.EVENT_DRIVEN])
+@pytest.mark.parametrize(
+    "style", ["synchronous", "event_driven", ArchitectureStyle.SYNCHRONOUS, ArchitectureStyle.EVENT_DRIVEN]
+)
 def test_a_valid_style_is_normalised_to_the_enum(style):
     assert isinstance(ServerlessArchitecture(style=style, auth=spec_for("cognito")).style, ArchitectureStyle)
 
@@ -54,4 +57,13 @@ def test_a_declaration_can_only_be_built_from_a_valid_auth_model():
     from cdk_auto_platform.models.auth import AuthMechanism, KeySource, RouteGroup
 
     with pytest.raises(ValueError, match="A4"):
-        AuthSpec(groups=(RouteGroup(name="meter", routes=("GET /x",), mechanisms=(AuthMechanism.USAGE_PLAN,), key_source=KeySource.HEADER),))
+        AuthSpec(
+            groups=(
+                RouteGroup(
+                    name="meter",
+                    routes=("GET /x",),
+                    mechanisms=(AuthMechanism.USAGE_PLAN,),
+                    key_source=KeySource.HEADER,
+                ),
+            )
+        )

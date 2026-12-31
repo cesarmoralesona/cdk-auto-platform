@@ -49,9 +49,7 @@ def lambda_context_exclusions(dockerfile: PathLike, root: PathLike) -> list[str]
         dockerfile_path = root_path / dockerfile_path
     dockerfile_real = Path(os.path.realpath(dockerfile_path))
     if not _is_within(dockerfile_real, root_path):
-        raise ValueError(
-            f"Dockerfile '{dockerfile}' resolves outside the root '{root}'"
-        )
+        raise ValueError(f"Dockerfile '{dockerfile}' resolves outside the root '{root}'")
 
     needed: set[str] = {dockerfile_real.relative_to(root_path).as_posix()}
     whole_context = False
@@ -140,23 +138,16 @@ def _resolve_source(source: str, root: Path) -> "list[str] | None":
     """Return the root relative paths a source needs, or None for the whole context."""
     if "$" in source:
         raise ValueError(
-            f"Cannot derive exclusions: source '{source}' uses a variable. "
-            "Pass an explicit 'exclude' instead."
+            f"Cannot derive exclusions: source '{source}' uses a variable. Pass an explicit 'exclude' instead."
         )
     relative = os.path.normpath(source.lstrip("/") or ".")
     if relative == ".":
         return None
     candidate = os.path.normpath(os.path.join(root, source.lstrip("/")))
-    if (
-        relative == ".."
-        or relative.startswith("../")
-        or not _is_within(Path(os.path.realpath(candidate)), root)
-    ):
+    if relative == ".." or relative.startswith("../") or not _is_within(Path(os.path.realpath(candidate)), root):
         raise ValueError(f"Source '{source}' resolves outside the root '{root}'")
 
-    matches = sorted(
-        glob.glob(glob.escape(str(root)) + os.sep + relative, include_hidden=True)
-    )
+    matches = sorted(glob.glob(glob.escape(str(root)) + os.sep + relative, include_hidden=True))
     if not matches:
         raise FileNotFoundError(f"Source '{source}' not found under '{root}'")
     result = []

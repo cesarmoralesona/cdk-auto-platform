@@ -18,9 +18,13 @@ class CustomAuthorizerSpec:
     def __post_init__(self):
         ttl = self.cache_ttl_seconds
         if isinstance(ttl, bool) or not isinstance(ttl, int) or ttl < 0:
-            raise ValueError(f"A6: cache_ttl_seconds is required and must be an integer from 0 to {MAX_AUTHORIZER_CACHE_TTL_SECONDS}, got {ttl!r}")
+            raise ValueError(
+                f"A6: cache_ttl_seconds is required and must be an integer from 0 to {MAX_AUTHORIZER_CACHE_TTL_SECONDS}, got {ttl!r}"
+            )
         if ttl > MAX_AUTHORIZER_CACHE_TTL_SECONDS:
-            raise ValueError(f"A6: cache_ttl_seconds {ttl} is above the maximum of {MAX_AUTHORIZER_CACHE_TTL_SECONDS} seconds, which cannot be raised")
+            raise ValueError(
+                f"A6: cache_ttl_seconds {ttl} is above the maximum of {MAX_AUTHORIZER_CACHE_TTL_SECONDS} seconds, which cannot be raised"
+            )
         valid = [m.value for m in FailMode]
         try:
             mode = FailMode(self.fail_mode)
@@ -33,13 +37,21 @@ class CustomAuthorizerSpec:
         if not all(isinstance(s, str) and s for s in sources):
             raise ValueError("A6: identity_sources must contain only non-empty strings")
         if ttl > 0 and not sources:
-            raise ValueError("A6: identity_sources is required when cache_ttl_seconds is above 0, because the sources are the cache key")
+            raise ValueError(
+                "A6: identity_sources is required when cache_ttl_seconds is above 0, because the sources are the cache key"
+            )
         object.__setattr__(self, "identity_sources", sources)
         if mode is FailMode.OPEN:
             if not (isinstance(self.open_reason, str) and self.open_reason.strip()):
-                raise ValueError("A6: fail_mode open requires open_reason, the written reason the authorizer may fail open")
+                raise ValueError(
+                    "A6: fail_mode open requires open_reason, the written reason the authorizer may fail open"
+                )
             bound = self.open_bound_seconds
             if isinstance(bound, bool) or not isinstance(bound, int) or bound <= 0:
-                raise ValueError("A6: fail_mode open requires open_bound_seconds, a positive bound on how long it may stay open")
+                raise ValueError(
+                    "A6: fail_mode open requires open_bound_seconds, a positive bound on how long it may stay open"
+                )
         elif self.open_reason is not None or self.open_bound_seconds is not None:
-            raise ValueError("A6: open_reason and open_bound_seconds apply only to fail_mode open; fail_mode closed takes neither")
+            raise ValueError(
+                "A6: open_reason and open_bound_seconds apply only to fail_mode open; fail_mode closed takes neither"
+            )

@@ -78,24 +78,18 @@ class ContainerImagePug(PugModule[ecs.ContainerImage]):
             if params.image_tag is None:
                 params.image_tag = "latest"
 
-            container_image = ecs.ContainerImage.from_ecr_repository(
-                params.ecr_registry, tag=params.image_tag
-            )
+            container_image = ecs.ContainerImage.from_ecr_repository(params.ecr_registry, tag=params.image_tag)
         elif params.registry_type == RegistryTypes.PRIVATE:
             if params.credentials is None:
                 raise ValueError("Credentials are not initialized")
             if params.image_uri is None:
                 raise ValueError("Image URI is not initialized")
-            container_image = ecs.ContainerImage.from_registry(
-                params.image_uri, credentials=params.credentials
-            )
+            container_image = ecs.ContainerImage.from_registry(params.image_uri, credentials=params.credentials)
         else:
             if params.image_name is None:
                 raise ValueError("Image name is not initialized")
             if params.image_tag is None:
                 raise ValueError("Image tag is not initialized")
-            container_image = ecs.ContainerImage.from_registry(
-                f"{params.image_name}:{params.image_tag}"
-            )
+            container_image = ecs.ContainerImage.from_registry(f"{params.image_name}:{params.image_tag}")
 
         super().__init__(container_image)

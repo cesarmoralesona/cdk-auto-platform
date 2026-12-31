@@ -18,14 +18,14 @@ from cdk_auto_platform.modules.ecr_registry.infrastructure import EcrRegistryPug
 from cdk_auto_platform.modules.container_image.infrastructure import (
     RegistryTypes,
     ContainerImageParams,
-    ContainerImagePug
+    ContainerImagePug,
 )
 from cdk_auto_platform.modules.logs.log_group.infrastructure import LogGroupPug
 from cdk_auto_platform.modules.ecs_fargate_task_definition.infrastructure import (
     LogGroupParams,
     EcsFargateTaskDefinitionParams,
     EcsFargateTaskDefinitionPug,
-    FileSystemParams
+    FileSystemParams,
 )
 
 # endregion
@@ -80,6 +80,7 @@ class EcsComputeArchitecture(Enum):
     print(selected_arch.cpu_architecture)  # ARM64
     print(selected_arch.platform)  # LINUX_ARM64
     """
+
     AMD64 = _Amd64Architecture()
     ARM64 = _Arm64Architecture()
 
@@ -104,11 +105,7 @@ class ServiceTaskDefinitionBuilder(Construct):
         ecr_registry: Optional[Repository] = None,
     ):
         if registry_type == RegistryTypes.ECR and not ecr_registry:
-            self.ecr_registry = EcrRegistryPug(
-                self,
-                tenant,
-                service_type
-            ).play()
+            self.ecr_registry = EcrRegistryPug(self, tenant, service_type).play()
         elif registry_type == RegistryTypes.ECR and ecr_registry:
             self.ecr_registry = ecr_registry
         else:
@@ -123,21 +120,14 @@ class ServiceTaskDefinitionBuilder(Construct):
             ecr_registry=self.ecr_registry,
             relative_path=relative_path,
             file=file,
-            exclude=exclude
+            exclude=exclude,
         )
 
         self.container_image = ContainerImagePug(container_image_params).play()
 
-        self.log_group = LogGroupPug(
-            self,
-            tenant,
-            service_type
-        ).play()
+        self.log_group = LogGroupPug(self, tenant, service_type).play()
 
-        log_group_params = LogGroupParams(
-            log_group=self.log_group,
-            log_group_name=self.log_group.log_group_name
-        )
+        log_group_params = LogGroupParams(log_group=self.log_group, log_group_name=self.log_group.log_group_name)
 
         task_definition_params = EcsFargateTaskDefinitionParams(
             service_type=service_type,
@@ -150,11 +140,7 @@ class ServiceTaskDefinitionBuilder(Construct):
             service_secret_names=container_secret_names,
             log_group_params=log_group_params,
             service_environment=service_environment,
-            file_system_params=file_system_params
+            file_system_params=file_system_params,
         )
 
-        self.task_definition = EcsFargateTaskDefinitionPug(
-            self,
-            tenant,
-            task_definition_params
-        ).play()
+        self.task_definition = EcsFargateTaskDefinitionPug(self, tenant, task_definition_params).play()

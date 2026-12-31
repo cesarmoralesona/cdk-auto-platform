@@ -132,9 +132,7 @@ def test_continuations_comments_json_form_and_add(tmp_path):
 
 
 def test_heredoc_body_is_not_parsed(tmp_path):
-    dockerfile = (
-        "FROM x\nRUN <<EOF\nCOPY other /nope\nEOF\nCOPY fn_a/handler.py /app/\n"
-    )
+    dockerfile = "FROM x\nRUN <<EOF\nCOPY other /nope\nEOF\nCOPY fn_a/handler.py /app/\n"
     root = make_repo(tmp_path, dockerfile)
     assert "other" in lambda_context_exclusions("fn_a/Dockerfile", root)
 

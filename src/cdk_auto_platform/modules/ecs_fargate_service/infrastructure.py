@@ -61,12 +61,8 @@ class EcsFargateServiceParams:
 # endregion
 
 
-class EcsFargateServicePug(
-    PugModule[ecs_patterns.ApplicationLoadBalancedFargateService]
-):
-    def __init__(
-        self, scope: Construct, tenant: TenantBase, params: EcsFargateServiceParams
-    ):
+class EcsFargateServicePug(PugModule[ecs_patterns.ApplicationLoadBalancedFargateService]):
+    def __init__(self, scope: Construct, tenant: TenantBase, params: EcsFargateServiceParams):
         ECS_SERVICE_NAME = (
             f"{tenant.company}-{tenant.product.value}-"
             f"{tenant.environment.value}-{params.service_type.value}-container-service"
@@ -82,46 +78,26 @@ class EcsFargateServicePug(
             redirect_http=False if params.is_internal else True,
             public_load_balancer=False if params.is_internal else True,
             certificate=None if params.is_internal else params.certificate,
-            domain_zone=(
-                params.private_hosted_zone
-                if params.is_internal
-                else params.public_hosted_zone
-            ),
+            domain_zone=(params.private_hosted_zone if params.is_internal else params.public_hosted_zone),
             domain_name=(
                 params.service_type.value
                 if tenant.environment == AppEnvironment.PROD
                 else f"{params.service_type.value}-{tenant.environment.value}"
             ),
-            protocol=(
-                elbv2.ApplicationProtocol.HTTP
-                if params.is_internal
-                else elbv2.ApplicationProtocol.HTTPS
-            ),
+            protocol=(elbv2.ApplicationProtocol.HTTP if params.is_internal else elbv2.ApplicationProtocol.HTTPS),
             task_subnets=ec2.SubnetSelection(subnet_type=params.subnet_type),
-            assign_public_ip=(
-                True if params.subnet_type == ec2.SubnetType.PUBLIC else False
-            ),
-            idle_timeout=tenant.ecs_fargate_blueprints[
-                params.service_type
-            ].time_configuration.load_balancer_timeout,
+            assign_public_ip=(True if params.subnet_type == ec2.SubnetType.PUBLIC else False),
+            idle_timeout=tenant.ecs_fargate_blueprints[params.service_type].time_configuration.load_balancer_timeout,
             platform_version=ecs.FargatePlatformVersion.LATEST,
             propagate_tags=ecs.PropagatedTagSource.TASK_DEFINITION,
             enable_ecs_managed_tags=True,
         )
 
         container_service.target_group.configure_health_check(
-            path=tenant.ecs_fargate_blueprints[
-                params.service_type
-            ].time_configuration.health_path,
-            healthy_http_codes=tenant.ecs_fargate_blueprints[
-                params.service_type
-            ].time_configuration.healthy_http_codes,
-            interval=tenant.ecs_fargate_blueprints[
-                params.service_type
-            ].time_configuration.health_check_interval,
-            timeout=tenant.ecs_fargate_blueprints[
-                params.service_type
-            ].time_configuration.health_check_timeout,
+            path=tenant.ecs_fargate_blueprints[params.service_type].time_configuration.health_path,
+            healthy_http_codes=tenant.ecs_fargate_blueprints[params.service_type].time_configuration.healthy_http_codes,
+            interval=tenant.ecs_fargate_blueprints[params.service_type].time_configuration.health_check_interval,
+            timeout=tenant.ecs_fargate_blueprints[params.service_type].time_configuration.health_check_timeout,
             healthy_threshold_count=tenant.ecs_fargate_blueprints[
                 params.service_type
             ].time_configuration.healthy_threshold_count,

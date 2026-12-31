@@ -103,21 +103,11 @@ class GitHubOidc(Construct):
             "Statement": [
                 {
                     "Effect": "Allow",
-                    "Principal": {
-                        "Federated": github_oidc.open_id_connect_provider_arn
-                    },
+                    "Principal": {"Federated": github_oidc.open_id_connect_provider_arn},
                     "Action": ["sts:AssumeRoleWithWebIdentity"],
                     "Condition": {
-                        "StringEquals": {
-                            "token.actions.githubusercontent.com:aud": (
-                                "sts.amazonaws.com"
-                            )
-                        },
-                        "StringLike": {
-                            "token.actions.githubusercontent.com:sub": _subjects(
-                                repos, envs
-                            )
-                        },
+                        "StringEquals": {"token.actions.githubusercontent.com:aud": ("sts.amazonaws.com")},
+                        "StringLike": {"token.actions.githubusercontent.com:sub": _subjects(repos, envs)},
                     },
                 }
             ],
@@ -158,12 +148,8 @@ class GitHubOidc(Construct):
                             "ecs:ListTaskDefinitions",
                         ],
                         "Resource": [
-                            (
-                                f"{account_arn}:service"
-                                "/*-*-ecs-cluster"
-                                "/*-*-*-container-service"
-                            ),
-                            (f"{account_arn}:cluster" "/*-*-ecs-cluster"),
+                            (f"{account_arn}:service/*-*-ecs-cluster/*-*-*-container-service"),
+                            (f"{account_arn}:cluster/*-*-ecs-cluster"),
                             (f"{account_arn}:task-definition/*"),
                         ],
                     }

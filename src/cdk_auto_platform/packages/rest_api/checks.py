@@ -20,12 +20,18 @@ INVOKE_PERMISSIONS = ("per_route", "per_function")
 
 def check_invoke_permissions(value: Any) -> str:
     if value not in INVOKE_PERMISSIONS:
-        raise ValueError(f"invoke_permissions must be one of {' or '.join(map(repr, INVOKE_PERMISSIONS))}, not {value!r}.")
+        raise ValueError(
+            f"invoke_permissions must be one of {' or '.join(map(repr, INVOKE_PERMISSIONS))}, not {value!r}."
+        )
     return value
 
 
 def check_feature(name: Any, what: str = "feature") -> str:
-    return _matching(name, _FEATURE, f"{what} {name!r} is not a valid feature name: use letters, digits, '-' and '_' (a single path segment).")
+    return _matching(
+        name,
+        _FEATURE,
+        f"{what} {name!r} is not a valid feature name: use letters, digits, '-' and '_' (a single path segment).",
+    )
 
 
 def _as_list(value: Any, argument: str, what: str) -> tuple[Any, ...]:
@@ -41,12 +47,18 @@ def check_feature_list(names: Any, argument: str) -> tuple[str, ...]:
 def _check_qualified(name: Any, argument: str) -> str:
     domain, slash, feature = name.partition("/") if isinstance(name, str) else ("", "", "")
     if not slash:
-        raise ValueError(f"{argument} entry {name!r} must be written '<domain>/<feature>', the way the feature is enrolled.")
+        raise ValueError(
+            f"{argument} entry {name!r} must be written '<domain>/<feature>', the way the feature is enrolled."
+        )
     return f"{check_feature(domain, f'{argument} domain')}/{check_feature(feature, f'{argument} feature')}"
 
 
 def check_route(route: Any, argument: str) -> str:
-    return _matching(route, _ROUTE, f"{argument} entry {route!r} must be written 'METHOD /path' with a concrete method (ANY is not allowed).")
+    return _matching(
+        route,
+        _ROUTE,
+        f"{argument} entry {route!r} must be written 'METHOD /path' with a concrete method (ANY is not allowed).",
+    )
 
 
 def check_route_list(routes: Any, argument: str) -> tuple[str, ...]:
@@ -55,7 +67,9 @@ def check_route_list(routes: Any, argument: str) -> tuple[str, ...]:
 
 def check_origin(origin: Any) -> str:
     if not isinstance(origin, str) or not origin.strip():
-        raise ValueError("allow_origin is required: the single origin the gateway error responses allow, for example 'https://app.example.com'.")
+        raise ValueError(
+            "allow_origin is required: the single origin the gateway error responses allow, for example 'https://app.example.com'."
+        )
     if _ORIGIN_FORBIDDEN.search(origin):
         raise ValueError(f"allow_origin {origin!r} must hold one origin with no spaces, quotes, commas or backslashes.")
     return origin
@@ -69,7 +83,9 @@ def check_stage_name(stage_name: Any) -> str:
 
 def check_throttle(throttle: Any, argument: str = "stage_throttle") -> Throttle:
     if not isinstance(throttle, Throttle):
-        raise ValueError(f"{argument} is required and must be a Throttle(rate_limit, burst_limit); the library has no default.")
+        raise ValueError(
+            f"{argument} is required and must be a Throttle(rate_limit, burst_limit); the library has no default."
+        )
     return throttle
 
 
@@ -77,5 +93,7 @@ def check_logical_id(value: Optional[str], argument: str) -> Optional[str]:
     if value is None:
         return None
     if not (isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9]{1,255}", value)):
-        raise ValueError(f"{argument} must be 1 to 255 letters and digits (a CloudFormation logical id), got {value!r}.")
+        raise ValueError(
+            f"{argument} must be 1 to 255 letters and digits (a CloudFormation logical id), got {value!r}."
+        )
     return value

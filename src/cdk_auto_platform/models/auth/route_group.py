@@ -74,7 +74,9 @@ class RouteGroup:
         try:
             mechanisms = tuple(AuthMechanism(m) for m in self.mechanisms)
         except ValueError:
-            raise ValueError(f"A1: route group {name!r} has an unknown mechanism; valid values are {[m.value for m in AuthMechanism]}") from None
+            raise ValueError(
+                f"A1: route group {name!r} has an unknown mechanism; valid values are {[m.value for m in AuthMechanism]}"
+            ) from None
         if len(set(mechanisms)) != len(mechanisms):
             raise ValueError(f"A1: route group {name!r} repeats a mechanism")
         object.__setattr__(self, "mechanisms", mechanisms)
@@ -96,16 +98,24 @@ class RouteGroup:
                 f"Add {AUTHENTICATORS_TEXT}"
             )
         if count == 0:
-            raise ValueError(f"A1: route group {name!r} has no authenticator; choose exactly one of {AUTHENTICATORS_TEXT}")
+            raise ValueError(
+                f"A1: route group {name!r} has no authenticator; choose exactly one of {AUTHENTICATORS_TEXT}"
+            )
 
     def _check_public_and_abuse(self, metered):
         name = self.name
         if self.public and metered and not self.abuse_protection:
-            raise ValueError(f"A4: public route group {name!r} may carry usage-plan only when declared as abuse protection (abuse_protection=True)")
+            raise ValueError(
+                f"A4: public route group {name!r} may carry usage-plan only when declared as abuse protection (abuse_protection=True)"
+            )
         if self.abuse_protection and not self.public:
-            raise ValueError(f"A4: abuse_protection applies only to a public group with usage-plan; route group {name!r} is not public")
+            raise ValueError(
+                f"A4: abuse_protection applies only to a public group with usage-plan; route group {name!r} is not public"
+            )
         if self.public and self.abuse_protection and not metered:
-            raise ValueError(f"A4: abuse_protection on route group {name!r} needs usage-plan; add it or drop abuse_protection")
+            raise ValueError(
+                f"A4: abuse_protection on route group {name!r} needs usage-plan; add it or drop abuse_protection"
+            )
 
     def _check_cognito(self, mechanisms):
         if AuthMechanism.COGNITO not in mechanisms:
@@ -120,18 +130,26 @@ class RouteGroup:
 
     def _check_custom_authorizer(self, mechanisms):
         if AuthMechanism.CUSTOM_AUTHORIZER in mechanisms and not isinstance(self.authorizer, CustomAuthorizerSpec):
-            raise ValueError(f"A6: route group {self.name!r} uses custom-authorizer and needs authorizer=CustomAuthorizerSpec(cache TTL, fail mode, identity sources)")
+            raise ValueError(
+                f"A6: route group {self.name!r} uses custom-authorizer and needs authorizer=CustomAuthorizerSpec(cache TTL, fail mode, identity sources)"
+            )
 
     def _check_metering(self, mechanisms, metered):
         name = self.name
         if not metered:
             if self.key_source is not None:
-                raise ValueError(f"A5: route group {name!r} has a key_source and no usage-plan; add usage-plan or drop key_source")
+                raise ValueError(
+                    f"A5: route group {name!r} has a key_source and no usage-plan; add usage-plan or drop key_source"
+                )
             return
         if self.key_source is None:
-            raise ValueError(f"A5: route group {name!r} has usage-plan and needs key_source, one of {[k.value for k in KeySource]}")
+            raise ValueError(
+                f"A5: route group {name!r} has usage-plan and needs key_source, one of {[k.value for k in KeySource]}"
+            )
         if self.key_source is KeySource.AUTHORIZER and AuthMechanism.CUSTOM_AUTHORIZER not in mechanisms:
-            raise ValueError(f"A5: key source authorizer needs custom-authorizer on route group {name!r}; use key source header instead")
+            raise ValueError(
+                f"A5: key source authorizer needs custom-authorizer on route group {name!r}; use key source header instead"
+            )
 
     @property
     def authenticator(self) -> str:

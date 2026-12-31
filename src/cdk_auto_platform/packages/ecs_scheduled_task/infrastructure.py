@@ -51,16 +51,10 @@ class EcsScheduledTask(ServiceSecretsBuilder, ServiceTaskDefinitionBuilder, Cons
         file_system_params: Optional[FileSystemParams] = None,
         **kwargs,
     ):
-        CONSTRUCT_ID = (
-            "ecs-scheduled-task"
-            if is_unique
-            else f"ecs-scheduled-task-{service_type.value}"
-        )
+        CONSTRUCT_ID = "ecs-scheduled-task" if is_unique else f"ecs-scheduled-task-{service_type.value}"
         super().__init__(scope, CONSTRUCT_ID, **kwargs)
 
-        self._build_service_secrets(
-            tenant, service_type, container_secret_names, is_db_secret_required
-        )
+        self._build_service_secrets(tenant, service_type, container_secret_names, is_db_secret_required)
 
         self._build_task_definition(
             tenant,
@@ -86,6 +80,4 @@ class EcsScheduledTask(ServiceSecretsBuilder, ServiceTaskDefinitionBuilder, Cons
             subnet_type=subnet_type,
         )
 
-        self.scheduled_task = EcsScheduledFargateTaskPug(
-            self, tenant, scheduled_task_params
-        ).play()
+        self.scheduled_task = EcsScheduledFargateTaskPug(self, tenant, scheduled_task_params).play()

@@ -265,7 +265,9 @@ def test_environment_is_merged_base_then_site_then_declaration(stack, tenant, bu
         base_environment={"STAGE": "dev"},
         environment_for=lambda site: {"SERVICE": f"{site.domain}-{site.feature}-{site.kind.value}"},
     )
-    by_name = {r["Properties"]["FunctionName"]: r["Properties"]["Environment"]["Variables"] for r in _functions(stack).values()}
+    by_name = {
+        r["Properties"]["FunctionName"]: r["Properties"]["Environment"]["Variables"] for r in _functions(stack).values()
+    }
     assert by_name["acme-demo-dev-billing-invoices-commands"] == {
         "STAGE": "dev",
         "SERVICE": "billing-invoices-command",
@@ -297,7 +299,14 @@ def test_a_table_env_name_that_collides_raises(stack, tenant, build_kwargs, tabl
 
 def test_the_base_environment_is_not_mutated(stack, tenant, build_kwargs):
     base = {"STAGE": "dev"}
-    _build(stack, tenant, [feature("billing", "invoices")], build_kwargs, base_environment=base, environment_for=lambda s: {"X": "1"})
+    _build(
+        stack,
+        tenant,
+        [feature("billing", "invoices")],
+        build_kwargs,
+        base_environment=base,
+        environment_for=lambda s: {"X": "1"},
+    )
     assert base == {"STAGE": "dev"}
 
 
@@ -306,7 +315,9 @@ def test_the_base_environment_is_not_mutated(stack, tenant, build_kwargs):
 
 def test_duplicate_feature_raises_and_names_both(stack, tenant, build_kwargs):
     with pytest.raises(ValueError, match="billing/invoices"):
-        _build(stack, tenant, [feature("billing", "invoices"), feature("billing", "invoices", command=False)], build_kwargs)
+        _build(
+            stack, tenant, [feature("billing", "invoices"), feature("billing", "invoices", command=False)], build_kwargs
+        )
     assert _functions(stack) == {}
 
 
@@ -360,7 +371,9 @@ def test_without_parameters_the_ids_equal_those_of_a_direct_pug(tenant, build_kw
 
 def test_a_logical_id_for_an_unknown_site_raises(stack, tenant, build_kwargs):
     with pytest.raises(ValueError, match="billing/ghost/command"):
-        _build(stack, tenant, [feature("billing", "invoices")], build_kwargs, logical_ids={"billing/ghost/command": "X"})
+        _build(
+            stack, tenant, [feature("billing", "invoices")], build_kwargs, logical_ids={"billing/ghost/command": "X"}
+        )
 
 
 def test_two_sites_with_one_logical_id_raise(stack, tenant, build_kwargs):
@@ -391,7 +404,9 @@ def _stream_put(site, fn):
 
 def _parameter_read(site, fn):
     fn.add_to_role_policy(
-        iam.PolicyStatement(actions=["ssm:GetParameter"], resources=["arn:aws:ssm:eu-west-1:111111111111:parameter/app/flag"])
+        iam.PolicyStatement(
+            actions=["ssm:GetParameter"], resources=["arn:aws:ssm:eu-west-1:111111111111:parameter/app/flag"]
+        )
     )
 
 

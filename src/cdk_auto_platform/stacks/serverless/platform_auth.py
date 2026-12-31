@@ -40,7 +40,9 @@ def _refuse_unused(wiring: AuthWiring, kinds: set, metered: bool) -> None:
     ]
     for argument, given, used in unused:
         if given and not used:
-            raise ValueError(f"{argument} was given but the declared authentication does not use it; remove it so nothing is silently ignored")
+            raise ValueError(
+                f"{argument} was given but the declared authentication does not use it; remove it so nothing is silently ignored"
+            )
 
 
 def _check_kinds(spec: AuthSpec) -> str:
@@ -61,7 +63,9 @@ def _check_kinds(spec: AuthSpec) -> str:
 def _decision(spec: AuthSpec) -> Optional[CustomAuthorizerSpec]:
     decisions = {g.authorizer for g in spec.groups if g.authorizer is not None}
     if len(decisions) > 1:
-        raise ValueError("every custom-authorizer group must carry the same authorizer decision (TTL, fail mode, identity sources): one authorizer is built per API")
+        raise ValueError(
+            "every custom-authorizer group must carry the same authorizer decision (TTL, fail mode, identity sources): one authorizer is built per API"
+        )
     return decisions.pop() if decisions else None
 
 
@@ -102,8 +106,16 @@ class AuthPlan:
 
 
 def _cognito_params(spec: AuthSpec, wiring: AuthWiring) -> CognitoAuthorizerParams:
-    _require(wiring.cognito_identity_source is not None, "cognito_identity_source", "for a cognito group: it is the cache key")
-    _require(wiring.cognito_cache_ttl_seconds is not None, "cognito_cache_ttl_seconds", "for a cognito group: a cached allow outlives a revocation by it")
+    _require(
+        wiring.cognito_identity_source is not None,
+        "cognito_identity_source",
+        "for a cognito group: it is the cache key",
+    )
+    _require(
+        wiring.cognito_cache_ttl_seconds is not None,
+        "cognito_cache_ttl_seconds",
+        "for a cognito group: a cached allow outlives a revocation by it",
+    )
     return CognitoAuthorizerParams(
         auth_spec=spec,
         user_pool=_pool(spec),
@@ -126,7 +138,10 @@ def plan_auth(spec: Any, wiring: Any) -> AuthPlan:
         _require(bool(wiring.tiers), "tiers", "for a metered group: a plan with no tier limits nothing")
     unmetered = unmetered_spec(spec)
     if kind == CUSTOM:
-        _require(callable(wiring.authorizer_function), "authorizer_function", "for a custom-authorizer group: it builds the function that decides, in the api stack")
+        _require(
+            callable(wiring.authorizer_function),
+            "authorizer_function",
+            "for a custom-authorizer group: it builds the function that decides, in the api stack",
+        )
     cognito = _cognito_params(unmetered, wiring) if kind == COGNITO else None
     return AuthPlan(spec, unmetered, wiring, kind, metered, _decision(spec), cognito)
-

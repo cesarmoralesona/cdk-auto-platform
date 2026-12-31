@@ -57,22 +57,61 @@ class LimitSpec:
     scales_with_load: bool
 
 
-def _spec(key: str, label: str, constant_name: str, unit: str, adjustable: bool, scales_with_load: bool) -> tuple[str, LimitSpec]:
+def _spec(
+    key: str, label: str, constant_name: str, unit: str, adjustable: bool, scales_with_load: bool
+) -> tuple[str, LimitSpec]:
     return key, LimitSpec(key, label, constant_name, unit, adjustable, scales_with_load)
 
 
 # Order is the tie break of the binding limit. `adjustable` is true only where the source of the constant says so.
 ENVELOPE_LIMITS: dict[str, LimitSpec] = dict(
     (
-        _spec("api_gateway_rate", "API Gateway steady rate", "apigw_rest_throttle_rate_default", "requests per second", True, True),
-        _spec("api_gateway_burst", "API Gateway burst", "apigw_rest_throttle_burst_default", "requests per second", False, True),
-        _spec("lambda_concurrency", "Lambda concurrency", "lambda_concurrency_default", "concurrent executions", True, True),
-        _spec("integration_timeout", "API Gateway integration timeout", "apigw_integration_timeout_default", "milliseconds", True, False),
+        _spec(
+            "api_gateway_rate",
+            "API Gateway steady rate",
+            "apigw_rest_throttle_rate_default",
+            "requests per second",
+            True,
+            True,
+        ),
+        _spec(
+            "api_gateway_burst",
+            "API Gateway burst",
+            "apigw_rest_throttle_burst_default",
+            "requests per second",
+            False,
+            True,
+        ),
+        _spec(
+            "lambda_concurrency",
+            "Lambda concurrency",
+            "lambda_concurrency_default",
+            "concurrent executions",
+            True,
+            True,
+        ),
+        _spec(
+            "integration_timeout",
+            "API Gateway integration timeout",
+            "apigw_integration_timeout_default",
+            "milliseconds",
+            True,
+            False,
+        ),
         _spec("api_keys", "API keys", "apigw_api_keys_per_region", "API keys", False, False),
         _spec("usage_plans", "usage plans", "apigw_usage_plans_per_region", "usage plans", False, False),
         _spec("plans_per_key", "usage plans per API key", "apigw_usage_plans_per_api_key", "usage plans", False, False),
-        _spec("authorizer_cache_ttl", "authorizer cache TTL", "apigw_authorizer_cache_ttl_max", "seconds", False, False),
-        _spec("dynamodb_hot_partition_writes", "DynamoDB hottest partition writes", "dynamodb_partition_write_units", "write units per second", False, True),
+        _spec(
+            "authorizer_cache_ttl", "authorizer cache TTL", "apigw_authorizer_cache_ttl_max", "seconds", False, False
+        ),
+        _spec(
+            "dynamodb_hot_partition_writes",
+            "DynamoDB hottest partition writes",
+            "dynamodb_partition_write_units",
+            "write units per second",
+            False,
+            True,
+        ),
     )
 )
 
@@ -128,10 +167,14 @@ class AuthorizerProfile:
             raise ValueError(f"cache_ttl_seconds must be a number of zero or more, got {self.cache_ttl_seconds!r}")
         if self.cache_ttl_seconds == 0:
             if self.cache_miss_share is not None:
-                raise ValueError("cache_miss_share must be left out when cache_ttl_seconds is 0: without a cache every request misses")
+                raise ValueError(
+                    "cache_miss_share must be left out when cache_ttl_seconds is 0: without a cache every request misses"
+                )
         else:
             if self.cache_miss_share is None:
-                raise ValueError("cache_miss_share is required when cache_ttl_seconds is above 0: declare the share of requests that miss the cache")
+                raise ValueError(
+                    "cache_miss_share is required when cache_ttl_seconds is above 0: declare the share of requests that miss the cache"
+                )
             if not _is_number(self.cache_miss_share) or not 0 < self.cache_miss_share <= 1:
                 raise ValueError(f"cache_miss_share must be above 0 and at most 1, got {self.cache_miss_share!r}")
 
@@ -153,7 +196,9 @@ class FixedMonthlyLine:
         if not _is_number(self.usd_per_month) or self.usd_per_month <= 0:
             raise ValueError(f"fixed monthly line {self.name!r} needs an amount above zero, got {self.usd_per_month!r}")
         if self.name in COMPUTED_LINE_NAMES:
-            raise ValueError(f"fixed monthly line {self.name!r} reuses the name of a computed line: {list(COMPUTED_LINE_NAMES)}")
+            raise ValueError(
+                f"fixed monthly line {self.name!r} reuses the name of a computed line: {list(COMPUTED_LINE_NAMES)}"
+            )
 
 
 @dataclass(frozen=True)
@@ -171,7 +216,9 @@ class RaisedLimit:
         if not isinstance(self.reason, str) or not self.reason.strip():
             raise ValueError(f"raised limit {self.limit!r} needs a reason: say who raised it and where it is recorded")
         if not spec.adjustable:
-            raise ValueError(f"raised limit {self.limit!r}: the source of the limit does not let it be raised, so a declaration cannot change it")
+            raise ValueError(
+                f"raised limit {self.limit!r}: the source of the limit does not let it be raised, so a declaration cannot change it"
+            )
         recorded = constant(spec.constant_name).value
         if not _is_number(self.value) or self.value <= recorded:
             raise ValueError(f"raised limit {self.limit!r} must be above the recorded {recorded:,}, got {self.value!r}")
@@ -232,7 +279,11 @@ class ServerlessWorkload:
                 raise ValueError("authorizer is required for a custom authorizer: declare its profile and cache TTL")
         else:
             a = _checked("authorizer", self.authorizer, AuthorizerProfile)
-            object.__setattr__(self, "authorizer", AuthorizerProfile(a.duration_ms, a.memory_mb, a.cache_ttl_seconds, a.cache_miss_share))
+            object.__setattr__(
+                self,
+                "authorizer",
+                AuthorizerProfile(a.duration_ms, a.memory_mb, a.cache_ttl_seconds, a.cache_miss_share),
+            )
         if self.burst_requests_per_second < self.peak_requests_per_second:
             raise ValueError(
                 f"burst_requests_per_second ({self.burst_requests_per_second}) is below peak_requests_per_second "
@@ -251,13 +302,20 @@ class ServerlessWorkload:
             _number("hottest_key_writes_per_second", self.hottest_key_writes_per_second)
         for field in ("api_keys", "usage_plans", "plans_per_key"):
             if getattr(self, field) is not None and not mechanism.metered:
-                raise ValueError(f"{field} applies only to the {Mechanism.CUSTOM_AUTHORIZER_USAGE_PLAN.value} mechanism, got {mechanism.value}")
-        lines = tuple(FixedMonthlyLine(l.name, l.usd_per_month) for l in _tuple_of("fixed_monthly_lines", self.fixed_monthly_lines, FixedMonthlyLine))
+                raise ValueError(
+                    f"{field} applies only to the {Mechanism.CUSTOM_AUTHORIZER_USAGE_PLAN.value} mechanism, got {mechanism.value}"
+                )
+        lines = tuple(
+            FixedMonthlyLine(l.name, l.usd_per_month)
+            for l in _tuple_of("fixed_monthly_lines", self.fixed_monthly_lines, FixedMonthlyLine)
+        )
         names = [l.name for l in lines]
         for name in sorted(set(n for n in names if names.count(n) > 1)):
             raise ValueError(f"fixed monthly line {name!r} is declared twice")
         object.__setattr__(self, "fixed_monthly_lines", lines)
-        raised = tuple(RaisedLimit(r.limit, r.value, r.reason) for r in _tuple_of("raised_limits", self.raised_limits, RaisedLimit))
+        raised = tuple(
+            RaisedLimit(r.limit, r.value, r.reason) for r in _tuple_of("raised_limits", self.raised_limits, RaisedLimit)
+        )
         keys = [r.limit for r in raised]
         for key in sorted(set(k for k in keys if keys.count(k) > 1)):
             raise ValueError(f"limit {key!r} is raised twice: declare one value and one reason")

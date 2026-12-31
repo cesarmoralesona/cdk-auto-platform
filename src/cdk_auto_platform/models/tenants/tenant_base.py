@@ -53,8 +53,7 @@ class TenantBase:
         if self._infrastructure_type != InfrastructureTypes.SERVERLESS:
             if self.ip_private_ranges is None:
                 raise ValueError(
-                    "ip_private_ranges must be defined for "
-                    f"{self._infrastructure_type.value} infrastructure type"
+                    f"ip_private_ranges must be defined for {self._infrastructure_type.value} infrastructure type"
                 )
 
     def validate_prefix_list_cidrs(self):
@@ -64,8 +63,7 @@ class TenantBase:
                     prefix_list_cidr.validate_cidr()
             else:
                 raise ValueError(
-                    "prefix_list_cidrs must be defined for "
-                    f"{self._infrastructure_type.value} infrastructure type"
+                    f"prefix_list_cidrs must be defined for {self._infrastructure_type.value} infrastructure type"
                 )
 
     def validate_serverless_blueprint(self):
@@ -95,18 +93,13 @@ class TenantBase:
             self._ecs_fargate_blueprints = ecs_fargate_blueprints
             self._rds_blueprints = rds_blueprints
         elif self._infrastructure_type == InfrastructureTypes.ECS_EC2_RDS:
-            raise NotImplementedError(
-                f"{InfrastructureTypes.ECS_EC2_RDS.value} " "is not implemented yet"
-            )
+            raise NotImplementedError(f"{InfrastructureTypes.ECS_EC2_RDS.value} is not implemented yet")
         elif self._infrastructure_type == InfrastructureTypes.RDS_ONLY:
             self._rds_blueprints = rds_blueprints
 
     @property
     def ecs_fargate_blueprints(self):
-        if (
-            not hasattr(self, "_ecs_fargate_blueprints")
-            or self._ecs_fargate_blueprints is None
-        ):
+        if not hasattr(self, "_ecs_fargate_blueprints") or self._ecs_fargate_blueprints is None:
             raise ValueError("ECS Fargate blueprints are not defined for this tenant")
         return self._ecs_fargate_blueprints
 

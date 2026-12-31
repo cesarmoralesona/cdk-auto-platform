@@ -23,22 +23,36 @@ def _refuse(argument: str, problem: str) -> ValueError:
 def _check_pool(pool: Any) -> None:
     if isinstance(pool, str):
         if not pool or pool != pool.strip():
-            raise _refuse("user_pool", "the pool id is empty or has surrounding whitespace; a missing pool never deploys an open API")
+            raise _refuse(
+                "user_pool",
+                "the pool id is empty or has surrounding whitespace; a missing pool never deploys an open API",
+            )
         return
     if not (isinstance(pool, Construct) and getattr(pool, "user_pool_arn", None) is not None):
-        raise _refuse("user_pool", f"a user pool is required (a UserPool construct or a pool id), got {pool!r}; the authorizer never skips itself")
+        raise _refuse(
+            "user_pool",
+            f"a user pool is required (a UserPool construct or a pool id), got {pool!r}; the authorizer never skips itself",
+        )
 
 
 def _check_identity_source(source: Any) -> None:
     if not isinstance(source, str) or not source.strip():
-        raise _refuse("identity_source", f"a non-empty identity source is required, got {source!r}; it is the cache key")
+        raise _refuse(
+            "identity_source", f"a non-empty identity source is required, got {source!r}; it is the cache key"
+        )
 
 
 def _check_ttl(ttl: Any) -> None:
     if isinstance(ttl, bool) or not isinstance(ttl, int):
-        raise _refuse("cache_ttl_seconds", f"an integer from 0 to {MAX_AUTHORIZER_CACHE_TTL_SECONDS} is required, got {ttl!r}; a cached allow outlives a revocation by the TTL")
+        raise _refuse(
+            "cache_ttl_seconds",
+            f"an integer from 0 to {MAX_AUTHORIZER_CACHE_TTL_SECONDS} is required, got {ttl!r}; a cached allow outlives a revocation by the TTL",
+        )
     if ttl < 0 or ttl > MAX_AUTHORIZER_CACHE_TTL_SECONDS:
-        raise _refuse("cache_ttl_seconds", f"{ttl} is outside 0 to {MAX_AUTHORIZER_CACHE_TTL_SECONDS}; the maximum is {MAX_AUTHORIZER_CACHE_TTL_SECONDS} seconds and cannot be raised")
+        raise _refuse(
+            "cache_ttl_seconds",
+            f"{ttl} is outside 0 to {MAX_AUTHORIZER_CACHE_TTL_SECONDS}; the maximum is {MAX_AUTHORIZER_CACHE_TTL_SECONDS} seconds and cannot be raised",
+        )
 
 
 def _same_pool(declared: Any, bound: Any) -> bool:
@@ -54,11 +68,19 @@ def _check_group(group: RouteGroup, pool: Any) -> None:
     if group.public:
         return
     if AuthMechanism.COGNITO not in group.mechanisms:
-        raise _refuse("auth_spec", f"route group {group.name!r} is protected by {group.authenticator}, which this strategy does not build")
+        raise _refuse(
+            "auth_spec",
+            f"route group {group.name!r} is protected by {group.authenticator}, which this strategy does not build",
+        )
     if group.is_metered:
-        raise _refuse("auth_spec", f"route group {group.name!r} is metered with a usage plan; this strategy authenticates only")
+        raise _refuse(
+            "auth_spec", f"route group {group.name!r} is metered with a usage plan; this strategy authenticates only"
+        )
     if not _same_pool(group.user_pool, pool):
-        raise _refuse("auth_spec", f"route group {group.name!r} declares another user pool than the one bound here; a token from a pool the group did not name must not pass")
+        raise _refuse(
+            "auth_spec",
+            f"route group {group.name!r} declares another user pool than the one bound here; a token from a pool the group did not name must not pass",
+        )
 
 
 def _check_spec(spec: Any, pool: Any) -> None:
@@ -67,7 +89,9 @@ def _check_spec(spec: Any, pool: Any) -> None:
     for group in spec.groups:
         _check_group(group, pool)
     if not any(not g.public for g in spec.groups):
-        raise _refuse("auth_spec", "no route group uses cognito, so this strategy would build an authorizer nothing references")
+        raise _refuse(
+            "auth_spec", "no route group uses cognito, so this strategy would build an authorizer nothing references"
+        )
 
 
 @dataclass(frozen=True)
@@ -95,7 +119,9 @@ def _bind_pool(scope: Construct, pool: Any) -> cognito.IUserPool:
 
 def _announce_cache(authorizer: apigw.CognitoUserPoolsAuthorizer, ttl: int) -> None:
     if ttl > 0:
-        Annotations.of(authorizer).add_info(f"Cognito authorizer cache: a cached allow outlives a revoked or expired session by up to {ttl} seconds.")
+        Annotations.of(authorizer).add_info(
+            f"Cognito authorizer cache: a cached allow outlives a revoked or expired session by up to {ttl} seconds."
+        )
 
 
 class CognitoAuthorizerPug(PugModule[apigw.CognitoUserPoolsAuthorizer]):

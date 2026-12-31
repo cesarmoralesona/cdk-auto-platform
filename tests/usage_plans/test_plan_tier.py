@@ -15,7 +15,12 @@ def test_a_tier_built_without_one_of_its_numbers_raises_and_names_the_argument(m
 
 def test_a_complete_tier_is_built_and_keeps_its_numbers():
     tier = PlanTier(**COMPLETE)
-    assert (tier.rate_limit, tier.burst_limit, tier.quota_limit, tier.quota_period) == (50, 100, 100000, QuotaPeriod.MONTH)
+    assert (tier.rate_limit, tier.burst_limit, tier.quota_limit, tier.quota_period) == (
+        50,
+        100,
+        100000,
+        QuotaPeriod.MONTH,
+    )
 
 
 @pytest.mark.parametrize("argument", ["rate_limit", "burst_limit", "quota_limit"])

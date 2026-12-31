@@ -6,6 +6,4 @@ def _declaration(wanted):
 
 
 def feature(domain, name, command=True, query=True):
-    return FeatureDeclaration(
-        domain=domain, feature=name, command=_declaration(command), query=_declaration(query)
-    )
+    return FeatureDeclaration(domain=domain, feature=name, command=_declaration(command), query=_declaration(query))

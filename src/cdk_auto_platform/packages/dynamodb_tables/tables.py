@@ -20,17 +20,12 @@ def _no_duplicates(values: Sequence[str], what: str) -> None:
         raise ValueError(f"Duplicate {what}: {dupes}. Each table needs its own.")
 
 
-def MultiTable(
-    scope: Construct, specs: Sequence[TableSpec], *, environment: AppEnvironment
-) -> dict[str, DynamoTable]:
+def MultiTable(scope: Construct, specs: Sequence[TableSpec], *, environment: AppEnvironment) -> dict[str, DynamoTable]:
     """One table per spec, each created directly under scope. Returns the tables by table name."""
     _no_duplicates([s.table_name for s in specs], "table names")
     ids = [s.construct_id or s.table_name for s in specs]
     _no_duplicates(ids, "construct ids")
-    return {
-        s.table_name: DynamoTable(scope, cid, spec=s, environment=environment)
-        for s, cid in zip(specs, ids)
-    }
+    return {s.table_name: DynamoTable(scope, cid, spec=s, environment=environment) for s, cid in zip(specs, ids)}
 
 
 def merge_specs(
@@ -116,8 +111,7 @@ def check_against_manifest(tables: Sequence[TableSpec], base_manifest: Optional[
         return
     if base_manifest.get("mode") != mode:
         raise ValueError(
-            f"The manifest records mode '{base_manifest.get('mode')}' but '{mode}' was requested. "
-            + _MODE_CHANGE
+            f"The manifest records mode '{base_manifest.get('mode')}' but '{mode}' was requested. " + _MODE_CHANGE
         )
     deployed = base_manifest.get("tables", {})
     for table in tables:

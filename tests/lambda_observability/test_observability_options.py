@@ -175,7 +175,10 @@ def test_a_bad_construct_id_raises(bad):
 
 def test_two_alarms_with_the_same_construct_id_raise_naming_both():
     with pytest.raises(ValueError) as caught:
-        _fixture(alarm_kinds=["Errors", "Throttles"], alarm_ids={"Errors": lambda k: f"{k}-x", "Throttles": lambda k: f"{k}-x"})
+        _fixture(
+            alarm_kinds=["Errors", "Throttles"],
+            alarm_ids={"Errors": lambda k: f"{k}-x", "Throttles": lambda k: f"{k}-x"},
+        )
     assert "alpha-x" in str(caught.value)
     assert "Errors" in str(caught.value) and "Throttles" in str(caught.value)
 
@@ -235,7 +238,8 @@ def test_the_options_do_not_touch_thresholds_or_actions():
     default = _alarms(_fixture())
     named = _alarms(_fixture(alarm_name=lambda key, kind: f"{key}-{kind}"))
     strip = lambda alarms: sorted(  # noqa: E731
-        json.dumps({k: v for k, v in a["Properties"].items() if k != "AlarmName"}, sort_keys=True) for a in alarms.values()
+        json.dumps({k: v for k, v in a["Properties"].items() if k != "AlarmName"}, sort_keys=True)
+        for a in alarms.values()
     )
     assert strip(default) == strip(named)
 
@@ -249,7 +253,11 @@ def test_the_document_names_every_option_and_its_default():
     text = (Path(__file__).parents[2] / "docs" / "lambda-observability.md").read_text()
     for option in ("alarm_kinds", "alarm_ids", "alarm_name"):
         assert f"`{option}`" in text
-    for default in ("`Errors`, `Throttles`, `Duration`", "`{function name}-{kind}`", "none (CloudFormation generates the name)"):
+    for default in (
+        "`Errors`, `Throttles`, `Duration`",
+        "`{function name}-{kind}`",
+        "none (CloudFormation generates the name)",
+    ):
         assert default in text
     for kind in VALID:
         assert kind in text

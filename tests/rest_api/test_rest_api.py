@@ -38,7 +38,9 @@ def synth_error(stack):
 # Requirement: Authorization is required
 def test_no_strategy_raises_and_says_the_api_is_refused(stack, throttle):
     with pytest.raises(ValueError, match="no authorization"):
-        RestApiPackage(stack, "Rest", stage_name="prod", stage_throttle=throttle, authorization=None, allow_origin=ORIGIN)
+        RestApiPackage(
+            stack, "Rest", stage_name="prod", stage_throttle=throttle, authorization=None, allow_origin=ORIGIN
+        )
 
 
 def test_an_object_that_is_not_a_strategy_is_refused(stack, throttle):
@@ -68,7 +70,9 @@ def _routes(stack):
         return f"{path(props['ParentId'])}/{props['PathPart']}"
 
     def answers(props):
-        return next(part["Fn::GetAtt"][0] for part in props["Integration"]["Uri"]["Fn::Join"][1] if "Fn::GetAtt" in part)
+        return next(
+            part["Fn::GetAtt"][0] for part in props["Integration"]["Uri"]["Fn::Join"][1] if "Fn::GetAtt" in part
+        )
 
     found = [r["Properties"] for r in resources.values() if r["Type"] == "AWS::ApiGateway::Method"]
     return {(p["HttpMethod"], path(p["ResourceId"])): answers(p) for p in found}
@@ -79,7 +83,9 @@ def test_the_method_picks_the_function_and_the_url_never_names_it(stack, strateg
         "orders", domain="shop", commands=_function_in(stack, "Writes"), queries=_function_in(stack, "Reads")
     )
     sides = {"GET": "Reads", "POST": "Writes", "PUT": "Writes", "PATCH": "Writes", "DELETE": "Writes"}
-    expected = {(verb, path): side for path in ("/v1/shop/orders", "/v1/shop/orders/{proxy+}") for verb, side in sides.items()}
+    expected = {
+        (verb, path): side for path in ("/v1/shop/orders", "/v1/shop/orders/{proxy+}") for verb, side in sides.items()
+    }
     assert {route: fn.rstrip("0123456789ABCDEF") for route, fn in _routes(stack).items()} == expected
 
 
@@ -94,7 +100,9 @@ def test_two_domains_may_have_a_feature_of_the_same_name(stack, strategy, thrott
 def test_the_endpoint_is_regional_and_its_host_is_the_origin(stack, strategy, throttle, fn):
     api = build(stack, strategy, throttle)
     api.enrol_feature("orders", domain="shop", queries=fn)
-    Template.from_stack(stack).has_resource_properties("AWS::ApiGateway::RestApi", {"EndpointConfiguration": {"Types": ["REGIONAL"]}})
+    Template.from_stack(stack).has_resource_properties(
+        "AWS::ApiGateway::RestApi", {"EndpointConfiguration": {"Types": ["REGIONAL"]}}
+    )
     host = stack.resolve(api.domain_name)["Fn::Join"][1]
     assert host[0]["Ref"].startswith("RestApi") and host[1] == ".execute-api.eu-west-1."
 
@@ -248,7 +256,13 @@ def test_every_gateway_error_response_carries_the_header(stack, strategy, thrott
     build(stack, strategy, throttle).enrol_feature("orders", domain="shop", commands=fn)
     Template.from_stack(stack).all_resources_properties(
         "AWS::ApiGateway::GatewayResponse",
-        Match.object_like({"ResponseParameters": Match.object_like({"gatewayresponse.header.Access-Control-Allow-Origin": Match.any_value()})}),
+        Match.object_like(
+            {
+                "ResponseParameters": Match.object_like(
+                    {"gatewayresponse.header.Access-Control-Allow-Origin": Match.any_value()}
+                )
+            }
+        ),
     )
 
 
@@ -328,8 +342,12 @@ def test_distinct_functions_each_get_their_own_permission(stack, strategy, throt
 
 
 def test_nothing_but_permissions_differs_between_the_modes(throttle, spec):
-    per_route = _template_for({"invoke_permissions": "per_route"}, lambda: StubAuthorization(spec), throttle)["Resources"]
-    collapsed = _template_for({"invoke_permissions": "per_function"}, lambda: StubAuthorization(spec), throttle)["Resources"]
+    per_route = _template_for({"invoke_permissions": "per_route"}, lambda: StubAuthorization(spec), throttle)[
+        "Resources"
+    ]
+    collapsed = _template_for({"invoke_permissions": "per_function"}, lambda: StubAuthorization(spec), throttle)[
+        "Resources"
+    ]
 
     def others(resources):
         return {k: v for k, v in resources.items() if v["Type"] != "AWS::Lambda::Permission"}
@@ -370,7 +388,10 @@ def _glob(pattern: str, text: str) -> bool:
 def _source_arns(stack):
     template = Template.from_stack(stack)
     (api_id,) = template.find_resources("AWS::ApiGateway::RestApi")
-    return {k: _flat(v["Properties"]["SourceArn"], api_id) for k, v in template.find_resources("AWS::Lambda::Permission").items()}
+    return {
+        k: _flat(v["Properties"]["SourceArn"], api_id)
+        for k, v in template.find_resources("AWS::Lambda::Permission").items()
+    }
 
 
 def test_every_route_arn_is_covered_by_the_collapsed_arn_and_the_authorizer_arn_is_not(throttle, spec):
@@ -378,7 +399,11 @@ def test_every_route_arn_is_covered_by_the_collapsed_arn_and_the_authorizer_arn_
         app = App()
         stack = Stack(app, "TestStack", env=Environment(account="111111111111", region="eu-west-1"))
         authorizer = apigw.RequestAuthorizer(
-            stack, "Auth", handler=lambda_.Function(stack, "AuthFn", runtime=lambda_.Runtime.PYTHON_3_12, handler="i.h", code=lambda_.Code.from_inline("x")),
+            stack,
+            "Auth",
+            handler=lambda_.Function(
+                stack, "AuthFn", runtime=lambda_.Runtime.PYTHON_3_12, handler="i.h", code=lambda_.Code.from_inline("x")
+            ),
             identity_sources=[apigw.IdentitySource.header("x")],
         )
         _two_features(stack, StubAuthorization(spec, authorizer=authorizer), throttle, invoke_permissions=mode)
@@ -394,16 +419,24 @@ def test_every_route_arn_is_covered_by_the_collapsed_arn_and_the_authorizer_arn_
 
 
 def _with_authorizer(stack, spec, throttle, mode, *, enrolled):
-    handler = lambda_.Function(stack, "AuthFn", runtime=lambda_.Runtime.PYTHON_3_12, handler="i.h", code=lambda_.Code.from_inline("x"))
-    authorizer = apigw.RequestAuthorizer(stack, "Auth", handler=handler, identity_sources=[apigw.IdentitySource.header("x")])
-    other = lambda_.Function(stack, "Other", runtime=lambda_.Runtime.PYTHON_3_12, handler="i.h", code=lambda_.Code.from_inline("x"))
+    handler = lambda_.Function(
+        stack, "AuthFn", runtime=lambda_.Runtime.PYTHON_3_12, handler="i.h", code=lambda_.Code.from_inline("x")
+    )
+    authorizer = apigw.RequestAuthorizer(
+        stack, "Auth", handler=handler, identity_sources=[apigw.IdentitySource.header("x")]
+    )
+    other = lambda_.Function(
+        stack, "Other", runtime=lambda_.Runtime.PYTHON_3_12, handler="i.h", code=lambda_.Code.from_inline("x")
+    )
     api = build(stack, StubAuthorization(spec, authorizer=authorizer), throttle, invoke_permissions=mode)
     api.enrol_feature("orders", domain="shop", commands=handler if enrolled else other)
     return _source_arns(stack)
 
 
 @pytest.mark.parametrize("enrolled", [False, True])
-def test_the_authorizer_statement_survives_per_function_and_stays_separate_from_the_collapsed_one(stack, spec, throttle, enrolled):
+def test_the_authorizer_statement_survives_per_function_and_stays_separate_from_the_collapsed_one(
+    stack, spec, throttle, enrolled
+):
     found = _with_authorizer(stack, spec, throttle, "per_function", enrolled=enrolled)
     authorizer = [k for k, a in found.items() if "/authorizers/" in a]
     collapsed = [k for k, a in found.items() if a.endswith("<api>/*/*/*")]
@@ -413,7 +446,9 @@ def test_the_authorizer_statement_survives_per_function_and_stays_separate_from_
 
 
 def _function_in(stack, id):
-    return lambda_.Function(stack, id, runtime=lambda_.Runtime.PYTHON_3_12, handler="i.h", code=lambda_.Code.from_inline("x"))
+    return lambda_.Function(
+        stack, id, runtime=lambda_.Runtime.PYTHON_3_12, handler="i.h", code=lambda_.Code.from_inline("x")
+    )
 
 
 def test_a_function_from_another_stack_gets_one_permission_in_the_api_stack_and_synthesizes(strategy, throttle):
@@ -432,16 +467,22 @@ def test_a_function_from_another_stack_gets_one_permission_in_the_api_stack_and_
 
 def test_an_alias_gets_one_permission_naming_the_alias_not_the_function(stack, strategy, throttle):
     alias = lambda_.Alias(stack, "Live", alias_name="live", version=_function_in(stack, "Versioned").current_version)
-    build(stack, strategy, throttle, invoke_permissions="per_function").enrol_feature("orders", domain="shop", commands=alias, queries=alias)
+    build(stack, strategy, throttle, invoke_permissions="per_function").enrol_feature(
+        "orders", domain="shop", commands=alias, queries=alias
+    )
     (permission,) = _permissions(stack).values()
-    assert permission["Properties"]["FunctionName"] == {"Ref": next(iter(Template.from_stack(stack).find_resources("AWS::Lambda::Alias")))}
+    assert permission["Properties"]["FunctionName"] == {
+        "Ref": next(iter(Template.from_stack(stack).find_resources("AWS::Lambda::Alias")))
+    }
 
 
 @pytest.mark.parametrize("mode, count", [("per_route", 20), ("per_function", 1)])
 def test_a_same_account_imported_function_is_granted_in_both_modes(stack, strategy, throttle, mode, count):
     arn = "arn:aws:lambda:eu-west-1:111111111111:function:elsewhere"
     imported = lambda_.Function.from_function_arn(stack, "Imported", arn)
-    build(stack, strategy, throttle, invoke_permissions=mode).enrol_feature("orders", domain="shop", commands=imported, queries=imported)
+    build(stack, strategy, throttle, invoke_permissions=mode).enrol_feature(
+        "orders", domain="shop", commands=imported, queries=imported
+    )
     found = _permissions(stack).values()
     assert len(found) == count
     assert {r["Properties"]["FunctionName"] for r in found} == {arn}
@@ -522,7 +563,9 @@ def test_alarms_for_5xx_and_4xx_with_an_optional_topic(stack, strategy, throttle
     build(stack, strategy, throttle, alarms=alarms).enrol_feature("orders", domain="shop", commands=fn)
     t = Template.from_stack(stack)
     t.resource_count_is("AWS::CloudWatch::Alarm", 2)
-    t.has_resource_properties("AWS::CloudWatch::Alarm", {"MetricName": "5XXError", "Threshold": 3, "EvaluationPeriods": 2})
+    t.has_resource_properties(
+        "AWS::CloudWatch::Alarm", {"MetricName": "5XXError", "Threshold": 3, "EvaluationPeriods": 2}
+    )
     t.has_resource_properties(
         "AWS::CloudWatch::Alarm",
         {"MetricName": "4XXError", "Threshold": 50, "AlarmActions": Match.any_value()},
@@ -532,7 +575,9 @@ def test_alarms_for_5xx_and_4xx_with_an_optional_topic(stack, strategy, throttle
 def test_alarms_without_a_topic_have_no_actions(stack, strategy, throttle, fn):
     alarms = ApiAlarms(server_error_threshold=1, client_error_threshold=1, evaluation_periods=1)
     build(stack, strategy, throttle, alarms=alarms).enrol_feature("orders", domain="shop", commands=fn)
-    Template.from_stack(stack).all_resources_properties("AWS::CloudWatch::Alarm", Match.not_(Match.object_like({"AlarmActions": Match.any_value()})))
+    Template.from_stack(stack).all_resources_properties(
+        "AWS::CloudWatch::Alarm", Match.not_(Match.object_like({"AlarmActions": Match.any_value()}))
+    )
 
 
 @pytest.mark.parametrize(

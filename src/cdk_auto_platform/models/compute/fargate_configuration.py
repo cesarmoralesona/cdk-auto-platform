@@ -32,8 +32,7 @@ class FargateConfiguration:
         """Validate if the memory is within allowed limits."""
         if memory not in self.memory_limits:
             raise ValueError(
-                f"Memory value {memory} MiB is not valid for CPU {self.cpu}. "
-                f"Allowed values: {self.memory_limits}"
+                f"Memory value {memory} MiB is not valid for CPU {self.cpu}. Allowed values: {self.memory_limits}"
             )
 
 
