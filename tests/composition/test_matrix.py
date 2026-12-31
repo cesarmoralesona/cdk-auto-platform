@@ -1,4 +1,5 @@
-"""Requirement: Style and authentication are independent. The six cells of the matrix and the model's other valid cells."""
+"""Requirement: Style and authentication are independent. The six cells of the matrix and the model's other valid
+cells."""
 
 import pytest
 from aws_cdk import App

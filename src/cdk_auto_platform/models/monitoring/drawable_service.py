@@ -4,7 +4,7 @@ from typing import Optional
 from aws_cdk import aws_cloudwatch as cloudwatch, aws_logs as logs
 
 
-class DrawableService(ABC):
+class DrawableService(ABC):  # noqa: B024 - A subclass outside the package can declare abstract methods.
     def __init__(
         self,
         service_type: Enum,

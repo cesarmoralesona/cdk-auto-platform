@@ -172,14 +172,10 @@ pip install -r requirements.txt
 ### Format Code
 
 ```bash
-# Run formatting task
-# Uses autopep8 and black
+# From the root. CI refuses what these two leave.
 source .venv/bin/activate
-cd src
-autopep8 --in-place --recursive --aggressive --max-line-length 120 cdk_auto_platform
-black --line-length 120 cdk_auto_platform
-flake8 cdk_auto_platform
-ruff check --select UP006,UP035 .  # CI refuses the deprecated names of typing
+ruff check --fix .
+ruff format .
 ```
 
 ### Run CDK Commands

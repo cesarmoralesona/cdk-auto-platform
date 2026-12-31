@@ -20,7 +20,8 @@ def _strategy(api: Optional[RestApiPackage]) -> MeteredAuthorization:
         raise ValueError("api is required and must be the RestApiPackage the plans limit")
     if not isinstance(api.authorization, MeteredAuthorization):
         raise ValueError(
-            "the RestApiPackage must be built with authorization=MeteredAuthorization(...): a plan is a meter on top of an authenticator"
+            "the RestApiPackage must be built with authorization=MeteredAuthorization(...): a plan is a meter on "
+            "top of an authenticator"
         )
     return api.authorization
 
@@ -55,7 +56,8 @@ class UsagePlans(Construct):
         tiers = _tiers(tiers)
         if Stack.of(scope) is not Stack.of(api.api):
             raise ValueError(
-                "UsagePlans must be built in the same stack as its API: a plan cannot follow a stage that is deleted in another stack"
+                "UsagePlans must be built in the same stack as its API: a plan cannot follow a stage that is "
+                "deleted in another stack"
             )
         super().__init__(scope, id)
         strategy.claim(self)

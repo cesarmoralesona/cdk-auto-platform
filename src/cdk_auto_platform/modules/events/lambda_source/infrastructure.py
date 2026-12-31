@@ -23,13 +23,15 @@ class LambdaSourceParams:
 
 class LambdaSourcePug(PugModule[lambda_.IFunction]):
     def __init__(self, params: LambdaSourceParams) -> None:
-        assert isinstance(params.source, RuntimeIEventSource)
+        if not isinstance(params.source, RuntimeIEventSource):
+            raise ValueError(f"source must be an event source, got {type(params.source).__name__}")
 
         params.lambda_function.add_event_source(params.source)
 
         self._grant_permissions(params)
 
-        assert isinstance(params.lambda_function, RuntimeIFunction)
+        if not isinstance(params.lambda_function, RuntimeIFunction):
+            raise ValueError(f"lambda_function must be a Lambda function, got {type(params.lambda_function).__name__}")
 
         super().__init__(params.lambda_function)
 

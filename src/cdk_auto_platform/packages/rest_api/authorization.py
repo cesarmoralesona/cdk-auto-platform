@@ -30,6 +30,7 @@ def require_authorization(authorization: Any) -> RouteAuthorization:
         )
     if not isinstance(authorization, RouteAuthorization) or not isinstance(authorization.auth_spec, AuthSpec):
         raise ValueError(
-            "authorization must implement RouteAuthorization: an auth_spec (AuthSpec), an authorizer and method_options(group)."
+            "authorization must implement RouteAuthorization: an auth_spec (AuthSpec), an authorizer and "
+            "method_options(group)."
         )
     return authorization

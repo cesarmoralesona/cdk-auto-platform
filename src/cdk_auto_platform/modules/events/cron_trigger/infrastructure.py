@@ -47,8 +47,9 @@ class CronTrigger(PugModule[events.IRule]):
             schedule=events.Schedule.expression(params.schedule),
         )
 
-        assert isinstance(params.target, RuntimeIRuleTarget)
+        if not isinstance(params.target, RuntimeIRuleTarget):
+            raise ValueError(f"target must be a rule target, got {type(params.target).__name__}")
         rule.add_target(params.target)
 
-        assert isinstance(rule, RuntimeIRule)
+        assert isinstance(rule, RuntimeIRule)  # noqa: S101 - Only for the type checker: CDK made it above.
         super().__init__(rule)

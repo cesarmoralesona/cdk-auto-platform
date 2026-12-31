@@ -178,6 +178,6 @@ class LambdaPug(PugModule[lambda_.IFunction]):
             tracing=params.tracing,
         )
 
-        assert isinstance(function, RuntimeIFunction)
+        assert isinstance(function, RuntimeIFunction)  # noqa: S101 - Only for the type checker: CDK made it above.
 
         super().__init__(function)

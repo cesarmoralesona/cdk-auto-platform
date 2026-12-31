@@ -17,7 +17,8 @@ def path_stack(name: str = "S", enabled: bool = True) -> Stack:
 
 
 def default_fixture(stack: Stack, **kwargs) -> DomainEvents:
-    """Two consumers, one connected function, a key, an alarm and the TLS policies: every resource kind of the package."""
+    """Two consumers, one connected function, a key, an alarm and the TLS policies: every resource kind of the
+    package."""
     key = kms.Key(stack, "Key")
     ops = sns.Topic(stack, "Ops")
     return DomainEvents(

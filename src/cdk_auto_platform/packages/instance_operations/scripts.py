@@ -1,5 +1,3 @@
-# flake8: noqa
-
 user_data_script = """#!/bin/bash -ex
 exec > >(tee /var/log/user-data.log) 2>&1
 

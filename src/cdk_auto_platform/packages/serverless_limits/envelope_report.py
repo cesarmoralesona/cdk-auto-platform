@@ -44,20 +44,25 @@ def _workload_text(e: Envelope) -> str:
     return (
         f"Workload (declared): {w.users:,} users, {w.requests_per_user_per_month} requests per user per month, "
         f"peak {_num(w.peak_requests_per_second)} and burst {_num(w.burst_requests_per_second)} requests per second; "
-        f"command {_num(w.command.duration_ms)} ms at {_mb(w.command.memory_mb)} MB{cache}; mechanism {w.mechanism.value}. "
+        f"command {_num(w.command.duration_ms)} ms at {_mb(w.command.memory_mb)} MB{cache}; mechanism "
+        f"{w.mechanism.value}. "
         f"Every request is assumed to run this one profile: a heavy endpoint declares a second workload."
     )
 
 
 def _cost_text(e: Envelope) -> str:
     w = e.workload
+    request_path = ("api_gateway", "command_function", "authorizer_function", "dynamodb")
+    monthly = sum(c.usd_per_month for c in e.cost_lines if c.name in request_path)
     parts = [
-        f"Request path: {_usd(e.request_path_per_million)} per million requests, {_usd(sum(c.usd_per_month for c in e.cost_lines if c.name in ('api_gateway', 'command_function', 'authorizer_function', 'dynamodb')))} per month at {w.requests_per_month:,} requests."
+        f"Request path: {_usd(e.request_path_per_million)} per million requests, {_usd(monthly)} per month at "
+        f" {w.requests_per_month:,} requests."
     ]
     for line in e.cost_lines:
         if line.name == "cognito_identity":
             parts.append(
-                f"Identity: Cognito {'Essentials' if w.mechanism.tier == 'essentials' else 'Plus'}: {_usd(line.usd_per_month)} per month at {w.users:,} monthly active users."
+                f"Identity: Cognito {'Essentials' if w.mechanism.tier == 'essentials' else 'Plus'}: "
+                f"{_usd(line.usd_per_month)} per month at {w.users:,} monthly active users."
             )
     fixed = ", ".join(f"{f.name} {_usd(f.usd_per_month)}" for f in w.fixed_monthly_lines)
     parts.append(f"Fixed monthly lines: {fixed}." if fixed else "Fixed monthly lines: none declared.")
@@ -70,7 +75,8 @@ def _binding_text(e: Envelope) -> str:
     if e.binding_requests_per_second is None:
         return f"Binding limit: {b.label} at {b.percent:.1f}%: it depends on the profile, not on the number of users."
     return (
-        f"Binding limit: {b.label} at {b.percent:.1f}%, about {e.binding_requests_per_second:,.0f} requests per second and about "
+        f"Binding limit: {b.label} at {b.percent:.1f}%, about {e.binding_requests_per_second:,.0f} requests per "
+        "second and about "
         f"{e.binding_users:,.0f} users at the same profile (linear: it assumes the same profile at higher volume)."
     )
 
@@ -97,7 +103,8 @@ def _refusal(over) -> str:
         for f in over
     )
     return (
-        f"Serverless envelope refused: {detail}. Lower the declared workload, or declare the limit in raised_limits with the new "
+        f"Serverless envelope refused: {detail}. Lower the declared workload, or declare the limit in "
+        "raised_limits with the new "
         f"value and the reason (only a limit the source lets you raise); see {DOC}."
     )
 
@@ -105,8 +112,9 @@ def _refusal(over) -> str:
 def report_serverless_envelope(scope: IConstruct, workload: ServerlessWorkload, today: Optional[date] = None) -> None:
     """Print the envelope of a declared workload at synth. The template does not change.
 
-    Above a limit that `raised_limits` does not name it raises before touching the scope. Otherwise it adds one information
-    annotation, one warning per limit at 80 percent or more of its value, and one warning per stale constant.
+    Above a limit that `raised_limits` does not name it raises before touching the scope. Otherwise it adds one
+    information annotation, one warning per limit at 80 percent or more of its value, and one warning per stale
+    constant.
     """
     envelope = evaluate_envelope(workload)
     if envelope.over:
@@ -117,13 +125,15 @@ def report_serverless_envelope(scope: IConstruct, workload: ServerlessWorkload, 
     for f in envelope.warnings:
         annotations.add_warning(
             f"Serverless envelope: {f.label} is at {f.percent:.1f}% of its limit: declared {_num(f.declared)} against "
-            f"{_num(f.limit)} {f.unit}. Keep the declared workload under the limit or raise the limit and declare it in raised_limits."
+            f"{_num(f.limit)} {f.unit}. Keep the declared workload under the limit or raise the limit and "
+            "declare it in raised_limits."
         )
     for c in stale_constants(today):
         age = (today - c.read_on).days
         first = (c.read_on + timedelta(days=STALE_AFTER_DAYS + 1)).isoformat()
         annotations.add_warning(
-            f"Stale serverless constant {c.name}: read {c.read_on.isoformat()} ({age} days ago, the limit is {STALE_AFTER_DAYS}, "
+            f"Stale serverless constant {c.name}: read {c.read_on.isoformat()} ({age} days ago, the limit is "
+            f"{STALE_AFTER_DAYS}, "
             f"first warning {first}); re-read {c.source_url} and update models/limits/serverless_limits.py. "
             f"Follow the {REFRESH_TASK} in {DOC} (due {REFRESH_DUE.isoformat()})."
         )

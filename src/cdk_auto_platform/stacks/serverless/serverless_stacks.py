@@ -67,13 +67,7 @@ class ServerlessStacks:
         requested = {ServerlessConcern.parse(c) for c in concerns}
         if not requested:
             raise ValueError(f"Request at least one concern. Valid concerns: {[c.value for c in ServerlessConcern]}.")
-        for concern in ServerlessConcern:
-            missing = [m for m in _REQUIRES.get(concern, ()) if concern in requested and m not in requested]
-            if missing:
-                raise ValueError(
-                    f"The {concern.value} concern needs the {', '.join(m.value for m in missing)} concern, "
-                    f"which was not requested. Add {missing[0].value} to the request."
-                )
+        ServerlessStacks._check_requirements(requested)
         ids = ServerlessStacks._by_concern(stack_ids, requested, "stack_ids")
         types = ServerlessStacks._by_concern(stack_types, requested, "stack_types")
         for concern, stack_type in types.items():
@@ -92,6 +86,16 @@ class ServerlessStacks:
                 if before in built:
                     stack.add_dependency(built[before])
         return built
+
+    @staticmethod
+    def _check_requirements(requested: set[ServerlessConcern]) -> None:
+        for concern in ServerlessConcern:
+            missing = [m for m in _REQUIRES.get(concern, ()) if concern in requested and m not in requested]
+            if missing:
+                raise ValueError(
+                    f"The {concern.value} concern needs the {', '.join(m.value for m in missing)} concern, "
+                    f"which was not requested. Add {missing[0].value} to the request."
+                )
 
     @staticmethod
     def _by_concern(values: Optional[Mapping[Concern, object]], requested: set, what: str) -> dict:

@@ -1,7 +1,7 @@
 import re
 from dataclasses import dataclass
 from collections.abc import Sequence
-from typing import Any, Optional, Union
+from typing import Any, Optional
 
 from cdk_auto_platform.models.auth.authorizer import CustomAuthorizerSpec
 from cdk_auto_platform.models.auth.mechanisms import (
@@ -75,7 +75,8 @@ class RouteGroup:
             mechanisms = tuple(AuthMechanism(m) for m in self.mechanisms)
         except ValueError:
             raise ValueError(
-                f"A1: route group {name!r} has an unknown mechanism; valid values are {[m.value for m in AuthMechanism]}"
+                f"A1: route group {name!r} has an unknown mechanism; valid values are "
+                f"{[m.value for m in AuthMechanism]}"
             ) from None
         if len(set(mechanisms)) != len(mechanisms):
             raise ValueError(f"A1: route group {name!r} repeats a mechanism")
@@ -94,7 +95,8 @@ class RouteGroup:
             )
         if count == 0 and metered:
             raise ValueError(
-                f"A4: route group {name!r} has usage-plan and no authenticator; a key identifies and meters but does not authenticate. "
+                f"A4: route group {name!r} has usage-plan and no authenticator; a key identifies and meters but "
+                "does not authenticate. "
                 f"Add {AUTHENTICATORS_TEXT}"
             )
         if count == 0:
@@ -106,11 +108,13 @@ class RouteGroup:
         name = self.name
         if self.public and metered and not self.abuse_protection:
             raise ValueError(
-                f"A4: public route group {name!r} may carry usage-plan only when declared as abuse protection (abuse_protection=True)"
+                f"A4: public route group {name!r} may carry usage-plan only when declared as abuse protection "
+                "(abuse_protection=True)"
             )
         if self.abuse_protection and not self.public:
             raise ValueError(
-                f"A4: abuse_protection applies only to a public group with usage-plan; route group {name!r} is not public"
+                f"A4: abuse_protection applies only to a public group with usage-plan; route group {name!r} is "
+                "not public"
             )
         if self.public and self.abuse_protection and not metered:
             raise ValueError(
@@ -131,7 +135,8 @@ class RouteGroup:
     def _check_custom_authorizer(self, mechanisms):
         if AuthMechanism.CUSTOM_AUTHORIZER in mechanisms and not isinstance(self.authorizer, CustomAuthorizerSpec):
             raise ValueError(
-                f"A6: route group {self.name!r} uses custom-authorizer and needs authorizer=CustomAuthorizerSpec(cache TTL, fail mode, identity sources)"
+                f"A6: route group {self.name!r} uses custom-authorizer and needs "
+                "authorizer=CustomAuthorizerSpec(cache TTL, fail mode, identity sources)"
             )
 
     def _check_metering(self, mechanisms, metered):
@@ -148,7 +153,8 @@ class RouteGroup:
             )
         if self.key_source is KeySource.AUTHORIZER and AuthMechanism.CUSTOM_AUTHORIZER not in mechanisms:
             raise ValueError(
-                f"A5: key source authorizer needs custom-authorizer on route group {name!r}; use key source header instead"
+                f"A5: key source authorizer needs custom-authorizer on route group {name!r}; use key source "
+                "header instead"
             )
 
     @property
@@ -187,7 +193,7 @@ def routes_overlap(a: str, b: str) -> bool:
         return False
     a_segs, a_open = _segments(ap)
     b_segs, b_open = _segments(bp)
-    for x, y in zip(a_segs, b_segs):
+    for x, y in zip(a_segs, b_segs, strict=False):  # One route may have more segments.
         if x != y and not (_is_param(x) or _is_param(y)):
             return False
     if len(a_segs) == len(b_segs):

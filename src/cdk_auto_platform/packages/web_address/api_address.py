@@ -17,7 +17,8 @@ from cdk_auto_platform.packages.web_address.api_behaviour import api_behaviour, 
 class ApiAddress(Construct):
     """The CloudFront distribution and the alias records of an API with no pages.
 
-    An API whose pages have the same address goes in the distribution of the pages: ``StaticSite(api=api_behaviour(...))``.
+    An API whose pages have the same address goes in the distribution of the pages:
+    ``StaticSite(api=api_behaviour(...))``.
     ``minimum_protocol_version`` is TLS 1.2 by default; pass ``TLS_V1_3_2025`` when every caller speaks TLS 1.3.
     """
 

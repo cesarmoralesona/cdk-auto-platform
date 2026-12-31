@@ -1,5 +1,5 @@
-"""Fixture of task 1.2: the declared profile of 02-nonfunctional.md (command 150 ms at 2048 MB, authorizer 20 ms at 256 MB
-with cache 0, concurrency budget 800, peak 1,000 requests per second, 1,000,000 users at 100 requests each).
+"""Fixture of task 1.2: the declared profile of 02-nonfunctional.md (command 150 ms at 2048 MB, authorizer 20 ms at
+256 MB with cache 0, concurrency budget 800, peak 1,000 requests per second, 1,000,000 users at 100 requests each).
 
 Every figure here is an assumption of that document, not a measurement. The library carries none of them as a default.
 """

@@ -25,7 +25,10 @@ def MultiTable(scope: Construct, specs: Sequence[TableSpec], *, environment: App
     _no_duplicates([s.table_name for s in specs], "table names")
     ids = [s.construct_id or s.table_name for s in specs]
     _no_duplicates(ids, "construct ids")
-    return {s.table_name: DynamoTable(scope, cid, spec=s, environment=environment) for s, cid in zip(specs, ids)}
+    return {
+        s.table_name: DynamoTable(scope, cid, spec=s, environment=environment)
+        for s, cid in zip(specs, ids, strict=True)
+    }
 
 
 def merge_specs(

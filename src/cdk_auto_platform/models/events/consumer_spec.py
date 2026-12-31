@@ -102,7 +102,8 @@ def _construct_ids(consumer: str, construct_ids: object, ids: "ConsumerIds") -> 
         if missing:
             raise ValueError(
                 f"construct_ids.{stated}={value!r} of consumer '{consumer}' changes the logical id derived from the "
-                f"construct path, so pin {', '.join(missing)} to the deployed value: a replaced queue loses its messages."
+                f"construct path, so pin {', '.join(missing)} to the deployed value: a replaced queue loses its "
+                "messages."
             )
 
 

@@ -32,7 +32,8 @@ class UsagePlanParams:
         _require(self.stage, "stage", "a plan that is not attached to a stage limits nothing")
         if not isinstance(self.tier, PlanTier):
             raise ValueError(
-                f"tier is required and must be a PlanTier(name, rate_limit, burst_limit, quota_limit, quota_period), got {self.tier!r}"
+                "tier is required and must be a PlanTier(name, rate_limit, burst_limit, quota_limit, "
+                f"quota_period), got {self.tier!r}"
             )
         if self.logical_id is not None and not (
             isinstance(self.logical_id, str) and _LOGICAL_ID.match(self.logical_id)
@@ -43,7 +44,8 @@ class UsagePlanParams:
 def _check_placement(scope: Construct, params: UsagePlanParams) -> None:
     if Stack.of(scope) is not Stack.of(params.stage):
         raise ValueError(
-            "the usage plan must be built in the same stack as its stage: a plan cannot follow a stage that is deleted or replaced in another stack"
+            "the usage plan must be built in the same stack as its stage: a plan cannot follow a stage that is "
+            "deleted or replaced in another stack"
         )
     if getattr(params.stage, "rest_api", None) is not params.api:
         raise ValueError("stage does not belong to api: attach the plan to the stage of the API it limits")

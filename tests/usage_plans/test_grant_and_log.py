@@ -4,7 +4,7 @@ import pytest
 from aws_cdk import aws_apigateway as apigw
 from aws_cdk import aws_iam as iam
 from aws_cdk import aws_logs as logs
-from aws_cdk.assertions import Match, Template
+from aws_cdk.assertions import Match
 
 from cdk_auto_platform.packages.usage_plans import key_usage_log_format
 from tests.usage_plans.support import BASIC, GOLD, build, resources

@@ -1,9 +1,6 @@
-import json
-
 import pytest
 from aws_cdk import aws_apigateway as apigw
-from aws_cdk import aws_cognito as cognito
-from aws_cdk.assertions import Match, Template
+from aws_cdk.assertions import Match
 
 from cdk_auto_platform.models.auth import AuthMechanism, AuthSpec, CustomAuthorizerSpec, KeySource, RouteGroup
 from cdk_auto_platform.packages.usage_plans import MeteredAuthorization, UsagePlans, unmetered_spec

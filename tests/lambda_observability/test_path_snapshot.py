@@ -1,4 +1,5 @@
-"""The 2.6.0 golden file of change add-lambda-observability-construct-path: the default layout, path metadata included."""
+"""The 2.6.0 golden file of change add-lambda-observability-construct-path: the default layout, path metadata
+included."""
 
 import json
 

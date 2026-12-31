@@ -4,7 +4,7 @@ from aws_cdk import aws_cloudwatch as cloudwatch
 from aws_cdk.aws_cloudwatch import ComparisonOperator
 
 
-class TrackableService(ABC):
+class TrackableService(ABC):  # noqa: B024 - A subclass outside the package can declare abstract methods.
     def __init__(
         self,
         service_type: Enum,

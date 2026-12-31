@@ -41,7 +41,8 @@ def _refuse_unused(wiring: AuthWiring, kinds: set, metered: bool) -> None:
     for argument, given, used in unused:
         if given and not used:
             raise ValueError(
-                f"{argument} was given but the declared authentication does not use it; remove it so nothing is silently ignored"
+                f"{argument} was given but the declared authentication does not use it; remove it so nothing is "
+                "silently ignored"
             )
 
 
@@ -49,13 +50,15 @@ def _check_kinds(spec: AuthSpec) -> str:
     kinds = _kinds(spec)
     if not kinds:
         raise ValueError(
-            "the declared authentication has no authenticator to build: only public route groups. Declare a route group "
+            "the declared authentication has no authenticator to build: only public route groups. Declare a "
+            "route group "
             "with cognito or custom-authorizer; a public route is a route list on the API, not an authentication"
         )
     if len(kinds) > 1:
         raise ValueError(
             f"the declared authentication mixes {sorted(kinds)}; this version builds one authenticator per API. "
-            "Declare one mechanism, or build the API by hand with RestApiPackage (A7 allows two planes on different groups)"
+            "Declare one mechanism, or build the API by hand with RestApiPackage (A7 allows two planes on "
+            "different groups)"
         )
     return kinds.pop()
 
@@ -64,7 +67,8 @@ def _decision(spec: AuthSpec) -> Optional[CustomAuthorizerSpec]:
     decisions = {g.authorizer for g in spec.groups if g.authorizer is not None}
     if len(decisions) > 1:
         raise ValueError(
-            "every custom-authorizer group must carry the same authorizer decision (TTL, fail mode, identity sources): one authorizer is built per API"
+            "every custom-authorizer group must carry the same authorizer decision (TTL, fail mode, identity "
+            "sources): one authorizer is built per API"
         )
     return decisions.pop() if decisions else None
 
@@ -86,7 +90,8 @@ class AuthPlan:
     cognito: Optional[CognitoAuthorizerParams]
 
     def strategy(self, scope: Stack) -> Any:
-        """The RouteAuthorization of the API, built in the api stack. Metered groups wrap it with the usage plan meter."""
+        """The RouteAuthorization of the API, built in the api stack. Metered groups wrap it with the usage plan
+        meter."""
         inner = CognitoAuthorizerPug(scope, self.cognito) if self.kind == COGNITO else self._request_authorizer(scope)
         return MeteredAuthorization(inner, self.spec) if self.metered else inner
 
