@@ -10,19 +10,18 @@
 ├─────────────────────────────────────────────────────────────────────────┤
 │  Trigger: Push to main/develop, Pull Requests                           │
 │                                                                          │
-│  ┌──────────┐    ┌──────────┐                                          │
-│  │ Python   │    │ Python   │                                          │
-│  │  3.11    │    │  3.12    │                                          │
-│  └────┬─────┘    └────┬─────┘                                          │
-│       │               │                                                 │
-│       ├───────────────┴─────────────┐                                   │
-│       │                             │                                   │
-│       ▼                             ▼                                   │
-│  Build Package                 Build Package                            │
-│  Validate with Twine           Validate with Twine                      │
-│  Upload Artifacts              Upload Artifacts                         │
+│  ┌──────────┐                                                           │
+│  │ Python   │                                                           │
+│  │  3.12    │                                                           │
+│  └────┬─────┘                                                           │
+│       │                                                                 │
+│       ▼                                                                 │
+│  Run Tests                                                              │
+│  Build Package                                                          │
+│  Validate with Twine                                                    │
+│  Upload Artifacts                                                       │
 │                                                                          │
-│  Result: ✅ Package validated across Python versions                    │
+│  Result: ✅ Package tested and validated on Python 3.12                 │
 └─────────────────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────────────────┐
@@ -235,7 +234,7 @@ README.md (updated)                ← Main project README with badges
 └─────────────────────────────────────────────────────────────────────────┘
 
 ✅ Automated version management with semantic versioning
-✅ Multi-Python version testing (3.11, 3.12)
+✅ Tests on Python 3.12
 ✅ Package validation before publishing
 ✅ GitHub Packages publishing
 ✅ GitHub Releases with artifacts
