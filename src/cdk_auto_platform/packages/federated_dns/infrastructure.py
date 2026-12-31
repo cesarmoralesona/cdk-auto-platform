@@ -15,16 +15,12 @@ and $0.10 per month for additional hosted zones.
 
 
 class FederatedDns(Construct):
-    def __init__(
-        self, scope: Construct, tenant: TenantBase, tenant_vpc: ec2.Vpc, **kwargs
-    ):
+    def __init__(self, scope: Construct, tenant: TenantBase, tenant_vpc: ec2.Vpc, **kwargs):
         super().__init__(scope, "federated-dns", **kwargs)
 
         FEDERATED_ZONE_ID = f"main-{tenant.company}-{tenant.product.value}-{tenant.environment.value}-hosted-zone"
 
-        self.main_zone = route53.PublicHostedZone.from_lookup(
-            self, FEDERATED_ZONE_ID, domain_name=tenant.federated_dns
-        )
+        self.main_zone = route53.PublicHostedZone.from_lookup(self, FEDERATED_ZONE_ID, domain_name=tenant.federated_dns)
 
         PRIVATE_ZONE_ID = f"main-{tenant.company}-{tenant.product.value}-{tenant.environment.value}-private-zone"
 
@@ -34,6 +30,4 @@ class FederatedDns(Construct):
 
         CERTIFICATE_ID = f"main-{tenant.company}-{tenant.product.value}-{tenant.environment.value}-certificate"
 
-        self.certificate = acm.Certificate.from_certificate_arn(
-            self, CERTIFICATE_ID, tenant.certificate_arn
-        )
+        self.certificate = acm.Certificate.from_certificate_arn(self, CERTIFICATE_ID, tenant.certificate_arn)

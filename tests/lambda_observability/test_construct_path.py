@@ -71,7 +71,9 @@ def test_the_enum_and_the_string_are_the_same_option():
     from cdk_auto_platform.packages.lambda_observability import LambdaObservabilityConstructPath
 
     assert LambdaObservabilityConstructPath("hand_built") is LambdaObservabilityConstructPath.HAND_BUILT
-    assert default_template(construct_path=LambdaObservabilityConstructPath.HAND_BUILT) == default_template(construct_path=HAND)
+    assert default_template(construct_path=LambdaObservabilityConstructPath.HAND_BUILT) == default_template(
+        construct_path=HAND
+    )
 
 
 # Requirement: The hand built construct path can be restored for the alarms
@@ -95,7 +97,12 @@ def test_the_alarm_equals_one_built_directly_in_the_stack_metadata_included():
     hand, direct = path_stack(), path_stack()
     fn = function(hand, "jwt-authorizer")
     LambdaObservability(
-        hand, "Default", functions=[fn], alarm_kinds=["Errors"], alarm_ids={"Errors": "errors"}, dashboard=False,
+        hand,
+        "Default",
+        functions=[fn],
+        alarm_kinds=["Errors"],
+        alarm_ids={"Errors": "errors"},
+        dashboard=False,
         construct_path=HAND,
     )
     dfn = function(direct, "jwt-authorizer")
@@ -286,8 +293,9 @@ def test_a_hand_built_and_a_nested_instance_do_not_collide_through_the_id_level(
     stack = path_stack()
     fns = [function(stack, "alpha")]
     LambdaObservability(stack, "Default", functions=fns, construct_path=HAND)
-    LambdaObservability(stack, "Extra", functions=fns, alarm_ids={"Errors": "e", "Throttles": "t", "Duration": "d"},
-                        dashboard=False)
+    LambdaObservability(
+        stack, "Extra", functions=fns, alarm_ids={"Errors": "e", "Throttles": "t", "Duration": "d"}, dashboard=False
+    )
     resources(stack)
 
 

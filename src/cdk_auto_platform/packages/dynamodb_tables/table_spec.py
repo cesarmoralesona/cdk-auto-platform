@@ -17,13 +17,10 @@ class GsiSpec:
 
     def __post_init__(self):
         if self.projection not in PROJECTIONS:
-            raise ValueError(
-                f"GSI '{self.name}': projection '{self.projection}' is not one of {PROJECTIONS}."
-            )
+            raise ValueError(f"GSI '{self.name}': projection '{self.projection}' is not one of {PROJECTIONS}.")
         if (self.projection == "INCLUDE") != bool(self.non_key_attributes):
             raise ValueError(
-                f"GSI '{self.name}': non_key_attributes must be given when the projection is INCLUDE, "
-                "and only then."
+                f"GSI '{self.name}': non_key_attributes must be given when the projection is INCLUDE, and only then."
             )
 
 

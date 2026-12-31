@@ -16,16 +16,8 @@ from cdk_auto_platform.build.tag_rules_builder import TagRulesBuilder
 from cdk_auto_platform.models.tenants.tenant_base import TenantBase
 
 
-class PlaygroundStack(
-    Stack,
-    TagRulesBuilder
-):
-    def __init__(
-            self,
-            scope: Construct,
-            tenant: TenantBase,
-            **kwargs: Any
-    ):
+class PlaygroundStack(Stack, TagRulesBuilder):
+    def __init__(self, scope: Construct, tenant: TenantBase, **kwargs: Any):
         stack_id = f"playground-{tenant.company}-{tenant.product.value}-{tenant.environment.value}"
 
         super().__init__(scope, stack_id, **kwargs)

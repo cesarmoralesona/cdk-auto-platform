@@ -36,8 +36,7 @@ class PowerBiBastion(Construct):
 
         if tenant.environment == AppEnvironment.PROD:
             environment_name = (
-                f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}-"
-                f"{CrossPlatform.POWERBI.value}"
+                f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}-{CrossPlatform.POWERBI.value}"
             )
             BASTION_SECURITY_GROUP_NAME = f"{environment_name}-bastion-security-group"
             BASTION_NAME = f"{environment_name}-bastion"
@@ -60,17 +59,13 @@ class PowerBiBastion(Construct):
 
             KEY_NAME = f"one-time-ec2-config-{operating_system.value.lower()}-key-pair"
 
-            self.bastion_key = ec2.KeyPair.from_key_pair_name(
-                self, KEY_NAME, key_pair_name=KEY_NAME
-            )
+            self.bastion_key = ec2.KeyPair.from_key_pair_name(self, KEY_NAME, key_pair_name=KEY_NAME)
 
             self.power_bi_bastion = ec2.Instance(
                 self,
                 BASTION_NAME,
                 instance_name=BASTION_NAME,
-                instance_type=ec2.InstanceType.of(
-                    ec2.InstanceClass.M5A, ec2.InstanceSize.LARGE
-                ),
+                instance_type=ec2.InstanceType.of(ec2.InstanceClass.M5A, ec2.InstanceSize.LARGE),
                 require_imdsv2=True,
                 detailed_monitoring=True,
                 ebs_optimized=True,

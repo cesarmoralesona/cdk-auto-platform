@@ -30,9 +30,7 @@ class Databases(Construct):
     ):
         CONSTRUCT_ID = "database" if is_unique else "database-instances"
         super().__init__(scope, CONSTRUCT_ID, **kwargs)
-        environment_name = (
-            f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}"
-        )
+        environment_name = f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}"
         self._init_shared_resources(environment_name, tenant, tenant_vpc)
 
         for database_instance in database_instances:
@@ -45,9 +43,7 @@ class Databases(Construct):
             self._init_security(db_name, tenant, tenant_vpc, database_instance)
             self._init_server(db_name, tenant, database_instance, tenant_dns)
 
-            CFN_OUTPUT_DATABASE = (
-                f"database-instance-endpoint-{database_instance.value}"
-            )
+            CFN_OUTPUT_DATABASE = f"database-instance-endpoint-{database_instance.value}"
             CfnOutput(
                 self,
                 CFN_OUTPUT_DATABASE,
@@ -55,9 +51,7 @@ class Databases(Construct):
                 description=CFN_OUTPUT_DATABASE.replace("-", " "),
             )
 
-    def _init_shared_resources(
-        self, db_name: str, tenant: TenantBase, tenant_vpc: ec2.Vpc
-    ):
+    def _init_shared_resources(self, db_name: str, tenant: TenantBase, tenant_vpc: ec2.Vpc):
         self.db_security_groups: dict[Enum, ec2.SecurityGroup] = {}
         self.event_rules: dict[Enum, events.Rule] = {}
         self.db_instances: dict[Enum, rds.CfnDBInstance] = {}
@@ -65,7 +59,7 @@ class Databases(Construct):
 
         TENANT_environment_SUBNETS_GROUP_NAME = f"{db_name}-subnets-group"
 
-        DESCRIPTION = f"{db_name.replace("-", " ")} DB subnet group"
+        DESCRIPTION = f"{db_name.replace('-', ' ')} DB subnet group"
 
         self.tenant_subnets_group = rds.SubnetGroup(
             self,
@@ -82,7 +76,7 @@ class Databases(Construct):
             description=DESCRIPTION,
         )
 
-        TENANT_environment_QUEUE_NAME = f"{db_name}-" f"db-factory-queue"
+        TENANT_environment_QUEUE_NAME = f"{db_name}-db-factory-queue"
 
         self.event_queue = sqs.Queue(
             self,
@@ -91,9 +85,7 @@ class Databases(Construct):
         )
 
         if tenant.environment is AppEnvironment.PROD:
-            TENANT_environment_BASTION_SECURITY_GROUP_NAME = (
-                f"{db_name}-" f"bastion-security-group"
-            )
+            TENANT_environment_BASTION_SECURITY_GROUP_NAME = f"{db_name}-bastion-security-group"
 
             self.tenant_bastion_security_group = ec2.SecurityGroup(
                 self,
@@ -137,9 +129,7 @@ class Databases(Construct):
         if tenant.environment is AppEnvironment.PROD:
             self.db_security_groups[database_instance].add_ingress_rule(
                 peer=self.tenant_bastion_security_group,
-                connection=ec2.Port.tcp(
-                    tenant.rds_blueprints[database_instance].capacity.port
-                ),
+                connection=ec2.Port.tcp(tenant.rds_blueprints[database_instance].capacity.port),
                 description="Allow database_instance access from bastion host",
             )
 
@@ -177,25 +167,17 @@ class Databases(Construct):
         and take the necessary actions to cut permissions automatically
         """  # noqa
 
-        allocated_storage = tenant.rds_blueprints[
-            database_instance
-        ].capacity.allocated_storage
+        allocated_storage = tenant.rds_blueprints[database_instance].capacity.allocated_storage
         self.db_instances[database_instance] = rds.CfnDBInstance(
             self,
             TENANT_environment_DATABASE_NAME,
             db_instance_identifier=TENANT_environment_DATABASE_NAME,
             db_subnet_group_name=self.tenant_subnets_group.subnet_group_name,
-            vpc_security_groups=[
-                self.db_security_groups[database_instance].security_group_id
-            ],
+            vpc_security_groups=[self.db_security_groups[database_instance].security_group_id],
             manage_master_user_password=True,
-            publicly_accessible=(
-                False if tenant.environment is AppEnvironment.PROD else True
-            ),
+            publicly_accessible=(False if tenant.environment is AppEnvironment.PROD else True),
             multi_az=False,
-            engine=tenant.rds_blueprints[
-                database_instance
-            ].performance.engine.engine_type,
+            engine=tenant.rds_blueprints[database_instance].performance.engine.engine_type,
             engine_version=(
                 tenant.rds_blueprints[database_instance].performance.engine.engine_version.full_version  # type: ignore
             ),
@@ -204,29 +186,21 @@ class Databases(Construct):
             storage_type="gp3",
             enable_performance_insights=True,
             master_username="".join(e for e in tenant.company if e.isalnum()),
-            db_instance_class=tenant.rds_blueprints[
-                database_instance
-            ].performance.instance_type,
+            db_instance_class=tenant.rds_blueprints[database_instance].performance.instance_type,
             allocated_storage=(f"{allocated_storage}"),
             iops=tenant.rds_blueprints[database_instance].capacity.iops,
-            storage_throughput=tenant.rds_blueprints[
-                database_instance
-            ].capacity.storage_throughput,
+            storage_throughput=tenant.rds_blueprints[database_instance].capacity.storage_throughput,
         )
 
         DB_INSTANCE_WRAPPER_NAME = f"{db_name}-wrapper"
 
-        self.db_instance_wrappers[database_instance] = (
-            rds.DatabaseInstance.from_database_instance_attributes(
-                self,
-                DB_INSTANCE_WRAPPER_NAME,
-                instance_identifier=self.db_instances[database_instance].ref,
-                instance_endpoint_address=(
-                    self.db_instances[database_instance].attr_endpoint_address
-                ),
-                port=tenant.rds_blueprints[database_instance].capacity.port,
-                security_groups=[self.db_security_groups[database_instance]],
-            )
+        self.db_instance_wrappers[database_instance] = rds.DatabaseInstance.from_database_instance_attributes(
+            self,
+            DB_INSTANCE_WRAPPER_NAME,
+            instance_identifier=self.db_instances[database_instance].ref,
+            instance_endpoint_address=(self.db_instances[database_instance].attr_endpoint_address),
+            port=tenant.rds_blueprints[database_instance].capacity.port,
+            security_groups=[self.db_security_groups[database_instance]],
         )
 
         if tenant.environment is not AppEnvironment.PROD:
@@ -247,9 +221,7 @@ class Databases(Construct):
         )
 
     def _init_rule(self, db_name: str, database_instance: Enum):
-        TENANT_environment_DB_FACTORY_EVENT_RULE_NAME = (
-            f"{db_name}-" f"db-factory-event-rule"
-        )
+        TENANT_environment_DB_FACTORY_EVENT_RULE_NAME = f"{db_name}-db-factory-event-rule"
 
         detail = {
             "SourceType": ["DB_INSTANCE"],
@@ -261,9 +233,7 @@ class Databases(Construct):
             self,
             TENANT_environment_DB_FACTORY_EVENT_RULE_NAME,
             rule_name=TENANT_environment_DB_FACTORY_EVENT_RULE_NAME,
-            event_pattern=events.EventPattern(
-                source=["aws.rds"], detail_type=["RDS DB Instance Event"], detail=detail
-            ),
+            event_pattern=events.EventPattern(source=["aws.rds"], detail_type=["RDS DB Instance Event"], detail=detail),
         )
 
         target = events_targets.SqsQueue(queue=self.event_queue)

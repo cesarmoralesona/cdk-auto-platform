@@ -20,10 +20,7 @@ def parse_secrets_from_env(
     service_type: Enum,
     secret_names: type[Enum],
 ) -> dict[str, core.SecretValue] | None:
-    env_path = (
-        f"{PathConfig.get_folder_environment_config_path()}/"
-        f"{tenant.environment.value}/{service_type.value}.env"
-    )
+    env_path = f"{PathConfig.get_folder_environment_config_path()}/{tenant.environment.value}/{service_type.value}.env"
     EnvironmentValidator.validate(env_path)
     environment_json: dict[str, core.SecretValue] = {}
 
@@ -36,28 +33,19 @@ def parse_secrets_from_env(
     return environment_json
 
 
-def parse_secrets_for_ecs(
-    secret: secretsmanager.ISecret, secret_names: type[Enum]
-) -> dict[str, ecs.Secret]:
+def parse_secrets_for_ecs(secret: secretsmanager.ISecret, secret_names: type[Enum]) -> dict[str, ecs.Secret]:
     return {
-        secret_name.value: ecs.Secret.from_secrets_manager(secret, secret_name.value)
-        for secret_name in secret_names
+        secret_name.value: ecs.Secret.from_secrets_manager(secret, secret_name.value) for secret_name in secret_names
     }
 
 
-def parse_database_secret_for_ecs(
-    secret: secretsmanager.ISecret, user_key: Optional[str], pass_key: Optional[str]
-):
+def parse_database_secret_for_ecs(secret: secretsmanager.ISecret, user_key: Optional[str], pass_key: Optional[str]):
     if user_key is not None and pass_key is not None:
         parsed_secret = {
             user_key: ecs.Secret.from_secrets_manager(secret, "username"),
             pass_key: ecs.Secret.from_secrets_manager(secret, "password"),
         }
     else:
-        parsed_secret = {
-            "ConnectionString": ecs.Secret.from_secrets_manager(
-                secret, "ConnectionString"
-            )
-        }
+        parsed_secret = {"ConnectionString": ecs.Secret.from_secrets_manager(secret, "ConnectionString")}
 
     return parsed_secret

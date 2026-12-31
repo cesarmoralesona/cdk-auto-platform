@@ -6,6 +6,4 @@ from cdk_auto_platform.models.database.database_privileges import DatabasePrivil
 class ServiceUserSecret(BaseModel):
     secret_arn: str = Field(..., description="The ARN of the secret.")
     privilege: DatabasePrivileges = Field(..., description="The privilege of the user.")
-    password_is_recreable: bool = Field(
-        ..., description="Whether the password is recreable."
-    )
+    password_is_recreable: bool = Field(..., description="Whether the password is recreable.")

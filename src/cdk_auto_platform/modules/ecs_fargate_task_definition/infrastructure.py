@@ -104,17 +104,14 @@ class EcsFargateTaskDefinitionPug(PugModule[ecs.FargateTaskDefinition]):
     ) -> None:
         TASK_DEFINITION_SUFFIX = f"{params.service_type.value}-task-definition"
         TASK_DEFINITION_NAME = (
-            f"{tenant.company}-{tenant.product.value}-"
-            f"{tenant.environment.value}-{TASK_DEFINITION_SUFFIX}"
+            f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}-{TASK_DEFINITION_SUFFIX}"
         )
 
         task_definition = ecs.FargateTaskDefinition(
             scope,
             TASK_DEFINITION_NAME,
             family=TASK_DEFINITION_NAME,
-            memory_limit_mib=tenant.ecs_fargate_blueprints[
-                params.service_type
-            ].compute.memory_limit_mib,
+            memory_limit_mib=tenant.ecs_fargate_blueprints[params.service_type].compute.memory_limit_mib,
             cpu=tenant.ecs_fargate_blueprints[params.service_type].compute.cpu,
             runtime_platform=ecs.RuntimePlatform(
                 cpu_architecture=params.cpu_architecture,

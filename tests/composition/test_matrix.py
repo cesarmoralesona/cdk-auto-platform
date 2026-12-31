@@ -1,4 +1,5 @@
 """Requirement: Style and authentication are independent. The six cells of the matrix and the model's other valid cells."""
+
 import pytest
 from aws_cdk import App
 from aws_cdk.assertions import Template
@@ -65,10 +66,18 @@ def test_every_valid_authentication_of_the_model_builds_under_both_styles(style,
 @pytest.mark.parametrize("style", STYLES)
 @pytest.mark.parametrize(
     "auth, authorization_type",
-    [("cognito", "COGNITO_USER_POOLS"), ("custom-authorizer", "CUSTOM"), ("custom-authorizer+usage-plan-authorizer", "CUSTOM")],
+    [
+        ("cognito", "COGNITO_USER_POOLS"),
+        ("custom-authorizer", "CUSTOM"),
+        ("custom-authorizer+usage-plan-authorizer", "CUSTOM"),
+    ],
 )
 def test_the_chosen_mechanism_is_the_one_on_the_methods(style, auth, authorization_type):
-    types = {m["Properties"]["AuthorizationType"] for m in _methods(build_cell(style, auth)) if m["Properties"]["HttpMethod"] != "OPTIONS"}
+    types = {
+        m["Properties"]["AuthorizationType"]
+        for m in _methods(build_cell(style, auth))
+        if m["Properties"]["HttpMethod"] != "OPTIONS"
+    }
     assert types == {authorization_type}
 
 
@@ -81,9 +90,13 @@ def test_no_cell_declares_a_cloudformation_export(style, auth):
 @pytest.mark.parametrize("style", STYLES)
 def test_a_public_group_beside_a_protected_one_builds_and_stays_open_only_where_declared(style):
     cell = build_cell(style, "custom-authorizer", public_group())
-    cell.platform.api.enrol_feature("catalog", domain="shop", queries=cell.platform.api.api.root.node.scope and _catalog_function(cell))
+    cell.platform.api.enrol_feature(
+        "catalog", domain="shop", queries=cell.platform.api.api.root.node.scope and _catalog_function(cell)
+    )
     types = {
-        (m["Properties"]["HttpMethod"], m["Properties"]["AuthorizationType"]) for m in _methods(cell) if m["Properties"]["HttpMethod"] != "OPTIONS"
+        (m["Properties"]["HttpMethod"], m["Properties"]["AuthorizationType"])
+        for m in _methods(cell)
+        if m["Properties"]["HttpMethod"] != "OPTIONS"
     }
     assert ("GET", "NONE") in types and ("POST", "CUSTOM") in types
 
@@ -104,11 +117,17 @@ def test_the_same_declaration_changes_only_the_messaging_concern_between_the_sty
     sync, event = build_cell("synchronous", "cognito"), build_cell("event_driven", "cognito")
     assert set(event.platform.stacks) - set(sync.platform.stacks) == {ServerlessConcern.MESSAGING}
     for concern in sync.platform.stacks:
-        assert sync.template(concern).to_json().get("Resources", {}).keys() == event.template(concern).to_json().get("Resources", {}).keys()
+        assert (
+            sync.template(concern).to_json().get("Resources", {}).keys()
+            == event.template(concern).to_json().get("Resources", {}).keys()
+        )
 
 
 def test_building_twice_gives_equal_templates():
-    first, second = build_cell("event_driven", "custom-authorizer+usage-plan-authorizer"), build_cell("event_driven", "custom-authorizer+usage-plan-authorizer")
+    first, second = (
+        build_cell("event_driven", "custom-authorizer+usage-plan-authorizer"),
+        build_cell("event_driven", "custom-authorizer+usage-plan-authorizer"),
+    )
     for concern in first.platform.stacks:
         assert first.template(concern).to_json() == second.template(concern).to_json()
 

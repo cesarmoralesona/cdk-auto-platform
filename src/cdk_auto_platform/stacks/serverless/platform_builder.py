@@ -82,11 +82,15 @@ class ServerlessPlatformBuilder:
         if workload is not None and not isinstance(workload, ServerlessWorkload):
             raise ValueError("workload must be a ServerlessWorkload")
         if workload is not None and limits_assumptions is not None:
-            raise ValueError("pass either workload or limits_assumptions, not both: the envelope replaces the reference report")
+            raise ValueError(
+                "pass either workload or limits_assumptions, not both: the envelope replaces the reference report"
+            )
         plan = plan_auth(architecture.auth, auth)
         existing = {child.node.id for child in app.node.children}
         try:
-            stacks = ServerlessStacks.build(app, tenant, concerns_for(architecture.style), stack_ids=stack_ids, stack_types=stack_types)
+            stacks = ServerlessStacks.build(
+                app, tenant, concerns_for(architecture.style), stack_ids=stack_ids, stack_types=stack_types
+            )
             platform = ServerlessPlatformBuilder._wire(architecture, stacks, plan, api)
             if workload is None:
                 report_serverless_limits(stacks[ServerlessConcern.API], limits_assumptions)
@@ -99,8 +103,16 @@ class ServerlessPlatformBuilder:
         return platform
 
     @staticmethod
-    def _wire(architecture: ServerlessArchitecture, stacks: Mapping, plan: AuthPlan, api: ApiOptions) -> ServerlessPlatform:
+    def _wire(
+        architecture: ServerlessArchitecture, stacks: Mapping, plan: AuthPlan, api: ApiOptions
+    ) -> ServerlessPlatform:
         api_stack = stacks[ServerlessConcern.API]
-        rest = RestApiPackage(api_stack, api.construct_id, authorization=plan.strategy(api_stack), **api.rest_api_arguments())
-        plans = UsagePlans(api_stack, api.usage_plans_construct_id, api=rest, tiers=plan.wiring.tiers) if plan.metered else None
+        rest = RestApiPackage(
+            api_stack, api.construct_id, authorization=plan.strategy(api_stack), **api.rest_api_arguments()
+        )
+        plans = (
+            UsagePlans(api_stack, api.usage_plans_construct_id, api=rest, tiers=plan.wiring.tiers)
+            if plan.metered
+            else None
+        )
         return ServerlessPlatform(architecture=architecture, stacks=stacks, api=rest, usage_plans=plans)

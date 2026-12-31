@@ -31,8 +31,12 @@ class UsagePlanParams:
         _require(self.api, "api", "the REST API the plan limits")
         _require(self.stage, "stage", "a plan that is not attached to a stage limits nothing")
         if not isinstance(self.tier, PlanTier):
-            raise ValueError(f"tier is required and must be a PlanTier(name, rate_limit, burst_limit, quota_limit, quota_period), got {self.tier!r}")
-        if self.logical_id is not None and not (isinstance(self.logical_id, str) and _LOGICAL_ID.match(self.logical_id)):
+            raise ValueError(
+                f"tier is required and must be a PlanTier(name, rate_limit, burst_limit, quota_limit, quota_period), got {self.tier!r}"
+            )
+        if self.logical_id is not None and not (
+            isinstance(self.logical_id, str) and _LOGICAL_ID.match(self.logical_id)
+        ):
             raise ValueError(f"logical_id must be alphanumeric, 1 to 255 characters, got {self.logical_id!r}")
 
 

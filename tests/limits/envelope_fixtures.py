@@ -3,6 +3,7 @@ with cache 0, concurrency budget 800, peak 1,000 requests per second, 1,000,000 
 
 Every figure here is an assumption of that document, not a measurement. The library carries none of them as a default.
 """
+
 from dataclasses import replace
 from datetime import date
 

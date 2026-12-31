@@ -10,9 +10,7 @@ class TrackableService(ABC):
         service_type: Enum,
         metric: cloudwatch.Metric,
         threshold: Enum,
-        comparison_operator: ComparisonOperator = (
-            ComparisonOperator.GREATER_THAN_THRESHOLD
-        ),
+        comparison_operator: ComparisonOperator = (ComparisonOperator.GREATER_THAN_THRESHOLD),
     ):
         self.service_type = service_type
         self.metric = metric

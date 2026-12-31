@@ -29,12 +29,8 @@ class InstanceSelector:
         self.size_type = None
 
     def size(self, size: Enum):
-        if (
-            self.family == ec2.InstanceClass.T4G
-            and not isinstance(size, OperationsSizeT4g)
-        ) or (
-            self.family == ec2.InstanceClass.M7G
-            and not isinstance(size, OperationsSizeM7g)
+        if (self.family == ec2.InstanceClass.T4G and not isinstance(size, OperationsSizeT4g)) or (
+            self.family == ec2.InstanceClass.M7G and not isinstance(size, OperationsSizeM7g)
         ):
             raise ValueError("Invalid size for the selected instance family")
         self.size_type = size
@@ -46,9 +42,7 @@ class InstanceSelector:
         return f"InstanceSelector(family={self.family.value}, size={self._size.name})"
 
 
-default_instance_selector = InstanceSelector(ec2.InstanceClass.T4G).size(
-    OperationsSizeT4g.CPU_4_RAM_16_GB
-)
+default_instance_selector = InstanceSelector(ec2.InstanceClass.T4G).size(OperationsSizeT4g.CPU_4_RAM_16_GB)
 
 
 class InstanceOperations(Construct):
@@ -64,12 +58,8 @@ class InstanceOperations(Construct):
     ):
         super().__init__(scope, "instance-operations", **kwargs)
 
-        environment_name = (
-            f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}"
-        )
-        INSTANCE_OPERATIONS_SECURITY_GROUP_NAME = (
-            f"{environment_name}-instance-operations-security-group"
-        )
+        environment_name = f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}"
+        INSTANCE_OPERATIONS_SECURITY_GROUP_NAME = f"{environment_name}-instance-operations-security-group"
         INSTANCE_OPERATIONS_NAME = f"{environment_name}-instance-operations"
         operating_system: OperatingSystem = OperatingSystem.LINUX
 
@@ -96,9 +86,7 @@ class InstanceOperations(Construct):
 
         KEY_NAME = f"one-time-ec2-config-{operating_system.value.lower()}-key-pair"
 
-        self.linux_key = ec2.KeyPair.from_key_pair_name(
-            self, KEY_NAME, key_pair_name=KEY_NAME
-        )
+        self.linux_key = ec2.KeyPair.from_key_pair_name(self, KEY_NAME, key_pair_name=KEY_NAME)
 
         ubuntu_ami = ec2.MachineImage.from_ssm_parameter(
             parameter_name="/aws/service/canonical/ubuntu/server/24.04/stable/current/arm64/hvm/ebs-gp3/ami-id",
@@ -109,9 +97,7 @@ class InstanceOperations(Construct):
             self,
             INSTANCE_OPERATIONS_NAME,
             instance_name=INSTANCE_OPERATIONS_NAME,
-            instance_type=ec2.InstanceType.of(
-                instance_selector.family, instance_selector.size_type.value
-            ),
+            instance_type=ec2.InstanceType.of(instance_selector.family, instance_selector.size_type.value),
             require_imdsv2=True,
             detailed_monitoring=True,
             ebs_optimized=True,

@@ -16,9 +16,7 @@ class LambdaSourceParams:
     source: lambda_.IEventSource
     lambda_function: lambda_.IFunction
 
-    def __init__(
-        self, source: lambda_.IEventSource, lambda_function: lambda_.IFunction
-    ) -> None:
+    def __init__(self, source: lambda_.IEventSource, lambda_function: lambda_.IFunction) -> None:
         self.source = source
         self.lambda_function = lambda_function
 
@@ -50,9 +48,7 @@ class LambdaSourcePug(PugModule[lambda_.IFunction]):
             params.source.topic.grant_publish(params.lambda_function)
         elif isinstance(params.source, lambda_event_sources.ManagedKafkaEventSource):
             params.source.bind(params.lambda_function)
-        elif isinstance(
-            params.source, lambda_event_sources.SelfManagedKafkaEventSource
-        ):
+        elif isinstance(params.source, lambda_event_sources.SelfManagedKafkaEventSource):
             params.source.bind(params.lambda_function)
         elif isinstance(params.source, lambda_event_sources.StreamEventSource):
             params.source.bind(params.lambda_function)

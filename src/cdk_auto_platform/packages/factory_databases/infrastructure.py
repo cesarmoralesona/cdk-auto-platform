@@ -54,9 +54,7 @@ class FactoryDatabases(Construct):
         self.lambda_functions: dict[str, lambda_.IFunction] = {}
         tenant_lambda_security_groups: dict[str, ec2.SecurityGroup] = {}
         for database_instance in database_instances:
-            environment_name = (
-                f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}"
-            )
+            environment_name = f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}"
 
             if is_unique:
                 CONSTRUCT_ID = "database-factory"
@@ -77,9 +75,7 @@ class FactoryDatabases(Construct):
                 database_with_secrets,
             ) in vector_persistent_services.items():
                 persistent_db_name = f"{db_instance_name}-{persistent_database.value}"
-                TENANT_environment_LAMBDA_SECURITY_GROUP_NAME = (
-                    f"{persistent_db_name}-db-factory-sg"
-                )
+                TENANT_environment_LAMBDA_SECURITY_GROUP_NAME = f"{persistent_db_name}-db-factory-sg"
 
                 tenant_lambda_security_groups[persistent_db_name] = ec2.SecurityGroup(
                     self,
@@ -91,9 +87,7 @@ class FactoryDatabases(Construct):
 
                 stack_databases.db_security_groups[database_instance].add_ingress_rule(
                     peer=tenant_lambda_security_groups[persistent_db_name],
-                    connection=ec2.Port.tcp(
-                        tenant.rds_blueprints[database_instance].capacity.port
-                    ),
+                    connection=ec2.Port.tcp(tenant.rds_blueprints[database_instance].capacity.port),
                     description=f"Allow {database_instance.value} factory to connect to the database",
                 )
 
@@ -103,28 +97,18 @@ class FactoryDatabases(Construct):
                     "PRODUCT": tenant.product.value,
                     "PERSISTENT_DATABASE": persistent_database.value,
                     "environment": tenant.environment.value,
-                    "DB_HOST": stack_databases.db_instances[
-                        database_instance
-                    ].attr_endpoint_address,
-                    "DB_PORT": stack_databases.db_instances[
-                        database_instance
-                    ].attr_endpoint_port,
+                    "DB_HOST": stack_databases.db_instances[database_instance].attr_endpoint_address,
+                    "DB_PORT": stack_databases.db_instances[database_instance].attr_endpoint_port,
                     "MASTER_DB_SECRET_ARN": (
-                        stack_databases.db_instances[
-                            database_instance
-                        ].attr_master_user_secret_secret_arn
+                        stack_databases.db_instances[database_instance].attr_master_user_secret_secret_arn
                     ),
                     "RECREATE_DATABASE": "false",
                     "RECREATE_PASSWORDS": "false",
-                    "SERVICES": ",".join(
-                        service.name for service in database_with_secrets.keys()
-                    ),
+                    "SERVICES": ",".join(service.name for service in database_with_secrets.keys()),
                 }
 
                 for service, service_user_secret in database_with_secrets.items():
-                    lambda_environment[f"{service.name}_SERVICE_USER_SECRET"] = (
-                        service_user_secret.model_dump_json()
-                    )
+                    lambda_environment[f"{service.name}_SERVICE_USER_SECRET"] = service_user_secret.model_dump_json()
 
                 lambda_params = LambdaParams(
                     relative_path="src/services/apps/ms-sql-database-factory",
@@ -132,9 +116,7 @@ class FactoryDatabases(Construct):
                     lambda_name=lambda_name,
                     tenant_vpc=tenant_vpc,
                     lambda_environment=lambda_environment,
-                    vpc_subnets=ec2.SubnetSelection(
-                        subnet_type=ec2.SubnetType.PRIVATE_WITH_EGRESS
-                    ),
+                    vpc_subnets=ec2.SubnetSelection(subnet_type=ec2.SubnetType.PRIVATE_WITH_EGRESS),
                     security_groups=[tenant_lambda_security_groups[persistent_db_name]],
                 )
 
@@ -142,9 +124,7 @@ class FactoryDatabases(Construct):
 
                 self.lambda_functions[persistent_db_name] = lambda_pug.play()
 
-                arn_resources = [
-                    secret.secret_arn for secret in database_with_secrets.values()
-                ]
+                arn_resources = [secret.secret_arn for secret in database_with_secrets.values()]
                 permission_actions = [
                     GetSecretPermissionAction(),
                     UpdateSecretPermissionAction(),
@@ -156,17 +136,11 @@ class FactoryDatabases(Construct):
                     arn_resources=arn_resources,
                 )
 
-                self.lambda_functions[persistent_db_name] = AddToRoleLambdaPug(
-                    add_to_role_lambda_params
-                ).play()
+                self.lambda_functions[persistent_db_name] = AddToRoleLambdaPug(add_to_role_lambda_params).play()
 
                 permission_actions = [GetSecretPermissionAction()]
 
-                arn_resources = [
-                    stack_databases.db_instances[
-                        database_instance
-                    ].attr_master_user_secret_secret_arn
-                ]
+                arn_resources = [stack_databases.db_instances[database_instance].attr_master_user_secret_secret_arn]
 
                 add_to_role_lambda_params = AddToRoleLambdaParams(
                     objective="get-master-secret",
@@ -175,9 +149,7 @@ class FactoryDatabases(Construct):
                     arn_resources=arn_resources,
                 )
 
-                self.lambda_functions[persistent_db_name] = AddToRoleLambdaPug(
-                    add_to_role_lambda_params
-                ).play()
+                self.lambda_functions[persistent_db_name] = AddToRoleLambdaPug(add_to_role_lambda_params).play()
 
                 arn_resources = [f"arn:aws:ecs:{Aws.REGION}:{Aws.ACCOUNT_ID}:service/*"]
                 permission_actions = [UpdateServicePermissionAction()]
@@ -189,17 +161,11 @@ class FactoryDatabases(Construct):
                     arn_resources=arn_resources,
                 )
 
-                self.lambda_functions[persistent_db_name] = AddToRoleLambdaPug(
-                    add_to_role_lambda_params
-                ).play()
+                self.lambda_functions[persistent_db_name] = AddToRoleLambdaPug(add_to_role_lambda_params).play()
 
                 lambda_source_params = LambdaSourceParams(
-                    source=lambda_event_sources.SqsEventSource(
-                        stack_databases.event_queue, batch_size=1
-                    ),
+                    source=lambda_event_sources.SqsEventSource(stack_databases.event_queue, batch_size=1),
                     lambda_function=self.lambda_functions[persistent_db_name],
                 )
 
-                self.lambda_functions[persistent_db_name] = LambdaSourcePug(
-                    lambda_source_params
-                ).play()
+                self.lambda_functions[persistent_db_name] = LambdaSourcePug(lambda_source_params).play()

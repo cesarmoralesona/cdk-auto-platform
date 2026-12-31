@@ -90,7 +90,9 @@ _PINS_FOR = {
 
 def _construct_ids(consumer: str, construct_ids: object, ids: "ConsumerIds") -> None:
     if not isinstance(construct_ids, ConsumerConstructIds):
-        raise ValueError(f"construct_ids of consumer '{consumer}' must be a ConsumerConstructIds, got {construct_ids!r}.")
+        raise ValueError(
+            f"construct_ids of consumer '{consumer}' must be a ConsumerConstructIds, got {construct_ids!r}."
+        )
     for stated, pins in _PINS_FOR.items():
         value = getattr(construct_ids, stated)
         if value is None:

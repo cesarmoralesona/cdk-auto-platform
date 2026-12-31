@@ -61,7 +61,9 @@ def test_duration_threshold_is_a_ratio_of_the_timeout(stack, two):
 
 
 def test_thresholds_are_parameters(stack, two):
-    LambdaObservability(stack, "Obs", functions=two, errors_threshold=5, throttles_threshold=3, period=Duration.minutes(1))
+    LambdaObservability(
+        stack, "Obs", functions=two, errors_threshold=5, throttles_threshold=3, period=Duration.minutes(1)
+    )
     t = Template.from_stack(stack)
     t.has_resource_properties("AWS::CloudWatch::Alarm", {"MetricName": "Errors", "Threshold": 5, "Period": 60})
     t.has_resource_properties("AWS::CloudWatch::Alarm", {"MetricName": "Throttles", "Threshold": 3})

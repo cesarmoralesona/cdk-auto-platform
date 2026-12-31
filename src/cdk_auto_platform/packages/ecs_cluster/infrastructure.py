@@ -10,9 +10,7 @@ from cdk_auto_platform.models.tenants.tenant_base import TenantBase
 
 
 class EcsCluster(Construct):
-    def __init__(
-        self, scope: Construct, tenant: TenantBase, tenant_vpc: ec2.Vpc, **kwargs
-    ):
+    def __init__(self, scope: Construct, tenant: TenantBase, tenant_vpc: ec2.Vpc, **kwargs):
         super().__init__(scope, "ecs-cluster", **kwargs)
 
         ECS_CLUSTER_NAME = f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}-ecs-cluster"

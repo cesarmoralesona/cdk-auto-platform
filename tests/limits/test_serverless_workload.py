@@ -1,4 +1,5 @@
 """Requirements: a workload is declared, never defaulted; raising a limit is a declaration with a reason."""
+
 import math
 
 import pytest
@@ -34,7 +35,17 @@ def test_a_missing_field_raises_and_names_it(field):
         ServerlessWorkload(**arguments)
 
 
-@pytest.mark.parametrize("field", ("users", "requests_per_user_per_month", "peak_requests_per_second", "burst_requests_per_second", "command", "mechanism"))
+@pytest.mark.parametrize(
+    "field",
+    (
+        "users",
+        "requests_per_user_per_month",
+        "peak_requests_per_second",
+        "burst_requests_per_second",
+        "command",
+        "mechanism",
+    ),
+)
 def test_none_is_a_missing_value_and_names_the_field(field):
     with pytest.raises(ValueError, match=field):
         workload(**{field: None})
@@ -47,7 +58,9 @@ def test_the_authorizer_may_be_left_out_only_for_cognito():
 
 
 # Scenario: Non positive value
-@pytest.mark.parametrize("field", ("users", "requests_per_user_per_month", "peak_requests_per_second", "burst_requests_per_second"))
+@pytest.mark.parametrize(
+    "field", ("users", "requests_per_user_per_month", "peak_requests_per_second", "burst_requests_per_second")
+)
 @pytest.mark.parametrize("bad", (0, -1, -0.5))
 def test_a_non_positive_value_raises_and_names_the_field(field, bad):
     with pytest.raises(ValueError, match=field):
@@ -60,7 +73,10 @@ def test_a_value_that_is_not_a_finite_number_raises_and_names_the_field(bad):
         workload(peak_requests_per_second=bad)
 
 
-@pytest.mark.parametrize("profile", (dict(duration_ms=0, memory_mb=2048), dict(duration_ms=150, memory_mb=0), dict(duration_ms=-1, memory_mb=1)))
+@pytest.mark.parametrize(
+    "profile",
+    (dict(duration_ms=0, memory_mb=2048), dict(duration_ms=150, memory_mb=0), dict(duration_ms=-1, memory_mb=1)),
+)
 def test_a_function_profile_refuses_non_positive_values(profile):
     with pytest.raises(ValueError, match="duration_ms|memory_mb"):
         FunctionProfile(**profile)
@@ -132,7 +148,9 @@ def test_the_library_declares_no_fixed_line():
     assert workload().fixed_monthly_lines == ()
 
 
-@pytest.mark.parametrize("name,usd", (("", 10), ("  ", 10), ("streams", 0), ("streams", -1), ("streams", math.nan), ("streams", True)))
+@pytest.mark.parametrize(
+    "name,usd", (("", 10), ("  ", 10), ("streams", 0), ("streams", -1), ("streams", math.nan), ("streams", True))
+)
 def test_a_fixed_line_needs_a_name_and_a_positive_amount(name, usd):
     with pytest.raises(ValueError, match="fixed monthly line"):
         FixedMonthlyLine(name, usd)

@@ -44,7 +44,7 @@ class ApplicationDashboard(Construct):
                 .replace(" ", "")
                 .title()
             )
-            drawing_nickname = f"{drawable_service_name} " f" Metrics"
+            drawing_nickname = f"{drawable_service_name}  Metrics"
 
             modified_metrics: list[cloudwatch.Metric] = []
             for metric in drawable_service.metrics:
@@ -68,17 +68,10 @@ class ApplicationDashboard(Construct):
 
         self.widgets.append(left_widgets)
 
-        log_group_names = [
-            ds.log_group.log_group_name
-            for ds in drawable_services
-            if ds.log_group is not None
-        ]
+        log_group_names = [ds.log_group.log_group_name for ds in drawable_services if ds.log_group is not None]
 
         db_log_error_names = (
-            [
-                f"/aws/rds/instance/{tenant.company}-{tenant.product.value}-"
-                f"{tenant.environment.value}-db-server/error"
-            ]
+            [f"/aws/rds/instance/{tenant.company}-{tenant.product.value}-{tenant.environment.value}-db-server/error"]
             if database_instance_is_unique
             else [
                 f"/aws/rds/instance/{tenant.company}-{tenant.product.value}-"
@@ -92,13 +85,7 @@ class ApplicationDashboard(Construct):
         db_instance_names = [db_instance.value for db_instance in database_instances]
         service_names = [service.service_type.value for service in drawable_services]
         service_names = [
-            str(name)
-            .replace("_", " ")
-            .title()
-            .replace("-", " ")
-            .title()
-            .replace(" ", "")
-            .title()
+            str(name).replace("_", " ").title().replace("-", " ").title().replace(" ", "").title()
             for name in service_names
             if name not in db_instance_names
         ]
@@ -140,7 +127,5 @@ class ApplicationDashboard(Construct):
             "dashboard-output",
             value=cloudwatch_dashboard_url,
             description="CloudWatch Dashboard URL",
-            export_name=(
-                f"DashboardURL-{tenant.company}-{tenant.product.value}-{tenant.environment.value}"
-            ),
+            export_name=(f"DashboardURL-{tenant.company}-{tenant.product.value}-{tenant.environment.value}"),
         )

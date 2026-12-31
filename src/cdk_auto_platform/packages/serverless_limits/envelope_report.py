@@ -37,7 +37,9 @@ def _workload_text(e: Envelope) -> str:
     if w.authorizer is not None:
         a = w.authorizer
         cache = f"; authorizer {_num(a.duration_ms)} ms at {_mb(a.memory_mb)} MB with " + (
-            "no cache" if a.cache_ttl_seconds == 0 else f"a {_num(a.cache_ttl_seconds)} s cache missed by {_num(a.miss_share * 100)}% of requests"
+            "no cache"
+            if a.cache_ttl_seconds == 0
+            else f"a {_num(a.cache_ttl_seconds)} s cache missed by {_num(a.miss_share * 100)}% of requests"
         )
     return (
         f"Workload (declared): {w.users:,} users, {w.requests_per_user_per_month} requests per user per month, "
@@ -49,10 +51,14 @@ def _workload_text(e: Envelope) -> str:
 
 def _cost_text(e: Envelope) -> str:
     w = e.workload
-    parts = [f"Request path: {_usd(e.request_path_per_million)} per million requests, {_usd(sum(c.usd_per_month for c in e.cost_lines if c.name in ('api_gateway', 'command_function', 'authorizer_function', 'dynamodb')))} per month at {w.requests_per_month:,} requests."]
+    parts = [
+        f"Request path: {_usd(e.request_path_per_million)} per million requests, {_usd(sum(c.usd_per_month for c in e.cost_lines if c.name in ('api_gateway', 'command_function', 'authorizer_function', 'dynamodb')))} per month at {w.requests_per_month:,} requests."
+    ]
     for line in e.cost_lines:
         if line.name == "cognito_identity":
-            parts.append(f"Identity: Cognito {'Essentials' if w.mechanism.tier == 'essentials' else 'Plus'}: {_usd(line.usd_per_month)} per month at {w.users:,} monthly active users.")
+            parts.append(
+                f"Identity: Cognito {'Essentials' if w.mechanism.tier == 'essentials' else 'Plus'}: {_usd(line.usd_per_month)} per month at {w.users:,} monthly active users."
+            )
     fixed = ", ".join(f"{f.name} {_usd(f.usd_per_month)}" for f in w.fixed_monthly_lines)
     parts.append(f"Fixed monthly lines: {fixed}." if fixed else "Fixed monthly lines: none declared.")
     parts.append(f"Total: {_usd(e.monthly_total)} per month.")
@@ -87,7 +93,8 @@ def build_envelope_report(e: Envelope) -> str:
 
 def _refusal(over) -> str:
     detail = "; ".join(
-        f"{f.label} is above its limit: declared {_num(f.declared)} against {_num(f.limit)} {f.unit} ({f.percent:.1f}%)" for f in over
+        f"{f.label} is above its limit: declared {_num(f.declared)} against {_num(f.limit)} {f.unit} ({f.percent:.1f}%)"
+        for f in over
     )
     return (
         f"Serverless envelope refused: {detail}. Lower the declared workload, or declare the limit in raised_limits with the new "

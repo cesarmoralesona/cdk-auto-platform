@@ -1,4 +1,5 @@
 """Requirement: The limits are reported."""
+
 import pytest
 from aws_cdk.assertions import Annotations, Match
 
@@ -27,7 +28,12 @@ def test_assumptions_are_a_parameter_of_the_report():
 
     from tests.composition.support import build, enrol_orders, spec_for
 
-    platform = build(App(), "synchronous", spec_for("cognito"), limits_assumptions=ServerlessAssumptions(requests_per_user_per_month=1234))
+    platform = build(
+        App(),
+        "synchronous",
+        spec_for("cognito"),
+        limits_assumptions=ServerlessAssumptions(requests_per_user_per_month=1234),
+    )
     enrol_orders(platform)
     messages = Annotations.from_stack(platform.stacks[ServerlessConcern.API]).find_info("*", REPORT)
     assert "1234 requests per user per month" in messages[0].entry.data

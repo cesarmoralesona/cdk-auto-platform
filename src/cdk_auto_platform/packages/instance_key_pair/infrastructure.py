@@ -23,13 +23,9 @@ class InstanceKeyPair(Construct):
         environment_NAME = f"{stack_id}-{operating_system.value.lower()}"
         super().__init__(scope, f"{environment_NAME}-key-pair", **kwargs)
 
-        self.so_key_pair_generation(
-            operating_system=operating_system, environment_name=environment_NAME
-        )
+        self.so_key_pair_generation(operating_system=operating_system, environment_name=environment_NAME)
 
-    def so_key_pair_generation(
-        self, operating_system: OperatingSystem, environment_name: str
-    ):
+    def so_key_pair_generation(self, operating_system: OperatingSystem, environment_name: str):
         KEY_NAME = f"{environment_name}-key-pair"
         SECRET_NAME = f"{environment_name}-key-pair-private"
         private_key = (

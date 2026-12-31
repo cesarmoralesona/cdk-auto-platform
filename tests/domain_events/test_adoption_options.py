@@ -31,7 +31,13 @@ BASELINE = Path(__file__).parent.parent / "snapshots" / "domain_events_2_4_0.jso
 
 def consumerless(stack, **kwargs) -> DomainEvents:
     return DomainEvents(
-        stack, "Events", topic_name="orders", event_type_attribute=ATTRIBUTE, consumers=[], allow_no_consumers=True, **kwargs
+        stack,
+        "Events",
+        topic_name="orders",
+        event_type_attribute=ATTRIBUTE,
+        consumers=[],
+        allow_no_consumers=True,
+        **kwargs,
     )
 
 
@@ -65,7 +71,9 @@ def test_an_empty_consumer_list_is_still_refused_unless_the_option_is_set():
     with pytest.raises(ValueError, match="consumer"):
         DomainEvents(new_stack(), "A", topic_name="t", event_type_attribute=ATTRIBUTE, consumers=[])
     with pytest.raises(ValueError, match="consumer"):
-        DomainEvents(new_stack(), "A", topic_name="t", event_type_attribute=ATTRIBUTE, consumers=[], allow_no_consumers=False)
+        DomainEvents(
+            new_stack(), "A", topic_name="t", event_type_attribute=ATTRIBUTE, consumers=[], allow_no_consumers=False
+        )
 
 
 def test_the_no_consumer_option_must_be_a_boolean():
@@ -78,7 +86,11 @@ def test_the_option_does_not_relax_the_other_checks():
         DomainEvents(new_stack(), "A", event_type_attribute=" ", consumers=[], allow_no_consumers=True)
     with pytest.raises(ValueError, match="Duplicate"):
         DomainEvents(
-            new_stack(), "B", event_type_attribute=ATTRIBUTE, consumers=[consumer("a"), consumer("a")], allow_no_consumers=True
+            new_stack(),
+            "B",
+            event_type_attribute=ATTRIBUTE,
+            consumers=[consumer("a"), consumer("a")],
+            allow_no_consumers=True,
         )
 
 
@@ -112,14 +124,19 @@ def test_display_name_and_window_are_absent_by_default():
     build(stack, consumer(function=function(stack)))
     t = template(stack)
     assert "DisplayName" not in next(iter(t.find_resources("AWS::SNS::Topic").values()))["Properties"]
-    assert "MaximumBatchingWindowInSeconds" not in next(iter(t.find_resources("AWS::Lambda::EventSourceMapping").values()))["Properties"]
+    assert (
+        "MaximumBatchingWindowInSeconds"
+        not in next(iter(t.find_resources("AWS::Lambda::EventSourceMapping").values()))["Properties"]
+    )
 
 
 @pytest.mark.parametrize("window", [0, 1, 300])
 def test_the_window_accepts_zero_to_three_hundred_seconds(window):
     stack = new_stack()
     build(stack, consumer(function=function(stack), max_batching_window=window))
-    template(stack).has_resource_properties("AWS::Lambda::EventSourceMapping", {"MaximumBatchingWindowInSeconds": window})
+    template(stack).has_resource_properties(
+        "AWS::Lambda::EventSourceMapping", {"MaximumBatchingWindowInSeconds": window}
+    )
 
 
 @pytest.mark.parametrize("window", [301, 1000, -1, 5.5, "5", True])
@@ -209,7 +226,10 @@ def test_the_default_template_equals_2_4_0_apart_from_the_subscription_dependenc
     actual = adopter_fixture()
     assert without_subscription_dependency(actual) == baseline
     changed = {k for k, v in actual.items() if v != baseline[k]}
-    assert changed == {"BillingSubscription", next(k for k in actual if k != "BillingSubscription" and actual[k]["Type"] == "AWS::SNS::Subscription")}
+    assert changed == {
+        "BillingSubscription",
+        next(k for k in actual if k != "BillingSubscription" and actual[k]["Type"] == "AWS::SNS::Subscription"),
+    }
 
 
 def test_passing_the_flags_as_true_equals_passing_nothing():
@@ -218,7 +238,13 @@ def test_passing_the_flags_as_true_equals_passing_nothing():
 
 def test_both_flags_false_removes_every_policy_that_only_hardening_adds():
     stack = new_stack()
-    build(stack, consumer(ids=WAIVED_IDS), topic_logical_id="OrdersTopic", tls_only_policies=False, sqs_managed_encryption=False)
+    build(
+        stack,
+        consumer(ids=WAIVED_IDS),
+        topic_logical_id="OrdersTopic",
+        tls_only_policies=False,
+        sqs_managed_encryption=False,
+    )
     t = template(stack)
     t.resource_count_is("AWS::SNS::TopicPolicy", 0)
     assert set(t.find_resources("AWS::SQS::QueuePolicy")) == {"BillingQueuePolicy"}
@@ -286,7 +312,11 @@ def test_the_poller_grant_is_receive_delete_and_attributes_only(kwargs):
     actions = set()
     for s in statements(template(stack), "AWS::IAM::Policy"):
         actions.update(s["Action"] if isinstance(s["Action"], list) else [s["Action"]])
-    assert {a for a in actions if a.startswith("sqs:")} == {"sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"}
+    assert {a for a in actions if a.startswith("sqs:")} == {
+        "sqs:ReceiveMessage",
+        "sqs:DeleteMessage",
+        "sqs:GetQueueAttributes",
+    }
     assert not {a for a in actions if a.startswith("sns:")}
 
 

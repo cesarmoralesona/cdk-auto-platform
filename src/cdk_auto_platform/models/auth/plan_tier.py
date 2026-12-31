@@ -14,7 +14,9 @@ class QuotaPeriod(Enum):
 
 def _positive(value: Any, argument: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{argument} is required and must be a positive integer, got {value!r}; a usage plan has no default numbers")
+        raise ValueError(
+            f"{argument} is required and must be a positive integer, got {value!r}; a usage plan has no default numbers"
+        )
     return value
 
 
@@ -33,11 +35,15 @@ class PlanTier:
 
     def __post_init__(self) -> None:
         if not (isinstance(self.name, str) and _NAME.match(self.name)):
-            raise ValueError(f"name is required and must be 1 to 64 letters, digits, '-' or '_' starting with a letter or digit, got {self.name!r}")
+            raise ValueError(
+                f"name is required and must be 1 to 64 letters, digits, '-' or '_' starting with a letter or digit, got {self.name!r}"
+            )
         for argument in ("rate_limit", "burst_limit", "quota_limit"):
             _positive(getattr(self, argument), argument)
         try:
             period = QuotaPeriod(self.quota_period)
         except ValueError:
-            raise ValueError(f"quota_period is required and must be one of {[p.value for p in QuotaPeriod]}, got {self.quota_period!r}") from None
+            raise ValueError(
+                f"quota_period is required and must be one of {[p.value for p in QuotaPeriod]}, got {self.quota_period!r}"
+            ) from None
         object.__setattr__(self, "quota_period", period)

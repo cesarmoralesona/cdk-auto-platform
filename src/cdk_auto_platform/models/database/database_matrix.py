@@ -24,9 +24,7 @@ class DatabaseMatrix:
 
         return self
 
-    def set_matrix_seed_by_environment(
-        self, matrix_seed_by_environment: _MatrixEnvironmentSeed
-    ):
+    def set_matrix_seed_by_environment(self, matrix_seed_by_environment: _MatrixEnvironmentSeed):
         self._matrix_seed_by_environment = matrix_seed_by_environment
 
         return self

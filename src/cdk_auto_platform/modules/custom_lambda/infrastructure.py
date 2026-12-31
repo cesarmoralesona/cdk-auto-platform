@@ -105,13 +105,9 @@ class LambdaParams:
 
     def _validate_source_container(self):
         if self.relative_path is None and self.ecr_registry is None:
-            raise ValueError(
-                "Either 'relative_path' or 'ecr_registry' must be provided"
-            )
+            raise ValueError("Either 'relative_path' or 'ecr_registry' must be provided")
         if self.relative_path is not None and self.ecr_registry is not None:
-            raise ValueError(
-                "Only one of 'relative_path' or 'ecr_registry' can be provided"
-            )
+            raise ValueError("Only one of 'relative_path' or 'ecr_registry' can be provided")
 
     def code(self, construct: Construct) -> lambda_.Code:
         if self.relative_path and self.lambda_platform == LambdaPlatform.DOCKER:
@@ -153,8 +149,7 @@ class LambdaPug(PugModule[lambda_.IFunction]):
         params: LambdaParams,
     ) -> None:
         TENANT_ENVIRONMENT_LAMBDA_NAME = (
-            f"{tenant.company}-{tenant.product.value}-"
-            f"{tenant.environment.value}-{params.lambda_name}"
+            f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}-{params.lambda_name}"
         )
 
         function = lambda_.Function(
@@ -174,9 +169,7 @@ class LambdaPug(PugModule[lambda_.IFunction]):
             code=params.code(scope),
             environment=params.lambda_environment,
             memory_size=params.lambda_config.memory_size_mb,
-            ephemeral_storage_size=core.Size.mebibytes(
-                params.lambda_config.ephemeral_storage_size_mb
-            ),
+            ephemeral_storage_size=core.Size.mebibytes(params.lambda_config.ephemeral_storage_size_mb),
             timeout=core.Duration.seconds(params.lambda_config.timeout_seconds),
             vpc=params.tenant_vpc,
             security_groups=params.security_groups,

@@ -99,7 +99,12 @@ class RestApiPackage(Construct):
         return f"{self.api.rest_api_id}.execute-api.{stack.region}.{stack.url_suffix}"
 
     def enrol_feature(
-        self, feature: str, *, domain: str, commands: Optional[lambda_.IFunction] = None, queries: Optional[lambda_.IFunction] = None
+        self,
+        feature: str,
+        *,
+        domain: str,
+        commands: Optional[lambda_.IFunction] = None,
+        queries: Optional[lambda_.IFunction] = None,
     ) -> None:
         """Add the routes of a feature of a domain; nothing is added when any route is refused."""
         name = f"{checks.check_feature(domain, 'domain')}/{checks.check_feature(feature)}"
@@ -108,7 +113,12 @@ class RestApiPackage(Construct):
             raise ValueError(f"Feature {name!r} needs at least one of commands or queries.")
         if name in self._enrolled:
             raise ValueError(f"Feature {name!r} is already enrolled; enrol each feature once with both its functions.")
-        plan = [(route, fn, options) for kind, fn in functions.items() if fn for route, options in self._decide_feature(name, kind)]
+        plan = [
+            (route, fn, options)
+            for kind, fn in functions.items()
+            if fn
+            for route, options in self._decide_feature(name, kind)
+        ]
         for route, fn, options in plan:
             self._add_route(route, fn, options)
         for kind in (kind for kind, fn in functions.items() if fn):
@@ -119,7 +129,9 @@ class RestApiPackage(Construct):
         """The routes of one side with their options. The proxy does not answer the bare path, so both are routes."""
         public = name in getattr(self._cfg, f"public_{kind}")
         paths = (f"/v1/{name}", f"/v1/{name}/{{proxy+}}")
-        decided = [(_route(m, path), self._decide(m, path, declared_public=public)) for path in paths for m in _METHODS[kind]]
+        decided = [
+            (_route(m, path), self._decide(m, path, declared_public=public)) for path in paths for m in _METHODS[kind]
+        ]
         if public:
             self._public_routes.update(route for route, _ in decided)
         return decided
@@ -195,7 +207,9 @@ class RestApiPackage(Construct):
     def _create_api(self) -> apigw.RestApi:
         cfg = self._cfg
         method_options = {
-            f"{path}/{method}": apigw.MethodDeploymentOptions(throttling_rate_limit=t.rate_limit, throttling_burst_limit=t.burst_limit)
+            f"{path}/{method}": apigw.MethodDeploymentOptions(
+                throttling_rate_limit=t.rate_limit, throttling_burst_limit=t.burst_limit
+            )
             for method, path, t in ((*route.split(" ", 1), t) for route, t in cfg.route_throttles.items())
         }
         return apigw.RestApi(
@@ -226,8 +240,16 @@ class RestApiPackage(Construct):
 
     def _declarations_not_enrolled(self) -> list:
         routes = self._routes
-        problems = [f"route_throttles entry {r!r} names a route that was never enrolled." for r in self._cfg.route_throttles if r not in routes]
+        problems = [
+            f"route_throttles entry {r!r} names a route that was never enrolled."
+            for r in self._cfg.route_throttles
+            if r not in routes
+        ]
         for kind in (COMMANDS, QUERIES):
             listed = getattr(self._cfg, f"public_{kind}")
-            problems += [f"public_{kind} entry {f!r} names a feature that was never enrolled." for f in listed if f not in self._features[kind]]
+            problems += [
+                f"public_{kind} entry {f!r} names a feature that was never enrolled."
+                for f in listed
+                if f not in self._features[kind]
+            ]
         return problems

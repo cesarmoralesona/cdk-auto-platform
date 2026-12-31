@@ -18,7 +18,9 @@ PLAN = AuthMechanism.USAGE_PLAN
 
 
 def authorizer(**kw):
-    args = dict(cache_ttl_seconds=300, fail_mode=FailMode.CLOSED, identity_sources=("method.request.header.Authorization",))
+    args = dict(
+        cache_ttl_seconds=300, fail_mode=FailMode.CLOSED, identity_sources=("method.request.header.Authorization",)
+    )
     args.update(kw)
     return CustomAuthorizerSpec(**args)
 
@@ -225,7 +227,9 @@ def test_key_value_is_not_an_argument():
 def test_all_valid_combinations_matches_brute_force():
     produced = {(g.authenticator, g.is_metered, g.key_source) for g in all_valid_combinations("pool", authorizer())}
     expected = set()
-    for auth, metered, source in itertools.product(["cognito", "custom-authorizer", "public"], [False, True], [None, *KeySource]):
+    for auth, metered, source in itertools.product(
+        ["cognito", "custom-authorizer", "public"], [False, True], [None, *KeySource]
+    ):
         try:
             kw = {"routes": ("GET /a",)}
             mech = []
@@ -271,7 +275,10 @@ def test_overlapping_routes_across_groups_are_refused(a, b):
         AuthSpec(groups=(group(name="b", public=True, routes=(b,)), group(name="a", public=True, routes=(a,))))
 
 
-@pytest.mark.parametrize("a,b", [("GET /x", "POST /x"), ("GET /a/*", "GET /b/*"), ("GET /items/{id}", "GET /items/7/x"), ("GET /x", "GET /xy")])
+@pytest.mark.parametrize(
+    "a,b",
+    [("GET /x", "POST /x"), ("GET /a/*", "GET /b/*"), ("GET /items/{id}", "GET /items/7/x"), ("GET /x", "GET /xy")],
+)
 def test_disjoint_routes_across_groups_are_accepted(a, b):
     AuthSpec(groups=(group(name="a", public=True, routes=(a,)), group(name="b", public=True, routes=(b,))))
 

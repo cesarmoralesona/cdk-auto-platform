@@ -1,4 +1,5 @@
 """One fixture for the whole interchangeability matrix: a tenant, the wiring, and the cells built from the auth model."""
+
 from dataclasses import dataclass, replace
 from enum import Enum
 from collections.abc import Sequence
@@ -74,7 +75,11 @@ def public_group() -> RouteGroup:
 
 def authorizer_function(stack: Stack) -> lambda_.IFunction:
     return lambda_.Function(
-        stack, "AuthFn", runtime=lambda_.Runtime.PYTHON_3_12, handler="index.handler", code=lambda_.Code.from_inline("def handler(e, c): return 1")
+        stack,
+        "AuthFn",
+        runtime=lambda_.Runtime.PYTHON_3_12,
+        handler="index.handler",
+        code=lambda_.Code.from_inline("def handler(e, c): return 1"),
     )
 
 
@@ -103,7 +108,11 @@ def api_options(spec: AuthSpec, **overrides) -> ApiOptions:
 
 def build(app: App, style: Optional[str], spec: AuthSpec, **kwargs) -> ServerlessPlatform:
     return ServerlessPlatformBuilder.build(
-        app, tenant(style, spec), api=kwargs.pop("api", api_options(spec)), auth=kwargs.pop("auth", wiring(spec)), **kwargs
+        app,
+        tenant(style, spec),
+        api=kwargs.pop("api", api_options(spec)),
+        auth=kwargs.pop("auth", wiring(spec)),
+        **kwargs,
     )
 
 
@@ -129,8 +138,16 @@ def enrol_orders(platform: ServerlessPlatform) -> lambda_.IFunction:
 
 
 def add_consumer(platform: ServerlessPlatform) -> DomainEvents:
-    spec = ConsumerSpec(name="billing", event_types=("order.created",), max_receive_count=5, batch_size=10, visibility_timeout=Duration.seconds(60))
-    return DomainEvents(platform.stacks[ServerlessConcern.MESSAGING], "Events", event_type_attribute="event_type", consumers=[spec])
+    spec = ConsumerSpec(
+        name="billing",
+        event_types=("order.created",),
+        max_receive_count=5,
+        batch_size=10,
+        visibility_timeout=Duration.seconds(60),
+    )
+    return DomainEvents(
+        platform.stacks[ServerlessConcern.MESSAGING], "Events", event_type_attribute="event_type", consumers=[spec]
+    )
 
 
 @dataclass

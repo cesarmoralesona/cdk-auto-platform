@@ -29,5 +29,7 @@ def require_authorization(authorization: Any) -> RouteAuthorization:
             "Routes that need no authentication are declared in the public lists, never by leaving this out."
         )
     if not isinstance(authorization, RouteAuthorization) or not isinstance(authorization.auth_spec, AuthSpec):
-        raise ValueError("authorization must implement RouteAuthorization: an auth_spec (AuthSpec), an authorizer and method_options(group).")
+        raise ValueError(
+            "authorization must implement RouteAuthorization: an auth_spec (AuthSpec), an authorizer and method_options(group)."
+        )
     return authorization

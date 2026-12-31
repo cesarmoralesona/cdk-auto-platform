@@ -19,7 +19,9 @@ def test_application_monitoring_smoke(stack, tenant, tmp_path, monkeypatch):
     env_dir.mkdir(parents=True)
     (env_dir / "ms-teams.env").write_text("monitoring_webhook_url=https://example.invalid/hook\n")
     (tmp_path / "src/services/apps/ms-teams-notifier").mkdir(parents=True)
-    (tmp_path / "src/services/apps/ms-teams-notifier/index.py").write_text("def handler(event, context):\n    return None\n")
+    (tmp_path / "src/services/apps/ms-teams-notifier/index.py").write_text(
+        "def handler(event, context):\n    return None\n"
+    )
     # The jsii process resolves relative asset paths against its own cwd, so redirect them into tmp_path.
     from_asset = lambda_.Code.from_asset
     monkeypatch.setattr(lambda_.Code, "from_asset", lambda path, **kw: from_asset(str(tmp_path / path), **kw))

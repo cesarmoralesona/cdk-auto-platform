@@ -3,6 +3,7 @@
 The snapshot was written from the code of release 2.2.0, before the composition change existed. The task text says 1.2.0;
 the released baseline at the time of this change is 2.2.0, so that is the one pinned.
 """
+
 from enum import Enum
 
 from aws_cdk import App
@@ -45,7 +46,14 @@ def _legacy_tenant() -> TenantBase:
 def test_a_tenant_without_an_architecture_synthesises_as_in_2_2_0():
     app = App()
     ServerlessStacks.build(
-        app, _legacy_tenant(), ["persistence", "compute", "api", "observability"], stack_types={"persistence": OrdersPersistence}
+        app,
+        _legacy_tenant(),
+        ["persistence", "compute", "api", "observability"],
+        stack_types={"persistence": OrdersPersistence},
     )
-    templates = {stack.stack_name: Template.from_stack(stack).to_json() for stack in app.node.children if hasattr(stack, "stack_name")}
+    templates = {
+        stack.stack_name: Template.from_stack(stack).to_json()
+        for stack in app.node.children
+        if hasattr(stack, "stack_name")
+    }
     assert_matches_snapshot(templates, "serverless_tenant_without_architecture")

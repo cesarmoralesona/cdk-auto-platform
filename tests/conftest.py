@@ -11,8 +11,6 @@ from cdk_auto_platform.models.vpc.ip_ranges_types import IpPrivateRanges
 from cdk_auto_platform.models.vpc.prefix_list_cidr import PrefixListCidr
 
 
-
-
 class Product(Enum):
     DEMO = "demo"
 

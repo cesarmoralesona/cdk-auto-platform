@@ -33,7 +33,6 @@ class ApplicationMonitoring(Construct):
         self.trackable_wit_alarm_services: list[TrackableService] = []
 
         for trackable_service in trackable_services:
-
             self.create_cloudwatch_alarm(tenant, trackable_service)
 
         self.create_notification_lambda(tenant)
@@ -43,9 +42,7 @@ class ApplicationMonitoring(Construct):
         tenant: TenantBase,
         trackable_service: TrackableService,
         evaluation_periods: int = 1,
-        missing_data_treatment: cloudwatch.TreatMissingData = (
-            cloudwatch.TreatMissingData.MISSING
-        ),
+        missing_data_treatment: cloudwatch.TreatMissingData = (cloudwatch.TreatMissingData.MISSING),
     ):
         ALARM_NAME = (
             f"{tenant.company}-{tenant.product.value}-{trackable_service.threshold.name.lower()}-"
@@ -78,16 +75,13 @@ class ApplicationMonitoring(Construct):
         self.trackable_wit_alarm_services.append(trackable_service)
 
     def create_sns_topic(self, tenant: TenantBase):
-        topic_name = (
-            f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}-topic"
-        )
+        topic_name = f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}-topic"
         return sns.Topic(self, topic_name, display_name=topic_name)
 
     def create_notification_lambda(self, tenant: TenantBase):
 
         MS_TEAMS_SECRET_NAME = (
-            f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}-"
-            f"{CrossPlatform.MS_TEAMS.value}-secret"
+            f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}-{CrossPlatform.MS_TEAMS.value}-secret"
         )
 
         ms_teams_secret = secretsmanager.Secret(
@@ -95,9 +89,7 @@ class ApplicationMonitoring(Construct):
             MS_TEAMS_SECRET_NAME,
             description="Microsoft Teams Secret",
             secret_name=MS_TEAMS_SECRET_NAME,
-            secret_object_value=parse_secrets_from_env(
-                tenant, CrossPlatform.MS_TEAMS, MsTeamsSecrets
-            ),
+            secret_object_value=parse_secrets_from_env(tenant, CrossPlatform.MS_TEAMS, MsTeamsSecrets),
         )
 
         notifier_id = (
@@ -109,9 +101,7 @@ class ApplicationMonitoring(Construct):
             notifier_id,
             runtime=lambda_.Runtime.PYTHON_3_8,
             handler="index.handler",
-            code=lambda_.Code.from_asset(
-                f"src/services/apps/{CrossPlatform.MS_TEAMS.value}-notifier"
-            ),
+            code=lambda_.Code.from_asset(f"src/services/apps/{CrossPlatform.MS_TEAMS.value}-notifier"),
             environment={
                 "SECRET_NAME": ms_teams_secret.secret_name,
                 "SECRET_REGION": Aws.REGION,

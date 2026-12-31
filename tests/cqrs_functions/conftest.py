@@ -30,4 +30,3 @@ def build_kwargs(code_dir):
         command_config=LambdaConfig(memory_size_mb=256, timeout_seconds=10),
         query_config=LambdaConfig(memory_size_mb=128, timeout_seconds=5),
     )
-

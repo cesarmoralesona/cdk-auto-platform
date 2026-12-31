@@ -70,7 +70,9 @@ def test_stack_ids_default_to_a_name_built_from_the_tenant(tenant):
 
 def test_stack_id_is_a_parameter_so_an_adopter_keeps_its_ids(tenant):
     built = ServerlessStacks.build(
-        App(), tenant, ["persistence", "compute"],
+        App(),
+        tenant,
+        ["persistence", "compute"],
         stack_ids={"persistence": "LegacyDatabase", ServerlessConcern.COMPUTE: "LegacyCompute"},
     )
     assert built[ServerlessConcern.PERSISTENCE].node.id == "LegacyDatabase"
@@ -197,7 +199,10 @@ class _Compute(ComputeStack):
     def __init__(self, scope, stack_id, **kwargs):
         super().__init__(scope, stack_id, **kwargs)
         fn = lambda_.Function(
-            self, "Fn", runtime=lambda_.Runtime.PYTHON_3_12, handler="index.handler",
+            self,
+            "Fn",
+            runtime=lambda_.Runtime.PYTHON_3_12,
+            handler="index.handler",
             code=lambda_.Code.from_inline("def handler(e, c): return 1"),
         )
         SsmArnPublisher(self, "Arn", parameter_name=ssm_parameter_name("acme", "fn-arn", "x"), value=fn.function_arn)
@@ -219,7 +224,9 @@ class _Persistence(PersistenceStack):
 def test_fixture_of_five_stacks_has_no_export(tenant):
     app = App()
     ServerlessStacks.build(
-        app, tenant, ALL,
+        app,
+        tenant,
+        ALL,
         stack_types={"persistence": _Persistence, "compute": _Compute, "api": _Api},
     )
     assert len(app.synth().stacks) == 5
@@ -265,7 +272,9 @@ def find_misplaced_stacks(root: pathlib.Path):
         if not holds_stack:
             continue
         parts = path.relative_to(root).parts
-        in_layout = len(parts) == 4 and parts[0] == "stacks" and parts[2].endswith("_stack") and parts[3] == "component.py"
+        in_layout = (
+            len(parts) == 4 and parts[0] == "stacks" and parts[2].endswith("_stack") and parts[3] == "component.py"
+        )
         if not in_layout:
             misplaced.append(path.relative_to(root).as_posix())
     return misplaced

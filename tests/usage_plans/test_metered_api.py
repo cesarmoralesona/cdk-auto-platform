@@ -70,7 +70,13 @@ class TestNoKeysInTheTemplate:
     def test_a_key_attached_to_a_plan_of_this_api_fails_synth(self):
         built = build()
         key = apigw.CfnApiKey(built.stack, "Issued", enabled=True)
-        apigw.CfnUsagePlanKey(built.stack, "Attach", key_id=key.ref, key_type="API_KEY", usage_plan_id=built.plans.plans["gold"].usage_plan_id)
+        apigw.CfnUsagePlanKey(
+            built.stack,
+            "Attach",
+            key_id=key.ref,
+            key_type="API_KEY",
+            usage_plan_id=built.plans.plans["gold"].usage_plan_id,
+        )
         assert "runtime" in _synth_error(built)
 
     def test_no_construct_parameter_accepts_a_key_value(self):
@@ -94,15 +100,26 @@ class TestMeteredGroupRequiresAKey:
         assert open_methods and all("ApiKeyRequired" not in m["Properties"] for m in open_methods)
 
     def test_a_public_abuse_protection_group_requires_the_key_without_an_authorizer(self):
-        built = build(groups=(metered_group(KeySource.HEADER), abuse_group(), open_group()), features=("orders",), public_queries=("catalog", "search"))
-        abuse = [m for m in _methods(built).values() if m["Properties"]["AuthorizationType"] == "NONE" and m["Properties"].get("ApiKeyRequired")]
+        built = build(
+            groups=(metered_group(KeySource.HEADER), abuse_group(), open_group()),
+            features=("orders",),
+            public_queries=("catalog", "search"),
+        )
+        abuse = [
+            m
+            for m in _methods(built).values()
+            if m["Properties"]["AuthorizationType"] == "NONE" and m["Properties"].get("ApiKeyRequired")
+        ]
         assert len(abuse) == 2
 
     def test_a_method_without_a_key_fails_synth_and_names_the_method(self):
         built = build()
         orders = built.api.api.root.resource_for_path("/v1/shop/orders")
         orders.add_resource("export").add_method(
-            "GET", apigw.MockIntegration(), authorizer=built.strategy.authorizer, authorization_type=apigw.AuthorizationType.CUSTOM
+            "GET",
+            apigw.MockIntegration(),
+            authorizer=built.strategy.authorizer,
+            authorization_type=apigw.AuthorizationType.CUSTOM,
         )
         message = _synth_error(built)
         assert "GET /v1/shop/orders/export" in message and "API key" in message
@@ -110,7 +127,10 @@ class TestMeteredGroupRequiresAKey:
     def test_any_method_without_a_key_is_refused_too(self):
         built = build()
         built.api.api.root.resource_for_path("/v1/shop/orders").add_resource("all").add_method(
-            "ANY", apigw.MockIntegration(), authorizer=built.strategy.authorizer, authorization_type=apigw.AuthorizationType.CUSTOM
+            "ANY",
+            apigw.MockIntegration(),
+            authorizer=built.strategy.authorizer,
+            authorization_type=apigw.AuthorizationType.CUSTOM,
         )
         assert "ANY /v1/shop/orders/all" in _synth_error(built)
 
@@ -121,13 +141,20 @@ class TestMeteredGroupRequiresAKey:
         )
         built.template().has_resource_properties(
             "AWS::ApiGateway::Method",
-            {"HttpMethod": "OPTIONS", "AuthorizationType": "NONE", "Integration": {"Type": "MOCK"}, "ApiKeyRequired": Match.absent()},
+            {
+                "HttpMethod": "OPTIONS",
+                "AuthorizationType": "NONE",
+                "Integration": {"Type": "MOCK"},
+                "ApiKeyRequired": Match.absent(),
+            },
         )
 
     def test_a_preflight_that_calls_a_function_is_not_an_exception_to_the_rule(self):
         built = build()
         built.api.api.root.resource_for_path("/v1/shop/orders").add_resource("cors").add_method(
-            "OPTIONS", apigw.LambdaIntegration(function(built.stack, "Leak")), authorization_type=apigw.AuthorizationType.NONE
+            "OPTIONS",
+            apigw.LambdaIntegration(function(built.stack, "Leak")),
+            authorization_type=apigw.AuthorizationType.NONE,
         )
         assert "OPTIONS /v1/shop/orders/cors" in _synth_error(built)
 
@@ -148,7 +175,12 @@ class TestKeySource:
     def test_authorizer_on_a_cognito_strategy_raises_at_construction_and_offers_header(self):
         spec = AuthSpec(groups=(metered_group(KeySource.AUTHORIZER), open_group()))
         stack = new_stack()
-        cognito_group = RouteGroup(name="partners", routes=("ANY /v1/shop/orders/*",), mechanisms=(AuthMechanism.COGNITO,), user_pool="eu-west-1_Example")
+        cognito_group = RouteGroup(
+            name="partners",
+            routes=("ANY /v1/shop/orders/*",),
+            mechanisms=(AuthMechanism.COGNITO,),
+            user_pool="eu-west-1_Example",
+        )
         inner = cognito_pug(stack, AuthSpec(groups=(cognito_group, open_group())))
         with pytest.raises(ValueError, match="HEADER"):
             MeteredAuthorization(inner, spec)
@@ -156,13 +188,21 @@ class TestKeySource:
     def test_the_model_already_refuses_the_pairing_on_a_cognito_group(self):
         with pytest.raises(ValueError, match="header"):
             RouteGroup(
-                name="p", routes=("ANY /o/*",), mechanisms=(AuthMechanism.COGNITO, AuthMechanism.USAGE_PLAN), user_pool="eu-west-1_Example", key_source=KeySource.AUTHORIZER
+                name="p",
+                routes=("ANY /o/*",),
+                mechanisms=(AuthMechanism.COGNITO, AuthMechanism.USAGE_PLAN),
+                user_pool="eu-west-1_Example",
+                key_source=KeySource.AUTHORIZER,
             )
 
     def test_header_on_a_cognito_strategy_is_accepted(self):
         stack = new_stack()
         group = RouteGroup(
-            name="partners", routes=("ANY /v1/shop/orders/*",), mechanisms=(AuthMechanism.COGNITO, AuthMechanism.USAGE_PLAN), user_pool="eu-west-1_Example", key_source=KeySource.HEADER
+            name="partners",
+            routes=("ANY /v1/shop/orders/*",),
+            mechanisms=(AuthMechanism.COGNITO, AuthMechanism.USAGE_PLAN),
+            user_pool="eu-west-1_Example",
+            key_source=KeySource.HEADER,
         )
         spec = AuthSpec(groups=(group,))
         strategy = MeteredAuthorization(cognito_pug(stack, spec), spec)
@@ -170,7 +210,12 @@ class TestKeySource:
 
     def test_two_key_sources_on_one_api_are_refused_and_both_groups_are_named(self):
         stack = new_stack()
-        spec = AuthSpec(groups=(metered_group(KeySource.AUTHORIZER, "a", ("ANY /a/*",)), metered_group(KeySource.HEADER, "b", ("ANY /b/*",))))
+        spec = AuthSpec(
+            groups=(
+                metered_group(KeySource.AUTHORIZER, "a", ("ANY /a/*",)),
+                metered_group(KeySource.HEADER, "b", ("ANY /b/*",)),
+            )
+        )
         with pytest.raises(ValueError, match="'a'.*'b'|'b'.*'a'"):
             MeteredAuthorization(lambda_authorizer(stack, spec), spec)
 
@@ -183,7 +228,16 @@ class TestKeySource:
 
     def test_a_spec_with_no_metered_group_is_refused(self):
         stack = new_stack()
-        spec = AuthSpec(groups=(RouteGroup(name="p", routes=("ANY /o/*",), mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER,), authorizer=CustomAuthorizerSpec(**DECISION)),))
+        spec = AuthSpec(
+            groups=(
+                RouteGroup(
+                    name="p",
+                    routes=("ANY /o/*",),
+                    mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER,),
+                    authorizer=CustomAuthorizerSpec(**DECISION),
+                ),
+            )
+        )
         with pytest.raises(ValueError, match="no metered"):
             MeteredAuthorization(lambda_authorizer(stack, spec), spec)
 
@@ -219,7 +273,14 @@ class TestPackageArguments:
         from cdk_auto_platform.models.auth import Throttle
         from cdk_auto_platform.packages.rest_api import RestApiPackage
 
-        api = RestApiPackage(stack, "Rest", stage_name="prod", stage_throttle=Throttle(1, 2), authorization=StubAuthorization(spec), allow_origin="https://a.example.com")
+        api = RestApiPackage(
+            stack,
+            "Rest",
+            stage_name="prod",
+            stage_throttle=Throttle(1, 2),
+            authorization=StubAuthorization(spec),
+            allow_origin="https://a.example.com",
+        )
         with pytest.raises(ValueError, match="MeteredAuthorization"):
             UsagePlans(stack, "Plans", api=api, tiers=(GOLD,))
 

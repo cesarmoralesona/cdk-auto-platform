@@ -37,8 +37,16 @@ class ApiAlarms:
 
 def add_alarms(scope: Construct, stage: apigw.Stage, alarms: ApiAlarms) -> None:
     pairs = (
-        ("ServerErrors", stage.metric_server_error(period=DEFAULT_PERIOD, statistic="Sum"), alarms.server_error_threshold),
-        ("ClientErrors", stage.metric_client_error(period=DEFAULT_PERIOD, statistic="Sum"), alarms.client_error_threshold),
+        (
+            "ServerErrors",
+            stage.metric_server_error(period=DEFAULT_PERIOD, statistic="Sum"),
+            alarms.server_error_threshold,
+        ),
+        (
+            "ClientErrors",
+            stage.metric_client_error(period=DEFAULT_PERIOD, statistic="Sum"),
+            alarms.client_error_threshold,
+        ),
     )
     for alarm_id, metric, threshold in pairs:
         alarm = cloudwatch.Alarm(

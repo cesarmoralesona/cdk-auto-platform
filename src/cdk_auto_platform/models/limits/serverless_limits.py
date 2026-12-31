@@ -70,7 +70,12 @@ SERVERLESS_LIMIT_CONSTANTS: tuple[LimitConstant, ...] = (
     _c("dynamodb_on_demand_price_per_million_reads", 0.125, "USD per million read request units", _DYNAMODB_PRICING),
     _c("dynamodb_on_demand_price_per_million_writes", 0.625, "USD per million write request units", _DYNAMODB_PRICING),
     _c("sqs_standard_price_per_million_requests", 0.40, "USD per million requests", _SQS_PRICING, _NOT_REREAD),
-    _c("cognito_essentials_price_per_mau", 0.015, "USD per monthly active user above the free allowance", _COGNITO_PRICING),
+    _c(
+        "cognito_essentials_price_per_mau",
+        0.015,
+        "USD per monthly active user above the free allowance",
+        _COGNITO_PRICING,
+    ),
     _c("cognito_plus_price_per_mau", 0.020, "USD per monthly active user", _COGNITO_PRICING),
     _c("cognito_essentials_free_mau", 10_000, "monthly active users, Lite and Essentials", _COGNITO_PRICING),
     _c(
@@ -182,7 +187,10 @@ class ServerlessAssumptions:
 
 def _function_cost_per_million(ms: float, memory_mb: float) -> float:
     gb_seconds = (ms / 1000) * (memory_mb / 1024) * 1_000_000
-    return constant("lambda_price_per_million_requests").value + gb_seconds * constant("lambda_price_per_gb_second_x86").value
+    return (
+        constant("lambda_price_per_million_requests").value
+        + gb_seconds * constant("lambda_price_per_gb_second_x86").value
+    )
 
 
 def request_cost_per_million(a: ServerlessAssumptions) -> float:

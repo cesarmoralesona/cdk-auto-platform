@@ -17,7 +17,9 @@ def require_origin(api_domain: str, origin_secret: str) -> None:
     if not api_domain:
         raise ValueError("api_domain is required: the execute-api host of the API, RestApiPackage.domain_name.")
     if not origin_secret or not Token.is_unresolved(origin_secret):
-        raise ValueError("origin_secret must be a reference resolved at deploy (for example an SSM parameter value), never a literal.")
+        raise ValueError(
+            "origin_secret must be a reference resolved at deploy (for example an SSM parameter value), never a literal."
+        )
 
 
 def api_behaviour(scope: Construct, *, api_domain: str, origin_secret: str) -> cloudfront.BehaviorOptions:
@@ -50,6 +52,8 @@ def api_behaviour(scope: Construct, *, api_domain: str, origin_secret: str) -> c
         # Authorization and the API key reach the API. The Host of the viewer does not: API Gateway refuses it.
         origin_request_policy=cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
         function_associations=[
-            cloudfront.FunctionAssociation(function=name_the_caller, event_type=cloudfront.FunctionEventType.VIEWER_REQUEST)
+            cloudfront.FunctionAssociation(
+                function=name_the_caller, event_type=cloudfront.FunctionEventType.VIEWER_REQUEST
+            )
         ],
     )

@@ -23,9 +23,7 @@ tenant_example = TenantExample()
 tenant_example_playground_stack = PlaygroundStack(
     app,
     tenant_example.prod(),
-    env=Environment(
-        account=tenant_example.AWS_ACCOUNT, region=tenant_example.AWS_REGION
-    ),
+    env=Environment(account=tenant_example.AWS_ACCOUNT, region=tenant_example.AWS_REGION),
 )
 # endregion
 

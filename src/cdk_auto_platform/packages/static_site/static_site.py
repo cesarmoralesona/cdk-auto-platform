@@ -12,7 +12,11 @@ from aws_cdk import aws_route53 as route53
 from aws_cdk import aws_s3 as s3
 from constructs import Construct
 
-from cdk_auto_platform.packages.static_site.domains import add_alias_records, normalise_domain_names, require_inside_zone
+from cdk_auto_platform.packages.static_site.domains import (
+    add_alias_records,
+    normalise_domain_names,
+    require_inside_zone,
+)
 
 _SPA_ERROR_CODES = (403, 404)
 _SPA_ERROR_CACHE = Duration.seconds(10)

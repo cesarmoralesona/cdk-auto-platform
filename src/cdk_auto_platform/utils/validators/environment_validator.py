@@ -56,9 +56,7 @@ class EnvironmentValidator:
 
         file_type = PathDispatcher(absolute_patch).dispatch()
 
-        print(
-            f"\033[1;33m✨ Loading {file_type.value} Path: \033[1;33m{absolute_patch}\033[0m"
-        )
+        print(f"\033[1;33m✨ Loading {file_type.value} Path: \033[1;33m{absolute_patch}\033[0m")
         if not os.path.exists(absolute_patch):
             print(f"\033[1;31m❌ {file_type.value} not found: {absolute_patch}\033[0m")
             raise Exception(f"{file_type.value} not found: {absolute_patch}")
@@ -69,13 +67,7 @@ class EnvironmentValidator:
                 override=True,
             )
             if not dotenv_success:
-                print(
-                    f"\033[1;31m❌ Failed to load {file_type.value}: {absolute_patch}\033[0m"
-                )
-                print(
-                    f"\033[1;31m❌ Check if the {file_type.value} is empty or malformed\033[0m"
-                )
+                print(f"\033[1;31m❌ Failed to load {file_type.value}: {absolute_patch}\033[0m")
+                print(f"\033[1;31m❌ Check if the {file_type.value} is empty or malformed\033[0m")
                 raise Exception(f"Failed to load {file_type.value}: {absolute_patch}")
-        print(
-            f"\033[1;32m🟢 Loaded {file_type.value}: \033[1;33m{absolute_patch}\033[0m"
-        )
+        print(f"\033[1;32m🟢 Loaded {file_type.value}: \033[1;33m{absolute_patch}\033[0m")

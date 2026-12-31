@@ -11,7 +11,9 @@ from cdk_auto_platform.models.auth import AuthMechanism, AuthSpec, CustomAuthori
 from cdk_auto_platform.models.modules.pug_module import PugModule
 
 MAX_REASON_LENGTH = 200
-_SOURCE = re.compile(r"^(method\.request\.(header|querystring)\.[A-Za-z0-9_.\-]+|context\.[A-Za-z0-9_.\-]+|stageVariables\.[A-Za-z0-9_]+)$")
+_SOURCE = re.compile(
+    r"^(method\.request\.(header|querystring)\.[A-Za-z0-9_.\-]+|context\.[A-Za-z0-9_.\-]+|stageVariables\.[A-Za-z0-9_]+)$"
+)
 _LOGICAL_ID = re.compile(r"^[A-Za-z0-9]{1,255}$")
 _PRINTABLE_LINE = re.compile(r"^[ -~]+$")
 
@@ -21,7 +23,9 @@ def _check_sources(sources: Any) -> None:
         raise ValueError("identity_sources must be a sequence of strings, not a string")
     for source in sources:
         if not (isinstance(source, str) and _SOURCE.match(source)):
-            raise ValueError(f"identity source {source!r} must be one API Gateway expression such as 'method.request.header.Authorization'")
+            raise ValueError(
+                f"identity source {source!r} must be one API Gateway expression such as 'method.request.header.Authorization'"
+            )
 
 
 def _check_reason(reason: Optional[str]) -> None:
@@ -33,7 +37,9 @@ def _check_reason(reason: Optional[str]) -> None:
 
 
 def _check_name(name: Any) -> None:
-    if name is not None and not (isinstance(name, str) and _PRINTABLE_LINE.match(name) and name.strip() and len(name) <= 128):
+    if name is not None and not (
+        isinstance(name, str) and _PRINTABLE_LINE.match(name) and name.strip() and len(name) <= 128
+    ):
         raise ValueError(f"name must be one printable line of 1 to 128 characters, got {name!r}")
 
 
@@ -49,7 +55,9 @@ def _check_groups(auth_spec: AuthSpec, decision: CustomAuthorizerSpec) -> None:
     for group in auth_spec.groups:
         _check_group(group, decision)
     if not any(AuthMechanism.CUSTOM_AUTHORIZER in g.mechanisms for g in auth_spec.groups):
-        raise ValueError("auth_spec has no route group that uses custom-authorizer; this strategy would protect nothing")
+        raise ValueError(
+            "auth_spec has no route group that uses custom-authorizer; this strategy would protect nothing"
+        )
 
 
 def _check_group(group: RouteGroup, decision: CustomAuthorizerSpec) -> None:
@@ -58,9 +66,13 @@ def _check_group(group: RouteGroup, decision: CustomAuthorizerSpec) -> None:
     if AuthMechanism.COGNITO in group.mechanisms:
         raise ValueError(f"route group {group.name!r} uses cognito; this strategy builds only the custom authorizer")
     if group.is_metered:
-        raise ValueError(f"route group {group.name!r} uses usage-plan; metering is built by the usage plan change, not here")
+        raise ValueError(
+            f"route group {group.name!r} uses usage-plan; metering is built by the usage plan change, not here"
+        )
     if group.authorizer != decision:
-        raise ValueError(f"route group {group.name!r} declares an authorizer decision that differs from the parameters of this authorizer (TTL, fail mode, identity sources)")
+        raise ValueError(
+            f"route group {group.name!r} declares an authorizer decision that differs from the parameters of this authorizer (TTL, fail mode, identity sources)"
+        )
 
 
 def describe_fail_mode(decision: CustomAuthorizerSpec) -> str:
