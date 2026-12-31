@@ -1,0 +1,34 @@
+name: Specs
+
+# Apart from build.yml, which does not run for a pull request that only has documents, and an OpenSpec change is only documents.
+on:
+    push:
+        paths:
+            - 'openspec/**'
+            - '.github/workflows/specs.yml'
+        branches:
+            - main
+    pull_request:
+        paths:
+            - 'openspec/**'
+            - '.github/workflows/specs.yml'
+
+permissions:
+    contents: read
+
+jobs:
+    validate:
+        name: Specs are valid
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  # The last step runs a package of npm, and nothing here needs the token after this.
+                  persist-credentials: false
+
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+              with:
+                  node-version-file: .nvmrc
+
+            - run: npx --yes --ignore-scripts @fission-ai/openspec@2.3.0 validate --all
