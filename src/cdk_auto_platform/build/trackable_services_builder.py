@@ -63,7 +63,7 @@ class TrackableServicesBuilder:
 
         db_trackable_services = []
         for service, db_instance in databases.items():
-            AlarmIopsThresholds.set_threshold(tenant.rds_blueprints[service].capacity.iops)
+            iops_thresholds = AlarmIopsThresholds.set_threshold(tenant.rds_blueprints[service].capacity.iops)
 
             db_trackable_services.extend(
                 [
@@ -101,10 +101,10 @@ class TrackableServicesBuilder:
                         AlarmFreeMemoryThresholds.DANGER,
                         comparison_operator=ComparisonOperator.LESS_THAN_THRESHOLD,
                     ),
-                    TrackableService(service, db_instance.metric_read_iops(), AlarmIopsThresholds.WARNING),
-                    TrackableService(service, db_instance.metric_read_iops(), AlarmIopsThresholds.DANGER),
-                    TrackableService(service, db_instance.metric_write_iops(), AlarmIopsThresholds.WARNING),
-                    TrackableService(service, db_instance.metric_write_iops(), AlarmIopsThresholds.DANGER),
+                    TrackableService(service, db_instance.metric_read_iops(), iops_thresholds.WARNING),
+                    TrackableService(service, db_instance.metric_read_iops(), iops_thresholds.DANGER),
+                    TrackableService(service, db_instance.metric_write_iops(), iops_thresholds.WARNING),
+                    TrackableService(service, db_instance.metric_write_iops(), iops_thresholds.DANGER),
                 ]
             )
 
