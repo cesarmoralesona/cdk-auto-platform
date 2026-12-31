@@ -1,4 +1,5 @@
 """Requirements: cost lines follow the mechanism, the binding limit is named, 80 percent warns, above a limit refuses."""
+
 import pytest
 
 from cdk_auto_platform.models.limits.serverless_envelope import evaluate_envelope
@@ -48,7 +49,11 @@ def test_the_reference_profile_costs_9_73_usd_per_million_on_the_request_path():
 def test_the_reference_profile_binds_on_concurrency_before_burst_and_stays_inside_every_limit():
     e = evaluate_envelope(workload())
     assert not e.over and not e.warnings
-    assert figure(e, "lambda_concurrency").percent > figure(e, "api_gateway_burst").percent > figure(e, "api_gateway_rate").percent
+    assert (
+        figure(e, "lambda_concurrency").percent
+        > figure(e, "api_gateway_burst").percent
+        > figure(e, "api_gateway_rate").percent
+    )
 
 
 # Scenario: Custom authorizer
@@ -63,7 +68,9 @@ def test_cognito_essentials_identity_equals_the_recorded_constants():
     e = evaluate_envelope(workload(mechanism=Mechanism.COGNITO_ESSENTIALS))
     assert line(e, "cognito_identity").usd_per_month == identity_cost_per_month(ServerlessAssumptions())
     assert round(line(e, "cognito_identity").usd_per_month) == 14_850
-    assert (1_000_000 - constant("cognito_essentials_free_mau").value) * constant("cognito_essentials_price_per_mau").value == 14_850
+    assert (1_000_000 - constant("cognito_essentials_free_mau").value) * constant(
+        "cognito_essentials_price_per_mau"
+    ).value == 14_850
 
 
 def test_cognito_plus_has_no_free_allowance():
@@ -84,8 +91,14 @@ def test_a_cognito_workload_that_declares_an_authorizer_pays_for_it():
 
 def test_usage_plans_add_the_key_limits_and_no_cost_line():
     plain = evaluate_envelope(workload(mechanism=Mechanism.CUSTOM_AUTHORIZER))
-    metered = evaluate_envelope(workload(mechanism=Mechanism.CUSTOM_AUTHORIZER_USAGE_PLAN, api_keys=500, usage_plans=3, plans_per_key=2))
-    assert {f.key for f in metered.figures} - {f.key for f in plain.figures} == {"api_keys", "usage_plans", "plans_per_key"}
+    metered = evaluate_envelope(
+        workload(mechanism=Mechanism.CUSTOM_AUTHORIZER_USAGE_PLAN, api_keys=500, usage_plans=3, plans_per_key=2)
+    )
+    assert {f.key for f in metered.figures} - {f.key for f in plain.figures} == {
+        "api_keys",
+        "usage_plans",
+        "plans_per_key",
+    }
     assert [c.name for c in metered.cost_lines] == [c.name for c in plain.cost_lines]
 
 
@@ -109,7 +122,12 @@ def test_a_declared_fixed_line_enters_the_total_with_its_name():
 
 
 def test_the_total_is_the_sum_of_every_line():
-    e = evaluate_envelope(workload(mechanism=Mechanism.COGNITO_ESSENTIALS, fixed_monthly_lines=(FixedMonthlyLine("a", 1.5), FixedMonthlyLine("b", 2))))
+    e = evaluate_envelope(
+        workload(
+            mechanism=Mechanism.COGNITO_ESSENTIALS,
+            fixed_monthly_lines=(FixedMonthlyLine("a", 1.5), FixedMonthlyLine("b", 2)),
+        )
+    )
     assert e.monthly_total == pytest.approx(sum(c.usd_per_month for c in e.cost_lines))
     assert {"a", "b", "cognito_identity", "api_gateway"} <= {c.name for c in e.cost_lines}
 
@@ -122,7 +140,12 @@ def test_a_fixed_line_may_not_reuse_a_computed_line_name():
 # Requirement: the binding limit is named
 def test_every_applicable_limit_has_value_limit_percent_and_verdict():
     e = evaluate_envelope(workload())
-    assert {f.key for f in e.figures} == {"api_gateway_rate", "api_gateway_burst", "lambda_concurrency", "integration_timeout"}
+    assert {f.key for f in e.figures} == {
+        "api_gateway_rate",
+        "api_gateway_burst",
+        "lambda_concurrency",
+        "integration_timeout",
+    }
     for f in e.figures:
         assert f.declared > 0 and f.limit > 0 and f.verdict in ("ok", "warn", "over")
         assert f.percent == pytest.approx(100 * f.declared / f.limit)
@@ -130,21 +153,36 @@ def test_every_applicable_limit_has_value_limit_percent_and_verdict():
 
 
 def test_the_binding_limit_is_the_highest_percentage():
-    e = evaluate_envelope(workload(peak_requests_per_second=1_000, burst_requests_per_second=4_500, concurrency_budget=None))
+    e = evaluate_envelope(
+        workload(peak_requests_per_second=1_000, burst_requests_per_second=4_500, concurrency_budget=None)
+    )
     assert e.binding.key == "api_gateway_burst"
     assert e.binding.percent == max(f.percent for f in e.figures)
 
 
 def test_a_tie_goes_to_the_first_limit_in_the_table():
     # burst: 2,500 of 5,000; concurrency: 2,500 per second times 200 ms is 500 of 1,000. Both are 50 percent.
-    e = evaluate_envelope(workload(peak_requests_per_second=2_500, burst_requests_per_second=2_500, concurrency_budget=None, command=FunctionProfile(180, 128)))
+    e = evaluate_envelope(
+        workload(
+            peak_requests_per_second=2_500,
+            burst_requests_per_second=2_500,
+            concurrency_budget=None,
+            command=FunctionProfile(180, 128),
+        )
+    )
     assert figure(e, "api_gateway_burst").percent == figure(e, "lambda_concurrency").percent == 50
     assert e.binding.key == "api_gateway_burst"
 
 
 def test_a_profile_limit_binds_without_implying_a_number_of_users():
     slow = FunctionProfile(duration_ms=29_000, memory_mb=128)
-    e = evaluate_envelope(workload(command=slow, concurrency_budget=None, raised_limits=(RaisedLimit("lambda_concurrency", 100_000, "approved"),)))
+    e = evaluate_envelope(
+        workload(
+            command=slow,
+            concurrency_budget=None,
+            raised_limits=(RaisedLimit("lambda_concurrency", 100_000, "approved"),),
+        )
+    )
     assert figure(e, "integration_timeout").percent == pytest.approx(100)
     assert e.binding.key == "integration_timeout"
     assert e.binding_users is None and e.binding_requests_per_second is None
@@ -166,7 +204,9 @@ def test_without_a_cache_the_concurrency_counts_the_authorizer_on_every_request(
 def test_a_cached_authorizer_is_billed_only_for_its_misses():
     full = evaluate_envelope(workload())
     cached = evaluate_envelope(workload(authorizer=with_authorizer(cache_ttl_seconds=300, cache_miss_share=0.1)))
-    assert line(cached, "authorizer_function").usd_per_month == pytest.approx(line(full, "authorizer_function").usd_per_month * 0.1)
+    assert line(cached, "authorizer_function").usd_per_month == pytest.approx(
+        line(full, "authorizer_function").usd_per_month * 0.1
+    )
 
 
 def test_a_cache_ttl_above_the_maximum_is_over_the_limit():
@@ -188,7 +228,15 @@ def test_the_hottest_key_is_checked_against_one_partition():
 # Requirement: eighty percent warns
 # Scenario: At the threshold
 def test_eighty_percent_warns_and_names_the_limit():
-    e = evaluate_envelope(workload(peak_requests_per_second=4_000, burst_requests_per_second=4_000, concurrency_budget=None, command=FunctionProfile(10, 128), authorizer=with_authorizer(duration_ms=1)))
+    e = evaluate_envelope(
+        workload(
+            peak_requests_per_second=4_000,
+            burst_requests_per_second=4_000,
+            concurrency_budget=None,
+            command=FunctionProfile(10, 128),
+            authorizer=with_authorizer(duration_ms=1),
+        )
+    )
     f = figure(e, "api_gateway_burst")
     assert (f.declared, f.limit, f.percent, f.verdict) == (4_000, 5_000, 80.0, "warn")
     assert [w.key for w in e.warnings] == ["api_gateway_burst"]
@@ -196,12 +244,28 @@ def test_eighty_percent_warns_and_names_the_limit():
 
 
 def test_just_under_eighty_percent_is_ok():
-    e = evaluate_envelope(workload(peak_requests_per_second=3_999, burst_requests_per_second=3_999, concurrency_budget=None, command=FunctionProfile(10, 128), authorizer=with_authorizer(duration_ms=1)))
+    e = evaluate_envelope(
+        workload(
+            peak_requests_per_second=3_999,
+            burst_requests_per_second=3_999,
+            concurrency_budget=None,
+            command=FunctionProfile(10, 128),
+            authorizer=with_authorizer(duration_ms=1),
+        )
+    )
     assert figure(e, "api_gateway_burst").verdict == "ok" and not e.warnings
 
 
 def test_exactly_one_hundred_percent_warns_and_does_not_refuse():
-    e = evaluate_envelope(workload(peak_requests_per_second=5_000, burst_requests_per_second=5_000, concurrency_budget=None, command=FunctionProfile(10, 128), authorizer=with_authorizer(duration_ms=1)))
+    e = evaluate_envelope(
+        workload(
+            peak_requests_per_second=5_000,
+            burst_requests_per_second=5_000,
+            concurrency_budget=None,
+            command=FunctionProfile(10, 128),
+            authorizer=with_authorizer(duration_ms=1),
+        )
+    )
     assert figure(e, "api_gateway_burst").verdict == "warn" and not e.over
 
 
@@ -224,7 +288,12 @@ def test_above_a_limit_the_verdict_is_over_and_names_the_limit():
 # Scenario: Raised with a reason
 def test_a_raised_limit_replaces_the_recorded_value_and_keeps_the_reason():
     e = evaluate_envelope(
-        workload(peak_requests_per_second=5_000, burst_requests_per_second=5_000, concurrency_budget=None, raised_limits=(RaisedLimit("lambda_concurrency", 3_000, "quota case 123 approved"),))
+        workload(
+            peak_requests_per_second=5_000,
+            burst_requests_per_second=5_000,
+            concurrency_budget=None,
+            raised_limits=(RaisedLimit("lambda_concurrency", 3_000, "quota case 123 approved"),),
+        )
     )
     f = figure(e, "lambda_concurrency")
     assert f.limit == 3_000 and f.raised_reason == "quota case 123 approved"
@@ -233,7 +302,14 @@ def test_a_raised_limit_replaces_the_recorded_value_and_keeps_the_reason():
 
 
 def test_a_raised_limit_still_refuses_above_the_raised_value():
-    e = evaluate_envelope(workload(peak_requests_per_second=20_000, burst_requests_per_second=20_000, concurrency_budget=None, raised_limits=(RaisedLimit("lambda_concurrency", 3_000, "approved"),)))
+    e = evaluate_envelope(
+        workload(
+            peak_requests_per_second=20_000,
+            burst_requests_per_second=20_000,
+            concurrency_budget=None,
+            raised_limits=(RaisedLimit("lambda_concurrency", 3_000, "approved"),),
+        )
+    )
     assert "lambda_concurrency" in [f.key for f in e.over] and figure(e, "lambda_concurrency").limit == 3_000
 
 
@@ -251,7 +327,9 @@ def test_raising_one_limit_does_not_silence_another():
 def test_a_concurrency_budget_above_the_account_limit_is_refused():
     with pytest.raises(ValueError, match="concurrency_budget"):
         evaluate_envelope(workload(concurrency_budget=1_500))
-    e = evaluate_envelope(workload(concurrency_budget=1_500, raised_limits=(RaisedLimit("lambda_concurrency", 3_000, "approved"),)))
+    e = evaluate_envelope(
+        workload(concurrency_budget=1_500, raised_limits=(RaisedLimit("lambda_concurrency", 3_000, "approved"),))
+    )
     assert figure(e, "lambda_concurrency").limit == 1_500
 
 
@@ -311,7 +389,15 @@ def test_the_docs_cite_the_constant_of_every_limit_and_its_unit():
 def test_the_docs_figures_match_the_evaluation_of_the_worked_workload():
     text = docs()
     e = evaluate_envelope(workload())
-    for fragment in ("$5.20 per million", "$9.73 per million", "$973 per month", "170 of 800", "about 4,706 requests per second", "$5.98 per million", "38 percent"):
+    for fragment in (
+        "$5.20 per million",
+        "$9.73 per million",
+        "$973 per month",
+        "170 of 800",
+        "about 4,706 requests per second",
+        "$5.98 per million",
+        "38 percent",
+    ):
         assert fragment in text, fragment
     assert round(e.request_path_per_million, 2) == 9.73 and round(e.binding_requests_per_second) == 4_706
 
@@ -330,4 +416,6 @@ def test_the_library_code_names_no_product_and_declares_no_fixed_line():
 
     for module in (serverless_workload, serverless_envelope, envelope_report):
         source = Path(module.__file__).read_text().lower()
-        assert not re.search(r"\b(kinesis|config|iden-q|iden_q|xtellaris|cloudwatch|secrets manager)\b", source), module.__name__
+        assert not re.search(r"\b(kinesis|config|iden-q|iden_q|xtellaris|cloudwatch|secrets manager)\b", source), (
+            module.__name__
+        )

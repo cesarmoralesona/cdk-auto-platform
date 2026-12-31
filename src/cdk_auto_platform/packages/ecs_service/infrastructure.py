@@ -61,17 +61,13 @@ class EcsService(
         registry_credentials: Optional[ISecret] = None,
         file_system_params: Optional[FileSystemParams] = None,
     ):
-        CONSTRUCT_ID = (
-            "ecs-service" if is_unique else f"ecs-service-{service_type.value}"
-        )
+        CONSTRUCT_ID = "ecs-service" if is_unique else f"ecs-service-{service_type.value}"
         super().__init__(scope, CONSTRUCT_ID)
 
         if is_unique:
             self._build_load_balancer_logging(tenant)
 
-        self._build_service_secrets(
-            tenant, service_type, container_secret_names, is_db_secret_required
-        )
+        self._build_service_secrets(tenant, service_type, container_secret_names, is_db_secret_required)
 
         self._build_task_definition(
             tenant,

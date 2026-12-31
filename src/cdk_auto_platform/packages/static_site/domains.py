@@ -53,7 +53,9 @@ def record_id(name: str) -> str:
     return name.replace("-", "Dash").replace(".", "Dot")
 
 
-def add_alias_records(scope: Construct, zone: route53.IHostedZone, names: Iterable[str], distribution: cloudfront.IDistribution) -> None:
+def add_alias_records(
+    scope: Construct, zone: route53.IHostedZone, names: Iterable[str], distribution: cloudfront.IDistribution
+) -> None:
     """One A and one AAAA record per name, pointing at the distribution."""
     target = route53.RecordTarget.from_alias(targets.CloudFrontTarget(distribution))
     for name in names:

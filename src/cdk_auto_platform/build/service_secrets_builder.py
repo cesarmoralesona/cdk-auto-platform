@@ -4,9 +4,7 @@ from constructs import Construct
 # endregion
 
 # region: aws-cdk
-from aws_cdk import (
-    aws_secretsmanager as secretsmanager
-)
+from aws_cdk import aws_secretsmanager as secretsmanager
 # endregion
 
 # region: iden-q-auto-platform
@@ -17,15 +15,10 @@ from cdk_auto_platform.models.tenants.tenant_base import TenantBase
 
 class ServiceSecretsBuilder(Construct):
     def _build_service_secrets(
-        self,
-        tenant: TenantBase,
-        service_type: Enum,
-        secret_names: type[Enum],
-        is_db_secret_required: bool = False
+        self, tenant: TenantBase, service_type: Enum, secret_names: type[Enum], is_db_secret_required: bool = False
     ):
         SERVICE_SECRET_NAME = (
-            f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}-"
-            f"{service_type.value}-service-secret"
+            f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}-{service_type.value}-service-secret"
         )
 
         self.service_secret = secretsmanager.Secret(
@@ -36,11 +29,7 @@ class ServiceSecretsBuilder(Construct):
                 f"Secret for {tenant.company}-{tenant.product.value} {tenant.environment.value} "
                 f"{service_type.value} service secret"
             ),
-            secret_object_value=parse_secrets_from_env(
-                tenant,
-                service_type,
-                secret_names
-            )
+            secret_object_value=parse_secrets_from_env(tenant, service_type, secret_names),
         )
 
         self.service_db_secret = None
@@ -56,5 +45,5 @@ class ServiceSecretsBuilder(Construct):
                 description=(
                     f"Secret for {tenant.company}-{tenant.product.value} {tenant.environment.value} "
                     f"{service_type.value} database credentials"
-                )
+                ),
             )

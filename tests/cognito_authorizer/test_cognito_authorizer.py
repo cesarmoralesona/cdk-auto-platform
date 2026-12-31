@@ -20,7 +20,12 @@ SOURCE = "method.request.header.Authorization"
 def spec_for(pool) -> AuthSpec:
     return AuthSpec(
         groups=(
-            RouteGroup(name="people", routes=("ANY /v1/shop/orders/*", "ANY /v1/shop/billing/*"), mechanisms=(AuthMechanism.COGNITO,), user_pool=pool),
+            RouteGroup(
+                name="people",
+                routes=("ANY /v1/shop/orders/*", "ANY /v1/shop/billing/*"),
+                mechanisms=(AuthMechanism.COGNITO,),
+                user_pool=pool,
+            ),
             RouteGroup(name="open", routes=("GET /v1/shop/catalog/*",), public=True),
         )
     )
@@ -35,7 +40,11 @@ def params(pool=POOL_ID, **overrides) -> CognitoAuthorizerParams:
 @pytest.fixture
 def fn(stack) -> lambda_.Function:
     return lambda_.Function(
-        stack, "Handler", runtime=lambda_.Runtime.PYTHON_3_12, handler="index.handler", code=lambda_.Code.from_inline("def handler(e, c): return 1")
+        stack,
+        "Handler",
+        runtime=lambda_.Runtime.PYTHON_3_12,
+        handler="index.handler",
+        code=lambda_.Code.from_inline("def handler(e, c): return 1"),
     )
 
 
@@ -59,7 +68,9 @@ def resources(stack, kind):
 @pytest.mark.parametrize("missing", [None, ""])
 def test_no_pool_raises_names_the_argument_and_shows_the_call(missing):
     with pytest.raises(ValueError) as err:
-        CognitoAuthorizerParams(auth_spec=spec_for(POOL_ID), user_pool=missing, identity_source=SOURCE, cache_ttl_seconds=0)
+        CognitoAuthorizerParams(
+            auth_spec=spec_for(POOL_ID), user_pool=missing, identity_source=SOURCE, cache_ttl_seconds=0
+        )
     message = str(err.value)
     assert "user_pool" in message
     assert "CognitoAuthorizerParams(" in message
@@ -101,7 +112,8 @@ def test_a_pool_construct_synthesises_a_cognito_authorizer_bound_to_it(stack, fn
     api.enrol_feature("orders", domain="shop", commands=fn)
     template = Template.from_stack(stack)
     template.has_resource_properties(
-        "AWS::ApiGateway::Authorizer", {"Type": "COGNITO_USER_POOLS", "ProviderARNs": [{"Fn::GetAtt": [Match.string_like_regexp("Pool.*"), "Arn"]}]}
+        "AWS::ApiGateway::Authorizer",
+        {"Type": "COGNITO_USER_POOLS", "ProviderARNs": [{"Fn::GetAtt": [Match.string_like_regexp("Pool.*"), "Arn"]}]},
     )
 
 
@@ -137,7 +149,11 @@ def test_a_group_of_another_mechanism_is_refused():
 
 def test_a_metered_group_is_refused_because_this_strategy_does_not_meter():
     metered = RouteGroup(
-        name="people", routes=("ANY /v1/shop/orders/*",), mechanisms=(AuthMechanism.COGNITO, AuthMechanism.USAGE_PLAN), user_pool=POOL_ID, key_source=KeySource.HEADER
+        name="people",
+        routes=("ANY /v1/shop/orders/*",),
+        mechanisms=(AuthMechanism.COGNITO, AuthMechanism.USAGE_PLAN),
+        user_pool=POOL_ID,
+        key_source=KeySource.HEADER,
     )
     with pytest.raises(ValueError, match="people"):
         params(auth_spec=AuthSpec(groups=(metered,)))
@@ -245,7 +261,9 @@ def test_a_ttl_that_is_not_an_integer_in_range_raises(bad):
 def test_the_bounds_of_the_ttl_are_accepted_and_reach_the_template(stack, fn, ttl):
     api = build_api(stack, CognitoAuthorizerPug(stack, params(cache_ttl_seconds=ttl)))
     api.enrol_feature("orders", domain="shop", commands=fn)
-    Template.from_stack(stack).has_resource_properties("AWS::ApiGateway::Authorizer", {"AuthorizerResultTtlInSeconds": ttl})
+    Template.from_stack(stack).has_resource_properties(
+        "AWS::ApiGateway::Authorizer", {"AuthorizerResultTtlInSeconds": ttl}
+    )
 
 
 # Requirement: Notices are annotations

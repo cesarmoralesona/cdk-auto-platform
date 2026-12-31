@@ -16,11 +16,7 @@ class CodeArtifactRepository(Construct):
         **kwargs,
     ):
         super().__init__(scope, "code-artifact-repository", **kwargs)
-        REPOSITORY_NAME = (
-            f"{tenant.company}-{tenant.product.value}-"
-            f"{tenant.environment.value}-"
-            f"{repository_name}"
-        )
+        REPOSITORY_NAME = f"{tenant.company}-{tenant.product.value}-{tenant.environment.value}-{repository_name}"
 
         self.repository = codeartifact.CfnRepository(
             self,

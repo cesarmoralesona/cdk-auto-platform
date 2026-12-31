@@ -25,9 +25,7 @@ class PathConfig:
 
     @classmethod
     def get_folder_environment_config_path(cls) -> str:
-        path = os.path.join(
-            cls._REPO_ROOT, cls._DOT_ENV_FOLDER_environment_CONFIG_RELATIVE_PATH
-        )
+        path = os.path.join(cls._REPO_ROOT, cls._DOT_ENV_FOLDER_environment_CONFIG_RELATIVE_PATH)
         EnvironmentValidator.validate(path)
         return path
 
@@ -36,12 +34,8 @@ class DeploymentConfig:
     @staticmethod
     def is_first_deployment() -> bool:
         load_dotenv(PathConfig.get_central_dot_env_path())
-        is_first_deployment = (
-            os.getenv("IS_FIRST_DEPLOYMENT", "false").lower() == "true"
-        )
-        print(
-            f"\033[1;36m✨ Is First Deployment: \033[1;33m{is_first_deployment}\033[0m"
-        )
+        is_first_deployment = os.getenv("IS_FIRST_DEPLOYMENT", "false").lower() == "true"
+        print(f"\033[1;36m✨ Is First Deployment: \033[1;33m{is_first_deployment}\033[0m")
         return is_first_deployment
 
 
@@ -60,12 +54,8 @@ class SqlServerDatabaseConfig:
 
     @staticmethod
     def get_sql_express() -> rds.IEngine:
-        return rds.DatabaseInstanceEngine.sql_server_ex(
-            version=rds.SqlServerEngineVersion.VER_16_00_4095_4_V1
-        )
+        return rds.DatabaseInstanceEngine.sql_server_ex(version=rds.SqlServerEngineVersion.VER_16_00_4095_4_V1)
 
     @staticmethod
     def get_sql_web() -> rds.IEngine:
-        return rds.DatabaseInstanceEngine.sql_server_web(
-            version=rds.SqlServerEngineVersion.VER_16_00_4095_4_V1
-        )
+        return rds.DatabaseInstanceEngine.sql_server_web(version=rds.SqlServerEngineVersion.VER_16_00_4095_4_V1)

@@ -1,4 +1,5 @@
 """Requirements: An undeclared architecture is refused, and a combination the model refuses never builds anything."""
+
 from dataclasses import replace
 
 import pytest
@@ -31,7 +32,9 @@ def _nothing_was_built(app: App) -> bool:
 def test_a_blueprint_without_an_architecture_raises_and_names_the_argument():
     app = App()
     with pytest.raises(ValueError, match="architecture"):
-        ServerlessPlatformBuilder.build(app, tenant(None), api=api_options(spec_for("cognito")), auth=wiring(spec_for("cognito")))
+        ServerlessPlatformBuilder.build(
+            app, tenant(None), api=api_options(spec_for("cognito")), auth=wiring(spec_for("cognito"))
+        )
     assert _nothing_was_built(app)
 
 
@@ -41,16 +44,39 @@ def test_a_serverless_tenant_with_no_blueprint_raises_and_names_the_argument():
     legacy = _legacy_tenant()
     legacy._serverless_blueprint = None
     with pytest.raises(ValueError, match="architecture"):
-        ServerlessPlatformBuilder.build(App(), legacy, api=api_options(spec_for("cognito")), auth=wiring(spec_for("cognito")))
+        ServerlessPlatformBuilder.build(
+            App(), legacy, api=api_options(spec_for("cognito")), auth=wiring(spec_for("cognito"))
+        )
 
 
 # Scenario: Invalid combination
 @pytest.mark.parametrize(
     "build_group, rule",
     [
-        (lambda: RouteGroup(name="m", routes=("ANY /v1/shop/orders/*",), mechanisms=(AuthMechanism.USAGE_PLAN,), key_source=KeySource.HEADER), "A4"),
-        (lambda: RouteGroup(name="m", routes=("ANY /v1/shop/orders/*",), mechanisms=(AuthMechanism.COGNITO,), user_pool=""), "A3"),
-        (lambda: RouteGroup(name="m", routes=("ANY /v1/shop/orders/*",), mechanisms=(AuthMechanism.COGNITO, AuthMechanism.USAGE_PLAN), user_pool=POOL_ID), "A5"),
+        (
+            lambda: RouteGroup(
+                name="m",
+                routes=("ANY /v1/shop/orders/*",),
+                mechanisms=(AuthMechanism.USAGE_PLAN,),
+                key_source=KeySource.HEADER,
+            ),
+            "A4",
+        ),
+        (
+            lambda: RouteGroup(
+                name="m", routes=("ANY /v1/shop/orders/*",), mechanisms=(AuthMechanism.COGNITO,), user_pool=""
+            ),
+            "A3",
+        ),
+        (
+            lambda: RouteGroup(
+                name="m",
+                routes=("ANY /v1/shop/orders/*",),
+                mechanisms=(AuthMechanism.COGNITO, AuthMechanism.USAGE_PLAN),
+                user_pool=POOL_ID,
+            ),
+            "A5",
+        ),
         (
             lambda: RouteGroup(
                 name="m",
@@ -61,7 +87,12 @@ def test_a_serverless_tenant_with_no_blueprint_raises_and_names_the_argument():
             ),
             "A5",
         ),
-        (lambda: RouteGroup(name="m", routes=("ANY /v1/shop/orders/*",), mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER,)), "A6"),
+        (
+            lambda: RouteGroup(
+                name="m", routes=("ANY /v1/shop/orders/*",), mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER,)
+            ),
+            "A6",
+        ),
         (lambda: RouteGroup(name="m", routes=("ANY /v1/shop/orders/*",)), "A1"),
     ],
 )
@@ -76,7 +107,9 @@ def test_an_architecture_whose_auth_was_swapped_for_something_else_is_refused_by
     object.__setattr__(bad.serverless_blueprint.architecture, "auth", ["not", "a", "spec"])
     app = App()
     with pytest.raises(ValueError, match="AuthSpec"):
-        ServerlessPlatformBuilder.build(app, bad, api=api_options(spec_for("cognito")), auth=wiring(spec_for("cognito")))
+        ServerlessPlatformBuilder.build(
+            app, bad, api=api_options(spec_for("cognito")), auth=wiring(spec_for("cognito"))
+        )
     assert _nothing_was_built(app)
 
 
@@ -157,7 +190,13 @@ def test_a_failure_while_wiring_removes_the_stacks_it_had_added():
 
 def test_an_identity_source_the_pug_refuses_leaves_nothing_in_the_app():
     app = App()
-    spec = AuthSpec(groups=(replace(group_named("custom-authorizer"), authorizer=replace(DECISION, identity_sources=("Authorization",))),))
+    spec = AuthSpec(
+        groups=(
+            replace(
+                group_named("custom-authorizer"), authorizer=replace(DECISION, identity_sources=("Authorization",))
+            ),
+        )
+    )
     with pytest.raises(ValueError, match="identity source"):
         build(app, "synchronous", spec)
     assert _nothing_was_built(app)
@@ -177,13 +216,17 @@ def test_a_style_set_after_construction_is_revalidated_not_trusted():
 
     swapped = make_tenant("event_driven")
     object.__setattr__(swapped.serverless_blueprint.architecture, "style", "event_driven")  # a string, not the enum
-    platform = ServerlessPlatformBuilder.build(App(), swapped, api=api_options(spec_for("cognito")), auth=wiring(spec_for("cognito")))
+    platform = ServerlessPlatformBuilder.build(
+        App(), swapped, api=api_options(spec_for("cognito")), auth=wiring(spec_for("cognito"))
+    )
     from cdk_auto_platform.models.stacks.serverless_concern import ServerlessConcern
 
     assert ServerlessConcern.MESSAGING in platform.stacks  # a raw string must not silently drop the messaging stack
     object.__setattr__(swapped.serverless_blueprint.architecture, "style", "bogus")
     with pytest.raises(ValueError, match="style"):
-        ServerlessPlatformBuilder.build(App(), swapped, api=api_options(spec_for("cognito")), auth=wiring(spec_for("cognito")))
+        ServerlessPlatformBuilder.build(
+            App(), swapped, api=api_options(spec_for("cognito")), auth=wiring(spec_for("cognito"))
+        )
 
 
 def test_a_route_group_mutated_after_construction_is_revalidated_and_never_deploys_open():
@@ -192,7 +235,9 @@ def test_a_route_group_mutated_after_construction_is_revalidated_and_never_deplo
     object.__setattr__(group, "mechanisms", ())
     app = App()
     with pytest.raises(ValueError, match="A1"):
-        ServerlessPlatformBuilder.build(app, swapped, api=api_options(spec_for("cognito")), auth=wiring(spec_for("cognito")))
+        ServerlessPlatformBuilder.build(
+            app, swapped, api=api_options(spec_for("cognito")), auth=wiring(spec_for("cognito"))
+        )
     assert _nothing_was_built(app)
 
 

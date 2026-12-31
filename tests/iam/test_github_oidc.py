@@ -23,7 +23,9 @@ def synth(**kwargs) -> dict:
 
 
 def trust_condition(template: dict) -> dict:
-    roles = [r for r in template["Resources"].values() if r["Type"] == "AWS::IAM::Role" and "RoleName" in r["Properties"]]
+    roles = [
+        r for r in template["Resources"].values() if r["Type"] == "AWS::IAM::Role" and "RoleName" in r["Properties"]
+    ]
     assert len(roles) == 1
     return roles[0]["Properties"]["AssumeRolePolicyDocument"]["Statement"][0]["Condition"]
 
@@ -70,7 +72,22 @@ def test_empty_list_raises():
 
 
 # Scenario: wildcard and malformed entries
-@pytest.mark.parametrize("bad", ["*", "acme/*", "*/app", "acme/ap?p", "acme", "acme/app/extra", "", " acme/app", "acme/app:*", "repo:acme/app", "acme/app\n"])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "*",
+        "acme/*",
+        "*/app",
+        "acme/ap?p",
+        "acme",
+        "acme/app/extra",
+        "",
+        " acme/app",
+        "acme/app:*",
+        "repo:acme/app",
+        "acme/app\n",
+    ],
+)
 def test_wildcards_and_malformed_entries_raise(bad):
     with pytest.raises(ValueError):
         synth(repositories=[bad])

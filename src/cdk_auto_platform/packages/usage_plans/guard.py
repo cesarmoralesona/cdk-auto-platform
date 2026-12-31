@@ -40,9 +40,13 @@ class NoKeyInTemplateGuard:
 
     def visit(self, node: IConstruct) -> None:
         if isinstance(node, apigw.CfnApiKey) and node.value is not None:
-            raise ValueError(f"{node.node.path} sets a key value. A key value would live in the template and in version control; create keys at runtime and never accept a key value as a parameter.")
+            raise ValueError(
+                f"{node.node.path} sets a key value. A key value would live in the template and in version control; create keys at runtime and never accept a key value as a parameter."
+            )
         if isinstance(node, apigw.CfnUsagePlanKey) and self._is_ours(node):
-            raise ValueError(f"{node.node.path} attaches a key to a usage plan of this API in the template. Keys are issued at runtime with grant_manage_keys, never created by the stack.")
+            raise ValueError(
+                f"{node.node.path} attaches a key to a usage plan of this API in the template. Keys are issued at runtime with grant_manage_keys, never created by the stack."
+            )
 
     def _is_ours(self, node: apigw.CfnUsagePlanKey) -> bool:
         stack = Stack.of(node)

@@ -64,19 +64,13 @@ class EcsScheduledFargateTaskPug(PugModule[ecs_patterns.ScheduledFargateTask]):
             scope,
             ECS_SCHEDULED_TASK_NAME,
             rule_name=ECS_SCHEDULED_TASK_NAME,
-            schedule=appscaling.Schedule.expression(
-                tenant.ecs_fargate_blueprints[params.service_type].schedule
-            ),
+            schedule=appscaling.Schedule.expression(tenant.ecs_fargate_blueprints[params.service_type].schedule),
             cluster=params.cluster,
-            desired_task_count=tenant.ecs_fargate_blueprints[
-                params.service_type
-            ].desired_task_count,
+            desired_task_count=tenant.ecs_fargate_blueprints[params.service_type].desired_task_count,
             platform_version=ecs.FargatePlatformVersion.LATEST,
             subnet_selection=ec2.SubnetSelection(subnet_type=params.subnet_type),
             propagate_tags=ecs.PropagatedTagSource.TASK_DEFINITION,
-            scheduled_fargate_task_definition_options={
-                "task_definition": params.task_definition
-            },
+            scheduled_fargate_task_definition_options={"task_definition": params.task_definition},
         )
 
         super().__init__(scheduled_task)

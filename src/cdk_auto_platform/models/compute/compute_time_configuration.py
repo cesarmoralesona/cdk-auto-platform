@@ -56,14 +56,10 @@ class ComputeTimeConfiguration(BaseModel):
     )
 
     # health path
-    health_path: Optional[str] = Field(
-        default="/health", description="Health path for health checks"
-    )
+    health_path: Optional[str] = Field(default="/health", description="Health path for health checks")
 
     # healthy_http_codes
-    healthy_http_codes: Optional[str] = Field(
-        default="200", description="Healthy HTTP codes for health checks"
-    )
+    healthy_http_codes: Optional[str] = Field(default="200", description="Healthy HTTP codes for health checks")
 
     # unhealthy_threshold_count and healthy_threshold_count
     unhealthy_threshold_count: Optional[int] = Field(
@@ -100,24 +96,16 @@ class ComputeTimeConfiguration(BaseModel):
 
     @property
     def db_command_timeout(self):
-        return self._get_timeout_duration(
-            self.db_command_timeout_seconds, "db_command_timeout_seconds"
-        )
+        return self._get_timeout_duration(self.db_command_timeout_seconds, "db_command_timeout_seconds")
 
     @property
     def load_balancer_timeout(self):
-        return self._get_timeout_duration(
-            self.load_balancer_timeout_seconds, "load_balancer_timeout_seconds"
-        )
+        return self._get_timeout_duration(self.load_balancer_timeout_seconds, "load_balancer_timeout_seconds")
 
     @property
     def health_check_interval(self):
-        return self._get_timeout_duration(
-            self.health_check_interval_seconds, "health_check_interval_seconds"
-        )
+        return self._get_timeout_duration(self.health_check_interval_seconds, "health_check_interval_seconds")
 
     @property
     def health_check_timeout(self):
-        return self._get_timeout_duration(
-            self.health_check_timeout_seconds, "health_check_timeout_seconds"
-        )
+        return self._get_timeout_duration(self.health_check_timeout_seconds, "health_check_timeout_seconds")

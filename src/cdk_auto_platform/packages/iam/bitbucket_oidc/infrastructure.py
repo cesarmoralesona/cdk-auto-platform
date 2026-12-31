@@ -13,7 +13,6 @@ class BitBucketOidcParams:
 
 
 class BitBucketOidc(Construct):
-
     def __init__(self, scope: Construct, params: BitBucketOidcParams, **kwargs):
         construct_id = f"{params.workspace}-bitbucket-oidc"
         BITBUCKET_URL = f"https://api.bitbucket.org/2.0/workspaces/{params.workspace}/pipelines-config/identity/oidc"  # noqa
@@ -45,9 +44,7 @@ class BitBucketOidc(Construct):
             description=("IAM Role for BitBucket Pipelines from any"),
         )
 
-        role.add_managed_policy(
-            iam.ManagedPolicy.from_aws_managed_policy_name("AmazonSSMFullAccess")
-        )
+        role.add_managed_policy(iam.ManagedPolicy.from_aws_managed_policy_name("AmazonSSMFullAccess"))
 
         ECS_DEPLOY_PERMISSIONS_POLICY_NAME = "ecs-deploy-permissions-policy"
         account_arn = f"arn:aws:ecs:{Aws.REGION}:{Aws.ACCOUNT_ID}"
@@ -59,9 +56,7 @@ class BitBucketOidc(Construct):
             roles=[role],
             document=iam.PolicyDocument(
                 statements=[
-                    iam.PolicyStatement(
-                        actions=["ecs:ListTaskDefinitions"], resources=["*"]
-                    ),
+                    iam.PolicyStatement(actions=["ecs:ListTaskDefinitions"], resources=["*"]),
                     iam.PolicyStatement(
                         actions=[
                             "ecs:UpdateService",
@@ -75,25 +70,17 @@ class BitBucketOidc(Construct):
                             "ecs:ListTaskDefinitions",
                         ],
                         resources=[
-                            (
-                                f"{account_arn}:service"
-                                "/*-*-ecs-cluster"
-                                "/*-*-*-container-service"
-                            ),
-                            (f"{account_arn}:cluster" "/*-*-ecs-cluster"),
+                            (f"{account_arn}:service/*-*-ecs-cluster/*-*-*-container-service"),
+                            (f"{account_arn}:cluster/*-*-ecs-cluster"),
                             (f"{account_arn}:task-definition/*"),
                         ],
                     ),
-                    iam.PolicyStatement(
-                        actions=["ecr:GetAuthorizationToken"], resources=["*"]
-                    ),
+                    iam.PolicyStatement(actions=["ecr:GetAuthorizationToken"], resources=["*"]),
                     iam.PolicyStatement(
                         actions=[
                             "ecr:*",
                         ],
-                        resources=[
-                            f"arn:aws:ecr:{Aws.REGION}:{Aws.ACCOUNT_ID}:repository/*"
-                        ],
+                        resources=[f"arn:aws:ecr:{Aws.REGION}:{Aws.ACCOUNT_ID}:repository/*"],
                     ),
                 ]
             ),

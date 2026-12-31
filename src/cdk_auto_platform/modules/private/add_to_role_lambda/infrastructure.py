@@ -29,11 +29,7 @@ class AddToRoleLambdaParams:
 
     @property
     def all_actions(self) -> list[str]:
-        return [
-            action
-            for permission_action in self._permission_actions
-            for action in permission_action.actions
-        ]
+        return [action for permission_action in self._permission_actions for action in permission_action.actions]
 
     def _validate_objective(self) -> None:
         # not should contain any special characters more than -
@@ -47,9 +43,7 @@ class AddToRoleLambdaParams:
 class AddToRoleLambdaPug(PugModule[_lambda.IFunction]):
     def __init__(self, params: AddToRoleLambdaParams):
         params.lambda_function.add_to_role_policy(
-            statement=iam.PolicyStatement(
-                actions=params.all_actions, resources=params.arn_resources
-            )
+            statement=iam.PolicyStatement(actions=params.all_actions, resources=params.arn_resources)
         )
 
         assert isinstance(params.lambda_function, RuntimeIFunction)

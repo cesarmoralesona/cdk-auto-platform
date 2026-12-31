@@ -16,7 +16,12 @@ def all_valid_combinations(user_pool: Any, authorizer: CustomAuthorizerSpec) -> 
         ("cognito+usage-plan-header", (AuthMechanism.COGNITO, plan), False, KeySource.HEADER),
         ("custom-authorizer", (AuthMechanism.CUSTOM_AUTHORIZER,), False, None),
         ("custom-authorizer+usage-plan-header", (AuthMechanism.CUSTOM_AUTHORIZER, plan), False, KeySource.HEADER),
-        ("custom-authorizer+usage-plan-authorizer", (AuthMechanism.CUSTOM_AUTHORIZER, plan), False, KeySource.AUTHORIZER),
+        (
+            "custom-authorizer+usage-plan-authorizer",
+            (AuthMechanism.CUSTOM_AUTHORIZER, plan),
+            False,
+            KeySource.AUTHORIZER,
+        ),
         ("public", (), False, None),
         ("public+usage-plan-header", (plan,), True, KeySource.HEADER),
     ]

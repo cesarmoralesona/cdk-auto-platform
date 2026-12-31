@@ -56,7 +56,9 @@ def test_constant_names_are_unique():
 
 @pytest.mark.parametrize("field", ["unit", "source_url"])
 def test_constant_without_source_or_unit_raises_and_names_it(field):
-    kwargs = dict(name="orphan_price", value=1, unit="USD", source_url="https://example.com", read_on=date(2026, 12, 10))
+    kwargs = dict(
+        name="orphan_price", value=1, unit="USD", source_url="https://example.com", read_on=date(2026, 12, 10)
+    )
     kwargs[field] = ""
     with pytest.raises(ValueError, match="orphan_price"):
         LimitConstant(**kwargs)
@@ -185,4 +187,7 @@ def test_carried_constants_are_unverified_and_named_in_the_report():
 def test_the_read_label_is_the_oldest_verified_date_not_the_newest():
     from cdk_auto_platform.packages.serverless_limits import report as module
 
-    assert f"re-read {min(c.read_on for c in SERVERLESS_LIMIT_CONSTANTS if c.verified).isoformat()}" in module._read_label()
+    assert (
+        f"re-read {min(c.read_on for c in SERVERLESS_LIMIT_CONSTANTS if c.verified).isoformat()}"
+        in module._read_label()
+    )

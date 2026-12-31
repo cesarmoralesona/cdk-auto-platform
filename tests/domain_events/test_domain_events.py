@@ -235,8 +235,12 @@ def test_a_given_key_encrypts_both_queues_and_the_function_may_only_decrypt():
 def test_package_level_key_is_the_default_and_a_consumer_key_wins():
     stack = new_stack()
     default_key, own_key = kms.Key(stack, "Default"), kms.Key(stack, "Own")
-    build(stack, consumer("billing"), consumer("shipping", event_types=("s",), encryption_key=own_key),
-          encryption_key=default_key)
+    build(
+        stack,
+        consumer("billing"),
+        consumer("shipping", event_types=("s",), encryption_key=own_key),
+        encryption_key=default_key,
+    )
     t = template(stack)
     used = {json.dumps(q["Properties"]["KmsMasterKeyId"], sort_keys=True) for q in queues(t).values()}
     assert len(used) == 2
@@ -404,7 +408,9 @@ def test_nothing_grants_publish_to_the_topic():
     build(stack, consumer(function=function(stack)))
     t = template(stack)
     statements = [
-        s for p in t.find_resources("AWS::SNS::TopicPolicy").values() for s in p["Properties"]["PolicyDocument"]["Statement"]
+        s
+        for p in t.find_resources("AWS::SNS::TopicPolicy").values()
+        for s in p["Properties"]["PolicyDocument"]["Statement"]
     ]
     assert statements and all(s["Effect"] == "Deny" for s in statements)
     assert not any(a.startswith("sns:") for a in function_actions(t))
@@ -467,7 +473,9 @@ def test_the_key_policy_lets_sns_use_the_key_only_for_this_account_and_two_actio
     build(stack, consumer("billing", encryption_key=key), consumer("shipping", event_types=("s",), encryption_key=key))
     (key_resource,) = template(stack).find_resources("AWS::KMS::Key").values()
     sns_statements = [
-        s for s in key_resource["Properties"]["KeyPolicy"]["Statement"] if s["Principal"] == {"Service": "sns.amazonaws.com"}
+        s
+        for s in key_resource["Properties"]["KeyPolicy"]["Statement"]
+        if s["Principal"] == {"Service": "sns.amazonaws.com"}
     ]
     assert sns_statements  # identical statements of two consumers collapse into one
     for statement in sns_statements:

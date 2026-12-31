@@ -25,7 +25,9 @@ def _single_key_source(metered: list) -> KeySource:
     sources = {g.key_source for g in metered}
     if len(sources) > 1:
         detail = ", ".join(f"{g.name!r} uses {g.key_source.name}" for g in metered)
-        raise ValueError(f"an API has one key source for all its metered groups ({detail}); use the same key source on every metered group, or split the APIs")
+        raise ValueError(
+            f"an API has one key source for all its metered groups ({detail}); use the same key source on every metered group, or split the APIs"
+        )
     return sources.pop()
 
 
@@ -50,14 +52,18 @@ class MeteredAuthorization:
         if not isinstance(auth_spec, AuthSpec):
             raise ValueError("auth_spec must be an AuthSpec")
         if not (hasattr(inner, "method_options") and isinstance(getattr(inner, "auth_spec", None), AuthSpec)):
-            raise ValueError("inner must be the authenticator strategy (Cognito or request authorizer) built from unmetered_spec(auth_spec)")
+            raise ValueError(
+                "inner must be the authenticator strategy (Cognito or request authorizer) built from unmetered_spec(auth_spec)"
+            )
         metered = [g for g in auth_spec.groups if g.is_metered]
         if not metered:
             raise ValueError("auth_spec has no metered route group (usage-plan); a usage plan would limit nothing")
         self.key_source = _single_key_source(metered)
         _check_authorizer_pairing(inner, self.key_source, metered)
         if tuple(inner.auth_spec.groups) != tuple(unmetered_spec(auth_spec).groups):
-            raise ValueError("the authenticator strategy was not built from the same groups as auth_spec; build it from unmetered_spec(auth_spec)")
+            raise ValueError(
+                "the authenticator strategy was not built from the same groups as auth_spec; build it from unmetered_spec(auth_spec)"
+            )
         self.auth_spec = auth_spec
         self.authorizer: Optional[Any] = inner.authorizer
         self._inner = inner
@@ -73,5 +79,7 @@ class MeteredAuthorization:
     def claim(self, owner: Any) -> None:
         """One usage plan package per API: a second one would attach a second set of plans to the same stage."""
         if self._owner is not None:
-            raise ValueError("this API already has its usage plans; build one UsagePlans per API and put every tier in it")
+            raise ValueError(
+                "this API already has its usage plans; build one UsagePlans per API and put every tier in it"
+            )
         self._owner = owner

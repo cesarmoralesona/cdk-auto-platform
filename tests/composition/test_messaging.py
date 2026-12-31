@@ -1,4 +1,5 @@
 """Requirement: Messaging follows the style."""
+
 import pytest
 from aws_cdk.assertions import Template
 

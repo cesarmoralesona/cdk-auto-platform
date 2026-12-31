@@ -27,10 +27,6 @@ class OneTimeEc2ConfigStack(Stack):
 
         super().__init__(scope, stack_id, termination_protection=True, **kwargs)
 
-        self.windows_key_pair = InstanceKeyPair(
-            self, stack_id, operating_system=OperatingSystem.WINDOWS
-        )
+        self.windows_key_pair = InstanceKeyPair(self, stack_id, operating_system=OperatingSystem.WINDOWS)
 
-        self.linux_key_pair = InstanceKeyPair(
-            self, stack_id, operating_system=OperatingSystem.LINUX
-        )
+        self.linux_key_pair = InstanceKeyPair(self, stack_id, operating_system=OperatingSystem.LINUX)

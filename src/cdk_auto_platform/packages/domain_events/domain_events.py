@@ -64,7 +64,9 @@ def _validate(
     if display_name is not None and (not isinstance(display_name, str) or not display_name.strip()):
         raise ValueError(f"display_name must be a non blank string when given, got {display_name!r}.")
     if not isinstance(attribute, str) or not attribute.strip():
-        raise ValueError("event_type_attribute must be the non blank name of the message attribute that carries the event type.")
+        raise ValueError(
+            "event_type_attribute must be the non blank name of the message attribute that carries the event type."
+        )
     if not consumers and not allow_no_consumers:
         raise ValueError(
             "Declare at least one consumer: a topic with no queue delivers to nobody. "
@@ -160,11 +162,17 @@ class DomainEvents(Construct):
     ) -> None:
         super().__init__(scope, construct_id)
         path_mode = coerce_enum(
-            "DomainEvents", DomainEventsConstructPath, "construct_path", construct_path,
+            "DomainEvents",
+            DomainEventsConstructPath,
+            "construct_path",
+            construct_path,
             "'nested' keeps the 2.5.0 paths, 'hand_built' reports the resources without the id of the DomainEvents.",
         )
         self._poller_grant = coerce_enum(
-            "DomainEvents", DomainEventsPollerGrant, "poller_grant", poller_grant,
+            "DomainEvents",
+            DomainEventsPollerGrant,
+            "poller_grant",
+            poller_grant,
             "'narrow' grants three actions, 'cdk_consume_messages' what queue.grant_consume_messages renders.",
         )
         flags = {"tls_only_policies": tls_only_policies, "sqs_managed_encryption": sqs_managed_encryption}
@@ -217,7 +225,9 @@ class DomainEvents(Construct):
             protocol=sns.SubscriptionProtocol.SQS,
             endpoint=queue.queue_arn,
             raw_message_delivery=spec.raw_message_delivery,
-            filter_policy={self.event_type_attribute: sns.SubscriptionFilter.string_filter(allowlist=list(spec.event_types))},
+            filter_policy={
+                self.event_type_attribute: sns.SubscriptionFilter.string_filter(allowlist=list(spec.event_types))
+            },
         )
         queue.add_to_resource_policy(
             iam.PolicyStatement(

@@ -6,7 +6,11 @@ from aws_cdk import aws_cloudfront as cloudfront
 from aws_cdk import aws_route53 as route53
 from constructs import Construct
 
-from cdk_auto_platform.packages.static_site.domains import add_alias_records, normalise_domain_names, require_inside_zone
+from cdk_auto_platform.packages.static_site.domains import (
+    add_alias_records,
+    normalise_domain_names,
+    require_inside_zone,
+)
 from cdk_auto_platform.packages.web_address.api_behaviour import api_behaviour, require_origin
 
 

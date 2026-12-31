@@ -38,7 +38,9 @@ def _imported(stack: Stack, name: str, *, literal: bool = False, skip_permission
         arn = f"arn:aws:lambda:eu-west-1:111111111111:function:{name}"
     else:
         arn = ssm.StringParameter.value_for_string_parameter(stack, f"/product/{name}/arn")
-    return lambda_.Function.from_function_attributes(stack, f"imported-{name}", function_arn=arn, skip_permissions=skip_permissions)
+    return lambda_.Function.from_function_attributes(
+        stack, f"imported-{name}", function_arn=arn, skip_permissions=skip_permissions
+    )
 
 
 def _spec() -> AuthSpec:
@@ -69,7 +71,9 @@ def _api(stack: Stack, mode: str, make=_imported) -> RestApiPackage:
         allow_origin="https://app.example.com",
         invoke_permissions=mode,
     )
-    api.enrol_feature("orders", domain="shop", commands=make(stack, "orders-commands"), queries=make(stack, "orders-queries"))
+    api.enrol_feature(
+        "orders", domain="shop", commands=make(stack, "orders-commands"), queries=make(stack, "orders-queries")
+    )
     api.enrol_feature("billing", domain="shop", commands=make(stack, "billing-commands"))
     return api
 
@@ -145,10 +149,17 @@ def test_the_authorizer_properties_equal_those_of_a_hand_built_request_authorize
     _api(library, "per_route")
     handler = _imported(reference, "authorizer")
     authorizer = apigw.RequestAuthorizer(
-        reference, "Auth", handler=handler, identity_sources=[], results_cache_ttl=Duration.seconds(0), authorizer_name=AUTHORIZER_NAME
+        reference,
+        "Auth",
+        handler=handler,
+        identity_sources=[],
+        results_cache_ttl=Duration.seconds(0),
+        authorizer_name=AUTHORIZER_NAME,
     )
     api = apigw.RestApi(reference, "Api", deploy=False)
-    api.root.add_method("GET", apigw.MockIntegration(), authorizer=authorizer, authorization_type=apigw.AuthorizationType.CUSTOM)
+    api.root.add_method(
+        "GET", apigw.MockIntegration(), authorizer=authorizer, authorization_type=apigw.AuthorizationType.CUSTOM
+    )
     built = {k: v for k, v in _authorizer(library)["Properties"].items() if k != "RestApiId"}
     expected = {k: v for k, v in _authorizer(reference)["Properties"].items() if k != "RestApiId"}
     assert built == expected

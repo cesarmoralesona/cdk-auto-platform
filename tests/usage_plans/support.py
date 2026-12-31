@@ -1,4 +1,5 @@
 """Builders shared by the usage plan tests: one metered API, one open group, an authorizer, and the plans."""
+
 import re
 from dataclasses import dataclass
 from collections.abc import Sequence
@@ -40,11 +41,17 @@ def new_stack() -> Stack:
 
 def function(stack: Stack, name: str) -> lambda_.Function:
     return lambda_.Function(
-        stack, name, runtime=lambda_.Runtime.PYTHON_3_12, handler="index.handler", code=lambda_.Code.from_inline("def handler(e, c): return 1")
+        stack,
+        name,
+        runtime=lambda_.Runtime.PYTHON_3_12,
+        handler="index.handler",
+        code=lambda_.Code.from_inline("def handler(e, c): return 1"),
     )
 
 
-def metered_group(source: KeySource = KeySource.AUTHORIZER, name: str = "partners", routes: Sequence[str] = ("ANY /v1/shop/orders/*",)) -> RouteGroup:
+def metered_group(
+    source: KeySource = KeySource.AUTHORIZER, name: str = "partners", routes: Sequence[str] = ("ANY /v1/shop/orders/*",)
+) -> RouteGroup:
     return RouteGroup(
         name=name,
         routes=tuple(routes),
@@ -60,12 +67,19 @@ def open_group() -> RouteGroup:
 
 def abuse_group() -> RouteGroup:
     return RouteGroup(
-        name="abuse", routes=("GET /v1/shop/search/*",), mechanisms=(AuthMechanism.USAGE_PLAN,), public=True, abuse_protection=True, key_source=KeySource.HEADER
+        name="abuse",
+        routes=("GET /v1/shop/search/*",),
+        mechanisms=(AuthMechanism.USAGE_PLAN,),
+        public=True,
+        abuse_protection=True,
+        key_source=KeySource.HEADER,
     )
 
 
 def lambda_authorizer(stack: Stack, spec: AuthSpec) -> LambdaAuthorizerPug:
-    return LambdaAuthorizerPug(stack, LambdaAuthorizerParams(function=function(stack, "AuthFn"), auth_spec=unmetered_spec(spec), **DECISION))
+    return LambdaAuthorizerPug(
+        stack, LambdaAuthorizerParams(function=function(stack, "AuthFn"), auth_spec=unmetered_spec(spec), **DECISION)
+    )
 
 
 @dataclass
@@ -98,7 +112,9 @@ def build(
         public_queries=[f"shop/{name}" for name in public_queries],
     )
     for feature in features:
-        api.enrol_feature(feature, domain="shop", commands=function(stack, f"C{feature}"), queries=function(stack, f"Q{feature}"))
+        api.enrol_feature(
+            feature, domain="shop", commands=function(stack, f"C{feature}"), queries=function(stack, f"Q{feature}")
+        )
     for feature in public_queries:
         api.enrol_feature(feature, domain="shop", queries=function(stack, f"Q{feature}"))
     return Built(stack=stack, api=api, plans=UsagePlans(stack, "Plans", api=api, tiers=tiers), strategy=strategy)
@@ -125,5 +141,10 @@ def leaf_strings(node: Any):
 def cognito_pug(stack: Stack, spec: AuthSpec) -> CognitoAuthorizerPug:
     return CognitoAuthorizerPug(
         stack,
-        CognitoAuthorizerParams(auth_spec=unmetered_spec(spec), user_pool=POOL_ID, identity_source="method.request.header.Authorization", cache_ttl_seconds=0),
+        CognitoAuthorizerParams(
+            auth_spec=unmetered_spec(spec),
+            user_pool=POOL_ID,
+            identity_source="method.request.header.Authorization",
+            cache_ttl_seconds=0,
+        ),
     )

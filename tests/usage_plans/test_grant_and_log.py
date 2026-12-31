@@ -114,7 +114,13 @@ class TestKeyUsageLogFormat:
         group = logs.LogGroup(built.stack, "AccessLog")
         built.plans.log_key_usage(apigw.LogGroupLogDestination(group))
         built.template().has_resource_properties(
-            "AWS::ApiGateway::Stage", {"AccessLogSetting": {"DestinationArn": Match.any_value(), "Format": Match.string_like_regexp(r".*apiKeyId.*")}}
+            "AWS::ApiGateway::Stage",
+            {
+                "AccessLogSetting": {
+                    "DestinationArn": Match.any_value(),
+                    "Format": Match.string_like_regexp(r".*apiKeyId.*"),
+                }
+            },
         )
 
     def test_a_destination_is_required(self):

@@ -34,7 +34,12 @@ def _spec(**kw) -> AuthSpec:
     authorizer = CustomAuthorizerSpec(**{"cache_ttl_seconds": 0, "fail_mode": "closed", **kw})
     return AuthSpec(
         groups=(
-            RouteGroup(name="people", routes=tuple(f"ANY /v1/shop/f{i}/*" for i in range(12)), mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER,), authorizer=authorizer),
+            RouteGroup(
+                name="people",
+                routes=tuple(f"ANY /v1/shop/f{i}/*" for i in range(12)),
+                mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER,),
+                authorizer=authorizer,
+            ),
             RouteGroup(name="open", routes=("GET /v1/shop/catalog/*",), public=True),
         )
     )
@@ -42,7 +47,13 @@ def _spec(**kw) -> AuthSpec:
 
 def _pug(logical_id=None, name=None, **decision) -> LambdaAuthorizerPug:
     stack = _stack()
-    params = LambdaAuthorizerParams(function=_fn(stack), auth_spec=_spec(**decision), logical_id=logical_id, name=name, **{"cache_ttl_seconds": 0, "fail_mode": "closed", **decision})
+    params = LambdaAuthorizerParams(
+        function=_fn(stack),
+        auth_spec=_spec(**decision),
+        logical_id=logical_id,
+        name=name,
+        **{"cache_ttl_seconds": 0, "fail_mode": "closed", **decision},
+    )
     return LambdaAuthorizerPug(stack, params)
 
 
@@ -62,8 +73,13 @@ def _props(pug: LambdaAuthorizerPug) -> dict:
 def _api(pug: LambdaAuthorizerPug, features: int = 1) -> Stack:
     stack = Stack.of(pug.authorizer)
     api = RestApiPackage(
-        stack, "Rest", stage_name="prod", stage_throttle=Throttle(rate_limit=10, burst_limit=20),
-        authorization=pug, allow_origin="https://app.example.com", public_queries=["shop/catalog"],
+        stack,
+        "Rest",
+        stage_name="prod",
+        stage_throttle=Throttle(rate_limit=10, burst_limit=20),
+        authorization=pug,
+        allow_origin="https://app.example.com",
+        public_queries=["shop/catalog"],
     )
     api.enrol_feature("catalog", domain="shop", queries=_fn(stack, "CatalogQuery"))
     for i in range(features):
@@ -99,7 +115,16 @@ class TestCacheAndIdentitySources:
         props = _props(_pug(cache_ttl_seconds=3600, identity_sources=(HEADER,)))
         assert props["AuthorizerResultTtlInSeconds"] == 3600
 
-    @pytest.mark.parametrize("source", ["Authorization", "method.request.header.A,method.request.header.B", "", " method.request.header.A", "method.request.header.A\n"])
+    @pytest.mark.parametrize(
+        "source",
+        [
+            "Authorization",
+            "method.request.header.A,method.request.header.B",
+            "",
+            " method.request.header.A",
+            "method.request.header.A\n",
+        ],
+    )
     def test_identity_source_must_be_one_api_gateway_expression(self, source):
         _refused("identity source", cache_ttl_seconds=300, fail_mode="closed", identity_sources=(source,))
 
@@ -167,7 +192,8 @@ class TestInvokePermission:
     def test_methods_use_the_custom_authorizer(self):
         stack = _api(_pug(), features=2)
         Template.from_stack(stack).has_resource_properties(
-            "AWS::ApiGateway::Method", Match.object_like({"AuthorizationType": "CUSTOM", "AuthorizerId": Match.any_value()})
+            "AWS::ApiGateway::Method",
+            Match.object_like({"AuthorizationType": "CUSTOM", "AuthorizerId": Match.any_value()}),
         )
 
 
@@ -209,7 +235,12 @@ class TestStrategyContract:
         pug = _pug()
         with pytest.raises(ValueError, match="public"):
             pug.method_options(pug.auth_spec.groups[1])
-        stranger = RouteGroup(name="people", routes=("ANY /other/*",), mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER,), authorizer=CustomAuthorizerSpec(cache_ttl_seconds=0, fail_mode="closed"))
+        stranger = RouteGroup(
+            name="people",
+            routes=("ANY /other/*",),
+            mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER,),
+            authorizer=CustomAuthorizerSpec(cache_ttl_seconds=0, fail_mode="closed"),
+        )
         with pytest.raises(ValueError, match="not part of"):
             pug.method_options(stranger)
 
@@ -217,7 +248,13 @@ class TestStrategyContract:
         _refused("differs", cache_ttl_seconds=0, fail_mode="open", open_reason="r", open_bound_seconds=5)
 
     def test_a_spec_with_a_cognito_group_is_refused(self):
-        spec = AuthSpec(groups=(RouteGroup(name="people", routes=("ANY /a/*",), mechanisms=(AuthMechanism.COGNITO,), user_pool="pool-1"),))
+        spec = AuthSpec(
+            groups=(
+                RouteGroup(
+                    name="people", routes=("ANY /a/*",), mechanisms=(AuthMechanism.COGNITO,), user_pool="pool-1"
+                ),
+            )
+        )
         _refused("cognito", spec=spec)
 
     def test_a_spec_with_no_custom_authorizer_group_is_refused(self):
@@ -227,7 +264,10 @@ class TestStrategyContract:
         from cdk_auto_platform.models.auth import KeySource
 
         group = RouteGroup(
-            name="partners", routes=("ANY /p/*",), mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER, AuthMechanism.USAGE_PLAN), key_source=KeySource.HEADER,
+            name="partners",
+            routes=("ANY /p/*",),
+            mechanisms=(AuthMechanism.CUSTOM_AUTHORIZER, AuthMechanism.USAGE_PLAN),
+            key_source=KeySource.HEADER,
             authorizer=CustomAuthorizerSpec(cache_ttl_seconds=0, fail_mode="closed"),
         )
         _refused("usage-plan", spec=AuthSpec(groups=(group,)))

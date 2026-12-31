@@ -66,9 +66,7 @@ def test_bucket_is_encrypted_and_owner_enforced(stack, certificate, zone):
         "AWS::S3::Bucket",
         {
             "BucketEncryption": {
-                "ServerSideEncryptionConfiguration": [
-                    {"ServerSideEncryptionByDefault": {"SSEAlgorithm": "AES256"}}
-                ]
+                "ServerSideEncryptionConfiguration": [{"ServerSideEncryptionByDefault": {"SSEAlgorithm": "AES256"}}]
             },
             "OwnershipControls": {"Rules": [{"ObjectOwnership": "BucketOwnerEnforced"}]},
         },
@@ -163,7 +161,11 @@ def test_distribution_reaches_the_bucket_through_origin_access_control(stack, ce
     t.resource_count_is("AWS::CloudFront::OriginAccessControl", 1)
     t.has_resource_properties(
         "AWS::CloudFront::OriginAccessControl",
-        {"OriginAccessControlConfig": Match.object_like({"SigningBehavior": "always", "OriginAccessControlOriginType": "s3"})},
+        {
+            "OriginAccessControlConfig": Match.object_like(
+                {"SigningBehavior": "always", "OriginAccessControlOriginType": "s3"}
+            )
+        },
     )
     t.resource_count_is("AWS::CloudFront::CloudFrontOriginAccessIdentity", 0)
 
@@ -174,7 +176,9 @@ def test_index_is_the_default_root_object_and_overridable(stack, certificate, zo
         "AWS::CloudFront::Distribution", {"DistributionConfig": {"DefaultRootObject": "index.html"}}
     )
     other = Stack(App(), "Other", env=ENV)
-    build(other, acm.Certificate.from_certificate_arn(other, "C", CERT_ARN), _zone(other), default_root_object="home.html")
+    build(
+        other, acm.Certificate.from_certificate_arn(other, "C", CERT_ARN), _zone(other), default_root_object="home.html"
+    )
     template(other).has_resource_properties(
         "AWS::CloudFront::Distribution", {"DistributionConfig": {"DefaultRootObject": "home.html"}}
     )
@@ -407,7 +411,9 @@ def _api(stack):
 
 
 def _config(stack):
-    return next(iter(template(stack).find_resources("AWS::CloudFront::Distribution").values()))["Properties"]["DistributionConfig"]
+    return next(iter(template(stack).find_resources("AWS::CloudFront::Distribution").values()))["Properties"][
+        "DistributionConfig"
+    ]
 
 
 def test_the_api_is_a_behaviour_of_the_site_and_only_when_asked(stack, certificate, zone):
@@ -421,7 +427,10 @@ def test_a_spa_with_an_api_never_turns_an_error_of_the_api_into_the_page(stack, 
     config = _config(stack)
     assert "CustomErrorResponses" not in config
     assert config["DefaultCacheBehavior"]["FunctionAssociations"][0]["EventType"] == "viewer-request"
-    page, api = (b["FunctionAssociations"][0]["FunctionARN"] for b in (config["DefaultCacheBehavior"], config["CacheBehaviors"][0]))
+    page, api = (
+        b["FunctionAssociations"][0]["FunctionARN"]
+        for b in (config["DefaultCacheBehavior"], config["CacheBehaviors"][0])
+    )
     assert page != api, "the function of the pages must not rewrite a path of the API"
 
 

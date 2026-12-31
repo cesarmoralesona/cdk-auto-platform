@@ -1,4 +1,5 @@
 """The examples of docs/serverless-composition.md run and synthesise."""
+
 import re
 from pathlib import Path
 

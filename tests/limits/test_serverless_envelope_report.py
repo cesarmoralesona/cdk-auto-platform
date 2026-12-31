@@ -1,4 +1,5 @@
 """Requirements: the annotation, the refusal, the fixed lines in the report, the template and the stale message."""
+
 from datetime import timedelta
 
 import pytest
@@ -109,14 +110,18 @@ def test_without_a_fixed_line_the_annotation_says_none_is_declared():
 
 def test_a_cached_authorizer_says_so_in_the_annotation():
     stack = make_stack()
-    report_serverless_envelope(stack, workload(authorizer=with_authorizer(cache_ttl_seconds=300, cache_miss_share=0.1)), TODAY)
+    report_serverless_envelope(
+        stack, workload(authorizer=with_authorizer(cache_ttl_seconds=300, cache_miss_share=0.1)), TODAY
+    )
     text = info_text(stack)
     assert "10% of requests" in text and "cache" in text
 
 
 def test_a_raised_limit_prints_its_reason():
     stack = make_stack()
-    w = workload(concurrency_budget=None, raised_limits=(RaisedLimit("lambda_concurrency", 3_000, "quota case 123 approved"),))
+    w = workload(
+        concurrency_budget=None, raised_limits=(RaisedLimit("lambda_concurrency", 3_000, "quota case 123 approved"),)
+    )
     report_serverless_envelope(stack, w, TODAY)
     text = info_text(stack)
     assert "raised to 3,000" in text and "quota case 123 approved" in text
@@ -126,7 +131,11 @@ def test_a_carried_constant_is_flagged_in_the_annotation():
     stack = make_stack()
     report_serverless_envelope(stack, workload(hottest_key_writes_per_second=10), TODAY)
     text = info_text(stack)
-    assert label("dynamodb_hot_partition_writes") + " 10 of 1,000 write units per second (1.0%, ok, carried over, not re-read)" in text
+    assert (
+        label("dynamodb_hot_partition_writes")
+        + " 10 of 1,000 write units per second (1.0%, ok, carried over, not re-read)"
+        in text
+    )
     assert label("api_gateway_burst") + " 1,000 of 5,000 requests per second (20.0%, ok)" in text
 
 
@@ -134,7 +143,13 @@ def test_a_carried_constant_is_flagged_in_the_annotation():
 # Scenario: At the threshold
 def test_a_limit_at_eighty_percent_adds_one_warning_naming_the_limit_the_value_and_the_limit():
     stack = make_stack()
-    w = workload(peak_requests_per_second=4_000, burst_requests_per_second=4_000, concurrency_budget=None, command=FunctionProfile(10, 128), authorizer=with_authorizer(duration_ms=1))
+    w = workload(
+        peak_requests_per_second=4_000,
+        burst_requests_per_second=4_000,
+        concurrency_budget=None,
+        command=FunctionProfile(10, 128),
+        authorizer=with_authorizer(duration_ms=1),
+    )
     report_serverless_envelope(stack, w, TODAY)
     found = warnings(stack)
     assert len(found) == 1
@@ -153,7 +168,9 @@ def test_a_workload_under_eighty_percent_adds_no_warning():
 def test_above_a_limit_the_report_raises_naming_the_limit_the_value_and_the_way_out():
     stack = make_stack()
     with pytest.raises(ValueError) as error:
-        report_serverless_envelope(stack, workload(mechanism=Mechanism.CUSTOM_AUTHORIZER_USAGE_PLAN, api_keys=10_001), TODAY)
+        report_serverless_envelope(
+            stack, workload(mechanism=Mechanism.CUSTOM_AUTHORIZER_USAGE_PLAN, api_keys=10_001), TODAY
+        )
     message = str(error.value)
     assert label("api_keys") in message and "10,001" in message and "10,000" in message
     assert "raised_limits" in message
@@ -162,7 +179,9 @@ def test_above_a_limit_the_report_raises_naming_the_limit_the_value_and_the_way_
 def test_a_refusal_leaves_no_annotation_on_the_scope():
     stack = make_stack()
     with pytest.raises(ValueError):
-        report_serverless_envelope(stack, workload(mechanism=Mechanism.CUSTOM_AUTHORIZER_USAGE_PLAN, api_keys=10_001), TODAY)
+        report_serverless_envelope(
+            stack, workload(mechanism=Mechanism.CUSTOM_AUTHORIZER_USAGE_PLAN, api_keys=10_001), TODAY
+        )
     assert infos(stack) == [] and warnings(stack) == []
 
 
@@ -180,14 +199,27 @@ def test_every_limit_over_is_named_in_one_refusal():
 # Scenario: Raised with a reason
 def test_a_raised_limit_lets_the_report_pass_and_uses_the_raised_value():
     stack = make_stack()
-    w = workload(peak_requests_per_second=5_000, burst_requests_per_second=5_000, concurrency_budget=None, raised_limits=(RaisedLimit("lambda_concurrency", 3_000, "approved"),))
+    w = workload(
+        peak_requests_per_second=5_000,
+        burst_requests_per_second=5_000,
+        concurrency_budget=None,
+        raised_limits=(RaisedLimit("lambda_concurrency", 3_000, "approved"),),
+    )
     report_serverless_envelope(stack, w, TODAY)
     assert "850 of 3,000" in info_text(stack)
 
 
 def test_raising_the_rate_does_not_raise_the_burst_and_the_burst_still_refuses():
     stack = make_stack()
-    w = workload(peak_requests_per_second=14_000, burst_requests_per_second=14_000, concurrency_budget=None, raised_limits=(RaisedLimit("lambda_concurrency", 3_000, "approved"), RaisedLimit("api_gateway_rate", 20_000, "approved")))
+    w = workload(
+        peak_requests_per_second=14_000,
+        burst_requests_per_second=14_000,
+        concurrency_budget=None,
+        raised_limits=(
+            RaisedLimit("lambda_concurrency", 3_000, "approved"),
+            RaisedLimit("api_gateway_rate", 20_000, "approved"),
+        ),
+    )
     with pytest.raises(ValueError, match="burst"):
         report_serverless_envelope(stack, w, TODAY)
 

@@ -28,7 +28,9 @@ class AuthSpec:
         for g in self.groups:
             if g.matches(method, path):
                 return g
-        raise ValueError(f"A2: route {method.upper()} {path} is not covered by any route group; declare its authentication")
+        raise ValueError(
+            f"A2: route {method.upper()} {path} is not covered by any route group; declare its authentication"
+        )
 
     def check_route(self, method: str, path: str) -> None:
         self.group_for(method, path)

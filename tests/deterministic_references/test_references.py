@@ -20,7 +20,10 @@ PACKAGE = pathlib.Path(__file__).resolve().parents[2] / "src/cdk_auto_platform/p
 
 def _function(stack, name="Fn"):
     return lambda_.Function(
-        stack, name, runtime=lambda_.Runtime.PYTHON_3_12, handler="index.handler",
+        stack,
+        name,
+        runtime=lambda_.Runtime.PYTHON_3_12,
+        handler="index.handler",
         code=lambda_.Code.from_inline("def handler(e, c): return 1"),
     )
 
@@ -171,7 +174,7 @@ def _resolved(props):
 def _authorizer_pattern():
     stack = Stack(App(), "S", env=ENV)
     grant_authorizer_invoke_account_scoped(_function(stack))
-    (_, props), = _permission_props(stack)
+    ((_, props),) = _permission_props(stack)
     return props
 
 
@@ -188,7 +191,7 @@ def test_authorizer_grant_does_not_match_an_integration_arn():
 def test_integration_grant_does_not_match_authorizer_arn_which_is_why_the_sibling_exists():
     stack = Stack(App(), "S", env=ENV)
     grant_invoke_account_scoped(_function(stack))
-    (_, props), = _permission_props(stack)
+    ((_, props),) = _permission_props(stack)
     assert fnmatch.fnmatchcase(INTEGRATION_ARN, props["SourceArn"])
     assert not fnmatch.fnmatchcase(AUTHORIZER_ARN, props["SourceArn"])
 
@@ -212,7 +215,7 @@ def test_integration_grant_output_is_unchanged():
     stack = Stack(App(), "S", env=ENV)
     fn = _function(stack)
     grant_invoke_account_scoped(fn)
-    (key, props), = _permission_props(stack)
+    ((key, props),) = _permission_props(stack)
     assert key.startswith("FnApiGatewayInvoke")
     assert props == {
         "Action": "lambda:InvokeFunction",
@@ -259,7 +262,7 @@ def test_partial_environment_fails_closed_for_both_grants(grant, env):
 def test_authorizer_grant_custom_permission_id():
     stack = Stack(App(), "S", env=ENV)
     grant_authorizer_invoke_account_scoped(_function(stack), permission_id="AuthInvoke")
-    (key, _), = _permission_props(stack)
+    ((key, _),) = _permission_props(stack)
     assert key.startswith("FnAuthInvoke")
 
 

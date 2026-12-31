@@ -22,17 +22,13 @@ def test_databases_smoke(stack, vpc, tenant):
     engine = rds.DatabaseInstanceEngine.mysql(version=rds.MysqlEngineVersion.VER_8_0)
     performance = RdsPerformance(engine, InstanceFamily.T3, InstanceSize.MICRO)
     assert performance.engine_type is EngineTypes.MYSQL
-    tenant._builder_blueprints(
-        rds_blueprints={Instances.MAIN: DatabaseBlueprint(RdsCapacity(), performance)}
-    )
+    tenant._builder_blueprints(rds_blueprints={Instances.MAIN: DatabaseBlueprint(RdsCapacity(), performance)})
     # FederatedDns does a hosted zone lookup that needs AWS credentials, so the test passes the two zones directly.
     dns = SimpleNamespace(
         main_zone=route53.HostedZone.from_hosted_zone_attributes(
             stack, "MainZone", hosted_zone_id="Z0000000000000", zone_name="demo.example.com"
         ),
-        private_zone=route53.PrivateHostedZone(
-            stack, "PrivateZone", vpc=vpc, zone_name="internal.demo.example.com"
-        ),
+        private_zone=route53.PrivateHostedZone(stack, "PrivateZone", vpc=vpc, zone_name="internal.demo.example.com"),
     )
 
     Databases(stack, tenant, vpc, [Instances.MAIN], dns)
