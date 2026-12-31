@@ -9,6 +9,7 @@ python-dotenv
 # code quality
 black
 flake8
+ruff==0.17.8
 autopep8
 
 # library management

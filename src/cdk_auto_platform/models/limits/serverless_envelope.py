@@ -3,7 +3,7 @@ binding limit and the users it implies, and the cost lines by mechanism. A pure 
 """
 
 from dataclasses import dataclass, replace
-from typing import Optional, Tuple
+from typing import Optional
 
 from cdk_auto_platform.models.limits.serverless_limits import (
     ServerlessAssumptions,
@@ -41,8 +41,8 @@ class CostLine:
 @dataclass(frozen=True)
 class Envelope:
     workload: ServerlessWorkload
-    figures: Tuple[LimitFigure, ...]
-    cost_lines: Tuple[CostLine, ...]
+    figures: tuple[LimitFigure, ...]
+    cost_lines: tuple[CostLine, ...]
     request_path_per_million: float
     monthly_total: float
     binding: LimitFigure
@@ -51,11 +51,11 @@ class Envelope:
     concurrency_note: str
 
     @property
-    def warnings(self) -> Tuple[LimitFigure, ...]:
+    def warnings(self) -> tuple[LimitFigure, ...]:
         return tuple(f for f in self.figures if f.verdict == WARN)
 
     @property
-    def over(self) -> Tuple[LimitFigure, ...]:
+    def over(self) -> tuple[LimitFigure, ...]:
         return tuple(f for f in self.figures if f.verdict == OVER)
 
 
@@ -65,7 +65,7 @@ def _verdict(declared: float, limit: float) -> str:
     return WARN if declared * 100 >= limit * WARN_AT_PERCENT else OK
 
 
-def _concurrency(w: ServerlessWorkload) -> Tuple[float, str]:
+def _concurrency(w: ServerlessWorkload) -> tuple[float, str]:
     command_ms = w.command.duration_ms
     if w.authorizer is None:
         return w.peak_requests_per_second * command_ms / 1000, "Concurrency counts the command function only: no Lambda authorizer is declared."
@@ -113,7 +113,7 @@ def _figure(w: ServerlessWorkload, key: str, declared: float, limit: Optional[fl
     )
 
 
-def _figures(w: ServerlessWorkload, concurrency: float) -> Tuple[LimitFigure, ...]:
+def _figures(w: ServerlessWorkload, concurrency: float) -> tuple[LimitFigure, ...]:
     figures = [
         _figure(w, "api_gateway_rate", w.peak_requests_per_second),
         _figure(w, "api_gateway_burst", w.burst_requests_per_second),
@@ -130,7 +130,7 @@ def _figures(w: ServerlessWorkload, concurrency: float) -> Tuple[LimitFigure, ..
     return tuple(figures)
 
 
-def _cost_lines(w: ServerlessWorkload) -> Tuple[Tuple[CostLine, ...], float]:
+def _cost_lines(w: ServerlessWorkload) -> tuple[tuple[CostLine, ...], float]:
     per_million = [("api_gateway", constant("apigw_rest_price_per_million_requests").value)]
     per_million.append(("command_function", function_cost_per_million(w.command.duration_ms, w.command.memory_mb)))
     if w.authorizer is not None:

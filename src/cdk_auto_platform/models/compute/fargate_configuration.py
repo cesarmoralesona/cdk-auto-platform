@@ -1,4 +1,3 @@
-from typing import List
 from enum import Enum
 from cdk_auto_platform.models.compute.operating_system import OperatingSystem
 
@@ -17,8 +16,8 @@ class FargateConfiguration:
     def __init__(
         self,
         cpu: int,
-        memory_limits: List[int],
-        operating_systems: List[OperatingSystem],
+        memory_limits: list[int],
+        operating_systems: list[OperatingSystem],
     ):
         """
         :param cpu: CPU value in vCPU.

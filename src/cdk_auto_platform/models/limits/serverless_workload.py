@@ -7,7 +7,7 @@ monthly lines belong to the product, never to the library. The figures are assum
 import math
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Dict, Optional, Tuple, Union
+from typing import Any, Optional, Union
 
 from cdk_auto_platform.models.limits.serverless_limits import HOURS_PER_MONTH, constant
 
@@ -57,12 +57,12 @@ class LimitSpec:
     scales_with_load: bool
 
 
-def _spec(key: str, label: str, constant_name: str, unit: str, adjustable: bool, scales_with_load: bool) -> Tuple[str, LimitSpec]:
+def _spec(key: str, label: str, constant_name: str, unit: str, adjustable: bool, scales_with_load: bool) -> tuple[str, LimitSpec]:
     return key, LimitSpec(key, label, constant_name, unit, adjustable, scales_with_load)
 
 
 # Order is the tie break of the binding limit. `adjustable` is true only where the source of the constant says so.
-ENVELOPE_LIMITS: Dict[str, LimitSpec] = dict(
+ENVELOPE_LIMITS: dict[str, LimitSpec] = dict(
     (
         _spec("api_gateway_rate", "API Gateway steady rate", "apigw_rest_throttle_rate_default", "requests per second", True, True),
         _spec("api_gateway_burst", "API Gateway burst", "apigw_rest_throttle_burst_default", "requests per second", False, True),
@@ -185,7 +185,7 @@ def _checked(field: str, value: Any, kind: type) -> Any:
     return value
 
 
-def _tuple_of(field: str, value: Any, kind: type) -> Tuple[Any, ...]:
+def _tuple_of(field: str, value: Any, kind: type) -> tuple[Any, ...]:
     if value is None:
         return ()
     if not isinstance(value, (tuple, list)):
@@ -215,8 +215,8 @@ class ServerlessWorkload:
     usage_plans: Optional[int] = None
     plans_per_key: Optional[int] = None
     hottest_key_writes_per_second: Optional[Number] = None
-    fixed_monthly_lines: Tuple[FixedMonthlyLine, ...] = ()
-    raised_limits: Tuple[RaisedLimit, ...] = ()
+    fixed_monthly_lines: tuple[FixedMonthlyLine, ...] = ()
+    raised_limits: tuple[RaisedLimit, ...] = ()
 
     def __post_init__(self) -> None:
         # A frozen declaration can still be changed with object.__setattr__: every nested value is validated again.

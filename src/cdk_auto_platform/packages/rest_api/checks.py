@@ -1,6 +1,6 @@
 import re
 from collections.abc import Iterable
-from typing import Any, Optional, Tuple
+from typing import Any, Optional
 
 from cdk_auto_platform.models.auth import Throttle
 
@@ -28,13 +28,13 @@ def check_feature(name: Any, what: str = "feature") -> str:
     return _matching(name, _FEATURE, f"{what} {name!r} is not a valid feature name: use letters, digits, '-' and '_' (a single path segment).")
 
 
-def _as_list(value: Any, argument: str, what: str) -> Tuple[Any, ...]:
+def _as_list(value: Any, argument: str, what: str) -> tuple[Any, ...]:
     if isinstance(value, (str, bytes)) or not isinstance(value, Iterable):
         raise ValueError(f"{argument} must be a list of {what}, not {value!r}.")
     return tuple(value)
 
 
-def check_feature_list(names: Any, argument: str) -> Tuple[str, ...]:
+def check_feature_list(names: Any, argument: str) -> tuple[str, ...]:
     return tuple(_check_qualified(n, argument) for n in _as_list(names, argument, "'<domain>/<feature>' names"))
 
 
@@ -49,7 +49,7 @@ def check_route(route: Any, argument: str) -> str:
     return _matching(route, _ROUTE, f"{argument} entry {route!r} must be written 'METHOD /path' with a concrete method (ANY is not allowed).")
 
 
-def check_route_list(routes: Any, argument: str) -> Tuple[str, ...]:
+def check_route_list(routes: Any, argument: str) -> tuple[str, ...]:
     return tuple(check_route(r, argument) for r in _as_list(routes, argument, "'METHOD /path' routes"))
 
 
