@@ -51,7 +51,7 @@ pip install -e .
 
 ### Prerequisites
 
-- Python 3.11 or 3.12
+- Python 3.12 or later
 - AWS CDK CLI
 - AWS CLI (configured)
 

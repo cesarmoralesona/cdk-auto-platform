@@ -10,7 +10,7 @@ include = ["cdk_auto_platform*"]
 name = "cdk_auto_platform"
 keywords = ["aws", "cdk", "pug-platform", "iac"]
 dynamic = ["version"]
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 description = "This CDK extension provides a platform for building CDK applications."
 authors = [{ name = "Cesar Morales", email = "me@cesarmoralesonya.es" }]
 dependencies = [

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- `requires-python` is now `>=3.12`. The package declared 3.11, but modules use syntax that exists only since 3.12, so it installed on 3.11 and raised `SyntaxError` on import. An installer on 3.11 now refuses this version. Nothing changes on 3.12 or later.
+
 ## 3.0.0 (2026-12-30)
 
 ### Breaking changes

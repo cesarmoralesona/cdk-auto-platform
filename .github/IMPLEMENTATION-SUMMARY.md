@@ -10,7 +10,7 @@ A complete GitHub Actions CI/CD pipeline for packaging and publishing the `cdk_a
 
 1. **`.github/workflows/build.yml`**
    - Runs on every push and PR to main/develop branches
-   - Tests building the package on Python 3.11 and 3.12
+   - Runs the tests and builds the package on Python 3.12
    - Validates package with `twine check`
    - Uploads build artifacts
 
@@ -97,7 +97,7 @@ git push origin 1.0.46
 ## ✅ Features
 
 - ✅ Automated version bumping with semantic versioning
-- ✅ Multi-Python version testing (3.11, 3.12)
+- ✅ Tests on Python 3.12
 - ✅ Automatic publishing to PyPI
 - ✅ GitHub Release creation with artifacts
 - ✅ Package validation with twine

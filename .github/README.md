@@ -8,12 +8,13 @@ This directory contains GitHub Actions workflows for the `cdk_auto_platform` Pyt
 
 **Trigger:** Push to `main` or `develop` branches, and pull requests
 
-**Purpose:** Validates that the package can be built successfully across multiple Python versions.
+**Purpose:** Validates that the package can be built successfully and that its tests pass.
 
 **What it does:**
 
-- Runs on Python 3.11 and 3.12
+- Runs on Python 3.12
 - Installs dependencies
+- Runs the tests
 - Builds the package
 - Validates the package with `twine check`
 - Uploads build artifacts
@@ -129,7 +130,7 @@ Check:
 
 Check:
 
-1. Python version compatibility (3.11+)
+1. Python version compatibility (3.12+)
 2. All dependencies are correctly specified in `pyproject.toml`
 3. The package structure follows Python packaging standards
 
