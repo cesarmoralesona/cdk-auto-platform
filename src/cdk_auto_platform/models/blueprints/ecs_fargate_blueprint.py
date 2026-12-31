@@ -1,4 +1,5 @@
-from typing import Sequence, Optional
+from collections.abc import Sequence
+from typing import Optional
 from cdk_auto_platform.models.containers.ecs_fargate_types import EcsFargateTypes
 from cdk_auto_platform.models.compute.fargate_task_compute import FargateTaskCompute
 from cdk_auto_platform.models.compute.compute_time_configuration import (

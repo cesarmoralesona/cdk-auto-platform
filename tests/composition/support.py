@@ -1,7 +1,8 @@
 """One fixture for the whole interchangeability matrix: a tenant, the wiring, and the cells built from the auth model."""
 from dataclasses import dataclass, replace
 from enum import Enum
-from typing import Optional, Sequence
+from collections.abc import Sequence
+from typing import Optional
 
 from aws_cdk import App, Duration, Stack
 from aws_cdk import aws_lambda as lambda_

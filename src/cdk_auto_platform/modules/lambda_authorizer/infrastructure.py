@@ -1,5 +1,6 @@
 import re
-from typing import Any, Optional, Sequence
+from collections.abc import Sequence
+from typing import Any, Optional
 
 from aws_cdk import Duration
 from aws_cdk import aws_apigateway as apigw

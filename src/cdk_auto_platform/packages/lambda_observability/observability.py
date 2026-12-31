@@ -1,5 +1,6 @@
 from enum import Enum
-from typing import Callable, Collection, Mapping, Optional, Sequence, Union
+from collections.abc import Callable, Collection, Mapping, Sequence
+from typing import Optional, Union
 
 from aws_cdk import Annotations, Aspects, Duration, Token
 from aws_cdk import aws_cloudwatch as cloudwatch

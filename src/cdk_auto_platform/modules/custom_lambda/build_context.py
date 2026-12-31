@@ -13,7 +13,8 @@ import os
 import re
 import shlex
 from pathlib import Path
-from typing import Iterable, Union
+from collections.abc import Iterable
+from typing import Union
 
 PathLike = Union[str, "os.PathLike[str]"]
 

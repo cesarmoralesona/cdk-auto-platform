@@ -1,4 +1,5 @@
-from typing import Dict, Optional, Sequence
+from collections.abc import Sequence
+from typing import Dict, Optional
 
 from aws_cdk import Aspects, Stack
 from aws_cdk import aws_apigateway as apigw

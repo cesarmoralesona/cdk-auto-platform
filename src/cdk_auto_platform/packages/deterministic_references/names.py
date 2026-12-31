@@ -1,5 +1,6 @@
 import re
-from typing import Optional, Sequence, Union
+from collections.abc import Sequence
+from typing import Optional, Union
 
 DEFAULT_MAX_LENGTH = 64  # the Lambda function name limit, the strictest of the common services
 DEFAULT_ALLOWED = r"[A-Za-z0-9_.-]+"

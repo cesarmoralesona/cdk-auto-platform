@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from typing import Callable, Mapping, Optional, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from typing import Optional
 
 from aws_cdk import aws_lambda as lambda_
 from constructs import Construct

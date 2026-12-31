@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
-from typing import Mapping, Optional
+from collections.abc import Mapping
+from typing import Optional
 
 from aws_cdk import aws_dynamodb as dynamodb
 

@@ -1,5 +1,6 @@
 from dataclasses import dataclass
-from typing import Optional, Sequence, Union
+from collections.abc import Sequence
+from typing import Optional, Union
 
 from cdk_auto_platform.models.auth.mechanisms import MAX_AUTHORIZER_CACHE_TTL_SECONDS, FailMode
 

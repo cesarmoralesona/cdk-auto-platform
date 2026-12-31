@@ -1,4 +1,5 @@
-from typing import AbstractSet, Callable, List
+from collections.abc import Callable
+from typing import AbstractSet, List
 
 import jsii
 from aws_cdk import IAspect
